@@ -240,7 +240,7 @@
 237 SlapBanana ; shaken loose by the hand slap
 238 BuriedItem ; appears when the ground is slapped
 239 BuriedItemPop
-240 ?HiddenSwitch ; opens classes 241, 242 and 262
+240 ?BonusReturnShot ; invisible, shoots the Kong out after a bonus room; opens classes 241, 242 and 262
 241 SwitchWallCliffA
 242 SwitchWallCliffB
 243 SwitchWallCaveA ; UNUSED: never placed
@@ -259,7 +259,7 @@
 256 TimeBonus10 ; DK Attack only
 257 TimeBonus15 ; DK Attack only
 258 TimeBonus20 ; DK Attack only
-259 ?GnawtyBossB ; no placement or direct spawn found
+259 GnawtyTreehouse ; visits DK's Treehouse once after Really Gnawty is beaten
 260 MineCartC ; conditional copy of 246
 261 ?CoverK ; hides a passage
 262 SwitchWallCaveB

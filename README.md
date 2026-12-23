@@ -17,9 +17,9 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 <!-- progress:start -->
 | Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | Progress (named) |
 |---------|-----------------------|---------------------------|----------------------|-----------------|------------------|
-| USA (A5NE) | yes | 75.0% | 99.2% | 973 / 2555 | 38.08% |
-| Europe (A5NP) | yes | 75.1% | 99.2% | 973 / 2559 | 38.02% |
-| Japan (A5NJ) | yes | 75.1% | 99.3% | 971 / 2564 | 37.87% |
+| USA (A5NE) | yes | 75.0% | 99.3% | 1501 / 2560 | 58.63% |
+| Europe (A5NP) | yes | 75.2% | 99.3% | 1501 / 2564 | 58.54% |
+| Japan (A5NJ) | yes | 75.2% | 99.3% | 1499 / 2569 | 58.35% |
 <!-- progress:end -->
 
 * **Builds byte-identical**: the generated `asm/<ver>/` reassembles to the original ROM.
@@ -41,9 +41,11 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 | Sound driver (Thumb and ARM parts) | mostly named, sequence format decoded in full |
 | Save (EEPROM) and BIOS wrappers | mostly named |
 | Actor engine (spawning, collision, motion, animation) | mostly named |
-| Enemies, items, barrels, platforms | all 269 classes listed, 37 names tentative; common enemies named down to their states |
-| Bosses, mine carts, bonus rooms | entry points named, details open |
-| Player states, levels | **not started** (most of the unnamed functions) |
+| Enemies, items, barrels, platforms | all 269 classes listed, 36 names tentative; common enemies named down to their states |
+| The Kongs (leading, following, riding animals) | states named, some tentative |
+| Bosses | states named and followed in an emulator |
+| Mine carts, bonus rooms | entry points named, details open |
+| Levels, world map | **not started** |
 | Frontend, minigames, text encoding | **not started** |
 
 ## Building
@@ -81,5 +83,7 @@ The generator, symbol and matching tools are adapted from our `dkc3gba-disasm` p
 
 * [`docs/notes.md`](docs/notes.md): memory layout, main loop, archive, room table, sound driver
 * [`docs/actors.md`](docs/actors.md): actor structure, class table, placement lists
+* [`docs/player.md`](docs/player.md): the Kongs, partner following, contact types
+* [`docs/bosses.md`](docs/bosses.md): how each boss fight runs
 * [`docs/regional.md`](docs/regional.md): differences between the three releases
 * [`docs/unused.md`](docs/unused.md): test rooms and other leftovers

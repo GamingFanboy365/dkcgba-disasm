@@ -45,7 +45,7 @@ def write_syms(ver, syms, header):
         f.write(header)
         f.write('# A comment starting with "data" makes a data symbol; one starting with "local" a label inside a function.\n')
         for a, n, c in sorted(syms):
-            f.write("%08X %-32s%s\n" % (a, n, ("; " + c) if c else ""))
+            f.write(("%08X %-32s %s" % (a, n, "; " + c if c else "")).rstrip() + "\n")
 
 
 def pattern(d, off, n=32):

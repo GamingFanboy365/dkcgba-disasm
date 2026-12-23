@@ -80,13 +80,18 @@ Archive type 6, selected by the room table. A list is a u16 count followed by en
 `Placements_SpawnInRange` creates actors as they come into range and `Actors_DespawnOutOfRange` removes them. The three
 versions have the same 4,493 entries.
 
+See [`player.md`](player.md) for the Kongs and [`bosses.md`](bosses.md) for the bosses.
+
 Movement fields are read by `Motion_InitFromPlacement`. Its types: 0 horizontal patrol, 1 vertical patrol, 2 hovering,
 3 circle, 4 no patrol, 5 jump, 6 hop.
 
 ## Bonus entrances
 
 Breakable walls and invisible exits (classes 103-114, 122-125, 211 and 230) store the destination room at `+0x0A` and an
-entrance number at `+0x0C`. Class 122 in Jungle Hijinxs leads to DK's Treehouse (115) and The Banana Hoard (152).
+entrance number at `+0x0C`. Class 240 is an invisible barrel at the spot where the Kongs come back. It shoots them out and
+opens the wall that leads to the room they came from (read from the code, not seen running).
+
+Class 122 in Jungle Hijinxs leads to DK's Treehouse (115) and The Banana Hoard (152).
 
 `BonusRoom_SpawnController` picks the controller for a bonus room from its room number. Prizes are class numbers as well.
 
@@ -103,6 +108,5 @@ The modes were identified by their effect: Hero Mode has no DK Barrels or checkp
 
 ## Still open
 
-* The Kongs themselves. Their classes are known but their state functions (`0x08065000`-`0x08082000`) are not named.
-* Fine detail of the bosses and the mine carts.
+* Fine detail of the mine carts and the bonus room games.
 * Exact wording for the classes marked `?`.

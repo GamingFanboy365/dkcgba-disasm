@@ -309,10 +309,10 @@
 0805AD9C Barrel_Destroy                  ; class 66
 0805B214 Barrel_Break
 0805B268 Barrel_SpawnDebris
-0805B418 HiddenSwitch_Init               ; tentative. class 240
-0805B470 HiddenSwitch_Update             ; tentative. class 240
-0805B4FC HiddenSwitch_Destroy            ; tentative. class 240
-0805B500 HiddenSwitch_OpenWall           ; the wall depends on the room pair
+0805B418 BonusReturnShot_Init            ; tentative. class 240
+0805B470 BonusReturnShot_Update          ; tentative. class 240
+0805B4FC BonusReturnShot_Destroy         ; tentative. class 240
+0805B500 BonusReturnShot_OpenWall        ; the wall depends on the room pair
 0805B7A8 Actor_RemoveWall                ; tentative
 0805B898 Puff_Init                       ; class 208
 0805B8E8 Puff_Update                     ; class 208
@@ -387,11 +387,28 @@
 0805FD4C DumbDrum_Init                   ; class 158
 0805FDCC DumbDrum_Update                 ; class 158
 0805FDFC DumbDrum_Destroy                ; class 158
+0805FE14 DumbDrum_StateGoAbove           ; waits above the screen
+0805FE44 DumbDrum_StateDropBarrel        ; class 60 TNT barrel
+0805FF70 DumbDrum_StateWait
+0805FF94 DumbDrum_StateSlam              ; first drop of a round
+08060004 DumbDrum_StateSlamRepeat        ; repeats until it is hit
+08060074 DumbDrum_StateLand
+080600B0 DumbDrum_StateRise
+0806015C DumbDrum_StateEnterMiddle       ; comes down in the middle to drop enemies
+080601D8 DumbDrum_StateBob               ; bobs before each pair of enemies
+08060234 DumbDrum_StateLeaveMiddle
+0806027C DumbDrum_StateWaitForEnemies    ; until the enemies it dropped are gone
+080602FC DumbDrum_StateHitLow            ; tentative
+08060360 DumbDrum_StateHit
+080603EC DumbDrum_StateStop              ; the Kong is dying
+08060400 DumbDrum_StateRiseHit
 0806045C DumbDrum_StateSpawnKritters
 080604E8 DumbDrum_StateSpawnSlippas
 08060574 DumbDrum_StateSpawnKlapTraps
 08060600 DumbDrum_StateSpawnKlumps
 0806068C DumbDrum_StateSpawnArmies
+08060718 DumbDrum_StateDefeated          ; tentative. falls down for the last time
+08060780 DumbDrum_StateExplode           ; tentative
 080607FC GnawtyBoss_CheckHit
 0806083C VeryGnawty_Init                 ; class 156
 080608D4 VeryGnawty_Update               ; class 156
@@ -399,25 +416,46 @@
 08060914 ReallyGnawty_Init               ; class 222
 08060A1C ReallyGnawty_Update             ; class 222
 08060A34 ReallyGnawty_Destroy            ; class 222
+08060A4C GnawtyBoss_StateNextJump        ; next jump of the current round
+08060A88 GnawtyBoss_StateStartRound      ; tentative. jumps to the far side after a hit
 08060AF0 GnawtyBoss_StateCrouch
 08060B2C GnawtyBoss_StateJump
 08060B9C GnawtyBoss_StateLand
-08060BFC VeryGnawty_StateHit
-08060C98 ReallyGnawty_StateHit
+08060BE0 GnawtyBoss_StateRest
+08060BFC GnawtyBoss_StateHit
+08060C98 GnawtyBoss_StateAfterHit       ; both Gnawty bosses; Really Gnawty also stomps and brings down stalactites
 08060EE8 GnawtyBoss_StateDefeated
+08060FE0 GnawtyBoss_StateDizzy           ; stars, then the level ends
 08061100 GnawtyStalactite_Spawn
 08061130 GnawtyStalactite_Drop
 08061178 GnawtyStalactite_Init           ; tentative. class 160
 080611BC GnawtyStalactite_Update         ; tentative. class 160
 080611C8 GnawtyStalactite_Destroy        ; tentative. class 160
+080611E4 GnawtyStalactite_StateAppear    ; comes down slowly for 0x40 frames
 08061210 GnawtyStalactite_StateFall
 08061260 GnawtyStalactite_StateBreak
 080612C4 MasterNecky_CheckHit
+08061314 MasterNecky_SpeedUpAll          ; tentative. with both on screen
+08061374 MasterNecky_CountAlive
+080613D4 MasterNecky_CountNotDefeated
+0806141C MasterNecky_FreezeOther
+080614A8 MasterNecky_ReleaseOther
+0806153C MasterNecky_PickSide            ; left or right, never three times in a row
 08061610 MasterNecky_Init                ; class 157, 231
 08061688 MasterNecky_Update              ; class 157, 231
 080616AC MasterNecky_Destroy             ; class 157, 231
+080616C4 MasterNecky_StateStart
+080616E4 MasterNecky_StateEnter
+08061790 MasterNecky_StateLeave
 08061830 MasterNecky_StateSpit
+0806190C MasterNecky_StateLinger         ; stays a while after spitting
 08061968 MasterNecky_StateHit
+080619D0 MasterNecky_StateFrozen         ; the other one was hit
+08061A18 MasterNecky_StateDefeated
+08061AFC MasterNecky_StateDizzy
+08061C2C MasterNecky_EndVulnerable
+08061C4C MasterNecky_StartVulnerable
+08061C5C MasterNecky_UpdateBlink
 08061CF0 MasterNecky_SpawnNut
 08061D80 MasterNeckyNut_Init             ; class 232
 08061DFC MasterNeckyNut_Update           ; class 232
@@ -426,9 +464,30 @@
 08061EE8 QueenB_Init                     ; class 159
 08061F98 QueenB_Update                   ; class 159
 0806208C QueenB_Destroy                  ; class 159
+080620B0 QueenB_SetInvulnerable          ; contact type 0x41, red palette
+080620BC QueenB_SetVulnerable            ; contact type 0x13
 080620C8 QueenB_DropBarrel
+0806216C QueenB_StateGatherZingers
+08062208 QueenB_StateGuarded             ; until this round's Zingers are gone
+0806229C QueenB_StateFly
+080622C4 QueenB_Move                     ; (actor, data, turn to the Kong)
+08062394 QueenB_StateReturn              ; back to the start point after a hit
 08062490 QueenB_StateHit
 0806254C QueenB_StateDefeated
+0806260C QueenB_StateFallen
+08062658 QueenB_StateDizzy
+08062710 QueenBZinger_MoveTo
+08062774 QueenB_FaceZingers
+08062818 QueenB_Round0Gather             ; no Zingers
+0806281C QueenB_Round0Update
+08062820 QueenB_Round1Gather
+080628E0 QueenB_Round1Update             ; five Zingers circle her
+08062A9C QueenB_Round2Gather
+08062BA4 QueenB_Round2Update             ; five Zingers fly in a row with her
+08062C58 QueenB_Round3Gather
+08062D30 QueenB_Round3Update
+08062EF4 QueenB_Round4Gather
+08063008 QueenB_Round4Update
 08063124 QueenBZinger_Defeat
 080631A8 QueenBZinger_Init               ; class 233
 08063200 QueenBZinger_Update             ; class 233
@@ -473,9 +532,15 @@
 08064148 ClamboPearl_Init                ; class 116
 080641A0 ClamboPearl_Update              ; class 116
 080641BC ClamboPearl_Destroy             ; class 116
-080641D4 GnawtyBossB_Init                ; tentative. class 259
-08064250 GnawtyBossB_Update              ; tentative. class 259
-08064280 GnawtyBossB_Destroy             ; tentative. class 259
+080641D4 GnawtyTreehouse_Init            ; class 259
+08064250 GnawtyTreehouse_Update          ; class 259
+08064280 GnawtyTreehouse_Destroy         ; class 259
+08064298 GnawtyTreehouse_StateWait
+080642D8 GnawtyTreehouse_StateStart
+08064308 GnawtyTreehouse_StateRoar       ; tentative
+08064368 GnawtyTreehouse_StateCrouch
+080643B4 GnawtyTreehouse_StateJump
+080643FC GnawtyTreehouse_StateLand
 08064440 TimeBonus_Init                  ; class 255, 256, 257, 258
 08064500 TimeBonus_Update                ; class 255, 256, 257, 258
 08064518 TimeBonus_Destroy               ; class 255, 256, 257, 258
@@ -504,21 +569,460 @@
 08064D64 CroctopusTrigger_Update         ; class 174, 175
 08064E04 CroctopusTrigger_Destroy        ; class 174, 175
 08064E08 Player_Init                     ; class 0, 254
+08064ED8 Player_PickFirstState               ; tentative
+08064EF4 Player_SetFirstState                ; tentative
 08064F8C Player_Update                   ; class 0, 254
 080650F0 Player_Destroy                  ; class 0, 254
+08065100 Player_UpdateMain                   ; reads the keys and runs the state
+080652E8 Player_UpdateScripted               ; tentative
+08065460 Player_UpdateNormal                 ; state, terrain and contacts
+08065954 Player_ApplySlopeSlide
+08065A04 Partner_GetSlopeSlide
+08065AB0 GetSlopeSlide
+08065B14 Player_CheckSwitchKongs             ; L or SELECT
+08065CB8 Actor_IsOnSlipGround                ; terrain flag 8
+08065CEC Player_ResolveContacts              ; big switch on the contact type of the other actor
+08067948 Player_CanStomp
+080679A4 Player_IsAboveTarget
+080679E0 Player_GetHitEffectPos
+08067B24 Player_SpawnHitEffect
+08067B4C DK_StateHurt                        ; loses the lead Kong, the other one takes over
+08067CC8 DK_StateHurtCart                    ; same while riding a mine cart
+08067DC4 DK_StateHurtSwim                    ; same under water
+08067EA8 DK_StateSwitchSwim                  ; swap Kongs under water
+0806809C DK_StateTakeOverSwim                ; new lead moves in after the other was hit under water
+080681B0 DK_StateTakeOver                    ; new lead moves in after the other was hit
+080682BC DK_StateTakeOverCart                ; same in a mine cart
+0806835C DK_StateSwitch                      ; swap Kongs with L or SELECT
+08068648 Player_ResetSprite
+080686E8 DK_StateSwim                        ; action 0x35
+080687D8 DK_AnimSwim
+08068814 DK_SwimDecelX
+08068838 DK_SwimAccelX
+080688A8 DK_StateIdle                        ; action 1
+08068ABC DK_AnimTeeter                       ; standing on an edge
+08068B48 DK_AnimIdle
+08068C20 Player_GetPointBehind               ; 0x14 px behind the Kong
+08068C68 Player_GetGroundYAhead
+08068CD8 DK_DecelX
+08068CFC DK_AnimWalk
+08068D20 DK_StateWalk
+08068EA4 DK_WalkAccelX
+08068F08 DK_StateRun
+08069068 Player_AnimTurn
+080690B0 DK_RunAccelX
+0806910C DK_AnimRun
+08069130 DK_StateFall                        ; walked off a ledge, action 7
+08069174 DK_StateRopeDrop                    ; let go of a rope, action 8
+080691CC DK_StateDismountJump                ; jump off an animal
+080691EC DK_StateRopeJump                    ; jump off a rope
+0806920C DK_StateSwingJump                   ; tentative. jump out of StateGrab
+0806922C DK_StateJump                        ; actions 2-5
+080694F8 DK_AnimJump                         ; tentative
+08069590 DK_StateBounceBack                  ; thrown back by something hard, actions 0x10/0x11
+080696A0 DK_StateStompBounce                 ; bounce off a stomped enemy, actions 0xE/0xF
+080697F4 Player_DropHeldObject
+08069868 DK_AnimLanding                      ; tentative
+08069A38 DK_AnimBall
+08069A54 Player_UpdateJumpBuffer
+08069AB8 DK_StateRollRestart                 ; roll continues after a hit
+08069B58 DK_StateRoll                        ; actions 9/0xA
+08069E44 Player_BufferRollJump               ; tentative
+08069E90 DK_StateCrouch                      ; actions 0xC/0xD
+08069FA0 DK_AnimCrouch
+08069FE4 DK_StateGroundSlap                  ; DOWN+B while crouching, spawns class 236
 0806A0B4 GroundSlap_Init                 ; class 236
 0806A0E4 GroundSlap_Update               ; class 236
 0806A128 GroundSlap_Destroy              ; class 236
+0806A12C GroundSlap_ResolveContacts
+0806A210 DK_StateDie
+0806A514 DK_StateRevive                      ; tentative. blinks for 0xA0 frames, then idle or swim
+0806A5A8 DK_StateDieSwim
+0806A818 DK_StateBonusWallLeft               ; walks left into an opened bonus wall, actions 0x40/0x41
+0806AA08 DK_AnimWalkOut                      ; walk, ride or swim animation, by animal
+0806AA6C DK_StateBonusWallRight              ; walks right into an opened bonus wall, actions 0x3E/0x3F
+0806AC5C DK_StateInBonusBarrel               ; inside a bonus or warp barrel, action 0x3B
+0806ACE0 DK_StateRoomExitLeft                ; actions 0x46/0x47
+0806AEB8 DK_StateRoomExitRight               ; actions 0x44/0x45
+0806B090 DK_StateLevelExitCart               ; end of a mine cart level, actions 0x42/0x43
+0806B118 DK_StateLevelExit                   ; end of a level, actions 0x42/0x43
+0806B374 DK_StateInBlastBarrel               ; contact type 0x20, action 0x28
+0806B5D8 DK_StateInReturnShot                ; leaving a bonus room, contact type 0x39, action 0x29
+0806B8C4 DK_StateInBarrelCannon              ; contact type 0x1F, action 0x27
+0806BAD4 Player_FixBarrelFacing              ; tentative. only does something in room 4
+0806BB0C DK_StateBlasted                     ; shot out of a barrel, action 0x2A
+0806BDB4 DK_StateMineCart                    ; riding a mine cart
+0806BE24 DK_StateGrab                        ; tentative. holds an object of contact type 0x23, action 0x26
+0806BF28 DK_StateRope                        ; climbs or slides on a rope, action 0x25
+0806C220 DK_StateFallInPit                   ; action 0x38
+0806C300 DK_StateWalkTo                      ; walks to a set x position, actions 0x3C/0x3D
+0806C460 DK_StateWin                         ; bonus or boss won
+0806C554 DK_StateWinAlone                    ; tentative
+0806C5DC DK_StateLose
+0806C71C DK_StateWatchBonus                  ; stands and waits in a bonus room
+0806C830 DK_StateFallInPitCart               ; same in a mine cart, action 0x39
+0806C8D0 DK_StateSlip                        ; on ground with terrain flag 8, actions 0x12/0x13
+0806C9EC DK_AnimSlip                         ; tentative
+0806CA18 DK_SlipAccelX                       ; tentative
+0806CA70 Player_LeaveAnimal                  ; hit while riding
+0806CA7C Player_DismountAnimal               ; SELECT while riding
+0806CA88 Player_LeaveAnimalMain
+0806CD80 DK_StateRambiIdle                   ; action 0x14
+0806CF9C DK_RambiDecelX
+0806CFC0 DK_StateRambiWalk                   ; action 0x16
+0806D1E0 DK_AnimRambiWalk
+0806D248 DK_StateRambiRun                    ; action 0x17
+0806D458 DK_RambiRunAccelX
+0806D4A8 DK_AnimRambiRun
+0806D510 DK_AnimRambiAirborne                ; tentative
+0806D5B4 DK_RambiWalkAccelX
+0806D630 Player_AnimRambiTurn
+0806D6B0 DK_StateRambiJump
+0806D960 Player_FaceMoveDirection            ; Kong and ridden animal
+0806D9CC DK_StateRambiCharge                 ; B while riding, action 0x18
+0806DBC4 DK_StateExpressoIdle                ; action 0x19
+0806DDB0 DK_ExpressoDecelX
+0806DDD4 DK_StateExpressoWalk                ; action 0x1B
+0806DFA8 DK_StateExpressoRun                 ; action 0x1D
+0806E14C DK_ExpressoRunAccelX
+0806E19C DK_AnimExpressoWalk
+0806E234 DK_AnimExpressoAirborne             ; tentative
+0806E2D8 DK_ExpressoWalkAccelX
+0806E35C DK_StateExpressoJump
+0806E60C DK_StateExpressoGlide               ; flaps and falls slowly, action 0x1C
+0806E770 DK_AnimExpressoGlide
+0806E7F0 DK_StateEnguardeIdle                ; action 0x1E
+0806E954 DK_AnimEnguardeSwim
+0806E9C0 Player_AnimEnguardeTurn
+0806EA30 DK_EnguardeDecelX
+0806EA54 DK_EnguardeDecelY
+0806EA78 DK_StateEnguardeSwim                ; action 0x1F
+0806EC58 DK_StateEnguardeStab                ; B while riding, action 0x20
+0806EE74 DK_EnguardeAccelX
+0806EEF0 DK_EnguardeAccelY
+0806EF6C DK_StateWinkyIdle                   ; action 0x21
+0806F1B4 DK_WinkyDecelX
+0806F1D8 DK_StateWinkyHop
+0806F478 DK_AnimWinkyHop
+0806F4A4 DK_AnimWinkyTurn
+0806F4F0 DK_StateWinkyRun
+0806F790 DK_WinkyRunAccelX
+0806F7E0 DK_AnimWinkyWalkOut
+0806F864 DK_AnimWinkyAirborne                ; tentative
+0806F90C DK_WinkyWalkAccelX
+0806F990 DK_StateWinkyJump
+0806FC28 DK_StateScripted                    ; does nothing, a cutscene moves the Kong
+0806FCD0 DK_StateBarrelPickUp                ; action 0x2C
+0806FE5C DK_StateBarrelIdle
+08070268 DK_StateBarrelPutDown
+08070494 DK_StateBarrelWalk
+08070654 DK_BarrelDecelX
+08070678 DK_AnimBarrelWalk
+08070744 DK_BarrelAccelX
+080707C8 DK_StateBarrelFall                  ; action 0x33
+08070810 DK_StateBarrelJump                  ; actions 0x2F/0x30
+08070A7C DK_StateBarrelThrowAir
+08070AA0 DK_StateBarrelThrowGround
+08070ABC DK_StateBarrelThrow                 ; actions 0x31/0x32
+08070C88 DK_CheckBarrelPickUp                ; B held next to a barrel
+08070CC4 DK_StateInTire                      ; tentative. contact type 0x3C
+08070D8C DK_StateRoomEntry                   ; walks, rides or swims in, action 0x34
+08071078 Player_PromptStartToContinue        ; blinking START text in team games
+08071150 Player_MountAnimal
+08071340 Player_RemountSavedAnimal
+080714CC Player_SetResultByKong
+080714F0 Player_IsEnteringRoom
+0807152C Player_IsInBonusBarrel
+08071568 Player_IsEnteringBonus
+080715B8 Player_IsLeavingLevel
+08071608 Player_IsLeavingRoom
+08071658 Player_IsSwitchingSwim
+08071694 Player_IsSwimming
+080716D0 Player_IsScripted
+08071748 Player_IsRolling
+08071798 Player_IsBlasted
+080717D4 Player_IsSlipping
+08071810 Player_IsFallingInPit
+08071860 Player_IsWalking
+080718EC Player_IsWinning
+0807193C Player_IsRunning
+080719C8 Player_IsLosing
+08071A04 Player_IsIdle
+08071A90 Player_IsJumping
+08071B1C Player_IsStompBouncing
+08071B58 Player_IsInBarrel
+08071BBC Player_IsGrabbing
+08071BF8 Player_IsOnRope
+08071C34 Player_IsDying
+08071CAC Player_IsRidingAnimal
+08071CDC Player_IsHurt
+08071D40 Player_SetWalkTo                    ; tentative
+08071D7C Player_SetWalkToAlt                 ; tentative
+08071DB8 Player_LockControls                 ; tentative. 6 frames
+08071E08 Player_RequestWinAlone
+08071EB8 Player_RequestWin
+08071F78 Player_SetState                     ; (DK state, Diddy state)
+08072030 Player_OverrideKeys                 ; next update uses these keys
+08072060 Player_ForgetCart
+080720A4 Player_UpdateHitTimers              ; blinks after a hit
 080721FC PartnerKong_Init                ; tentative. class 250
 08072348 PartnerKong_Update              ; tentative. class 250
 08072404 PartnerKong_Destroy             ; tentative. class 250
+08072408 Partner_UpdateMotion
+080724F0 PlayerHistory_ApplyDelta
+08072718 Partner_Follow
+0807363C Partner_ReplaySnapshot              ; recorded action to partner state
+08073DB8 DKPartner_MoveSwimming
+08073E5C DKPartner_MoveOnLand
+08073F30 DKPartner_StopNop
+08073F34 DKPartner_StateStop                 ; clears its speed while the lead is hit
+08073F40 DKPartner_StateLost                 ; knocked off the screen after a hit
+08073FB4 DKPartner_StateAppear               ; jumps out of a DK barrel to the lead
+08074104 DKPartner_StateCatchUp              ; flies to the next recorded position
+0807422C DKPartner_StateSwim                 ; actions 0x35/0x36
+08074318 DKPartner_StateIdle
+080744D4 DKPartner_MatchIdleAnim             ; tentative
+08074558 DKPartner_StateWalk
+080746E4 DKPartner_StateJump                 ; actions 2-8, 0x2F
+080748C8 DKPartner_MatchDismountAnim         ; tentative
+080749E0 DKPartner_MatchFallAnim             ; tentative
+08074AA0 DKPartner_StateRoll                 ; actions 9/0xA
+08074AE4 DKPartner_StateRun
+08074C04 DKPartner_StateStompBounce          ; actions 0xE/0xF
+08074C48 DKPartner_StateBounceBack           ; actions 0x10/0x11
+08074CA0 DKPartner_StateCrouch               ; actions 0xC/0xD
+08074DA8 DKPartner_StateSlip                 ; tentative. actions 0x12/0x13
+08074E14 DKPartner_StateRideRambi            ; actions 0x14-0x18
+08074E4C DKPartner_MatchRambiAnim
+08074F50 DKPartner_StateRideExpresso         ; actions 0x19-0x1D
+08074F88 DKPartner_MatchExpressoAnim
+08075064 DKPartner_StateRideEnguarde         ; actions 0x1E-0x20
+080750A4 DKPartner_MatchEnguardeAnim
+08075144 DKPartner_StateRideWinky            ; actions 0x21-0x24
+0807519C DKPartner_MatchWinkyAnim
+080752B4 DKPartner_StateRope                 ; action 0x25
+080752C8 DKPartner_MatchRopeAnim
+0807532C DKPartner_StateGrab                 ; tentative. action 0x26
+08075338 DKPartner_MatchGrabAnim             ; tentative
+080753A8 DKPartner_StateBlasted              ; actions 0x2A/0x2B
+080753B4 DKPartner_MatchBlastedAnim
+08075454 DKPartner_StateBarrelIdle           ; the lead carries a barrel
+08075700 DKPartner_StateBarrelWalk
+08075810 DKPartner_StateBarrelFall           ; action 0x33
+08075844 DKPartner_StateBarrelJump           ; action 0x30
+08075AB8 DKPartner_StateRoomEntry
+08075C14 DKPartner_StateWait                 ; tentative
+08075C6C DKPartner_StateRejoin               ; reappears at the lead with a matching animation, action 0x37
+08075F24 DKPartner_StateWalkTo               ; action 0x3C
+08076020 DKPartner_StateBonusWallRight       ; actions 0x3E/0x3F
+0807609C DKPartner_StateBonusWallLeft        ; actions 0x40/0x41
+08076118 DKPartner_StateLevelExit            ; actions 0x42/0x43
+080761A4 DKPartner_StateRoomExitRight        ; actions 0x44/0x45
+08076208 DKPartner_StateRoomExitLeft         ; actions 0x46/0x47
+0807626C Partner_MatchAnimSpeed
+080762AC Partner_PlayMatchedSequence
+080762EC Partner_PlayMatchedAnim
 0807632C Anim_RescaleTimeAlt             ; same code as DKC3
 08076354 Anim_RescaleTime                ; same code as DKC3
+0807637C Partner_IsEnteringRoom
+080763B8 Partner_IsCatchingUp
+080763F4 Partner_IsSwimming
+08076430 Partner_IsRejoining
+0807646C Partner_IsIdle
+080764A8 Partner_IsWalking
+08076520 Partner_IsRunning
+0807655C Partner_IsWalkingWithBarrel
+08076598 Partner_IsSlippingOrJumping
+08076610 Partner_IsRolling
+0807664C Partner_IsOnRope
+0807673C Partner_IsGrabbing
+08076778 Partner_IsRidingRambi
+080767B4 Partner_IsRidingExpresso
+080767F0 Partner_IsRidingEnguarde
+0807682C Partner_IsRidingWinky
+08076868 Player_SpawnPair                    ; classes 254 and 250
 080768FC PlayerHistory_Init              ; DKC3 match 0.91
 0807694C Player_RecordActionAtMasked     ; same code as DKC3
 08076964 Player_RecordActionMasked       ; same code as DKC3
 08076980 Player_RecordActionAtXY         ; same code as DKC3
 08076998 Player_RecordAction             ; same code as DKC3
+08076A5C PlayerHistory_Push
+08076AE4 PlayerHistory_CountPending
+08076B24 PlayerHistory_ReadNext
+08076B64 PlayerHistory_ReadPrev
+08076B8C PlayerHistory_Resync
+08076BA0 Player_SetEntryState
+08077474 Diddy_StateTakeOverSwim             ; new lead moves in after the other was hit under water
+08077588 Diddy_StateTakeOver                 ; new lead moves in after the other was hit
+08077694 Diddy_StateTakeOverCart             ; same in a mine cart
+08077734 Diddy_StateSwitch                   ; swap Kongs with L or SELECT
+08077A20 Diddy_StateHurt                     ; loses the lead Kong, the other one takes over
+08077B98 Diddy_StateHurtCart                 ; same while riding a mine cart
+08077C98 Diddy_StateHurtSwim                 ; same under water
+08077D78 Diddy_StateSwitchSwim               ; swap Kongs under water
+08077F78 Diddy_StateSwim                     ; action 0x35
+08078068 Diddy_AnimSwim
+080780A4 Diddy_SwimDecelX
+080780C8 Diddy_SwimAccelX
+08078138 Diddy_StateIdle                     ; action 1
+0807834C Diddy_AnimTeeter                    ; standing on an edge
+080783D8 Diddy_AnimIdle
+080784F8 Diddy_DecelX
+0807851C Diddy_AnimWalk
+08078540 Diddy_StateWalk
+080786C8 Diddy_WalkAccelX
+0807872C Diddy_StateRun
+0807888C Diddy_RunAccelX
+080788E8 Diddy_AnimRun
+0807890C Diddy_StateFall                     ; walked off a ledge, action 7
+08078950 Diddy_StateRopeDrop                 ; let go of a rope, action 8
+080789A8 Diddy_StateDismountJump             ; jump off an animal
+080789C8 Diddy_StateRopeJump                 ; jump off a rope
+080789E8 Diddy_StateSwingJump                ; tentative. jump out of StateGrab
+08078A08 Diddy_StateJump                     ; actions 2-5
+08078CD4 Diddy_AnimJump                      ; tentative
+08078D78 Diddy_StateBounceBack               ; thrown back by something hard, actions 0x10/0x11
+08078E58 Diddy_StateStompBounce              ; bounce off a stomped enemy, actions 0xE/0xF
+08078FAC Diddy_AnimLanding                   ; tentative
+0807917C Diddy_AnimBall
+08079198 Diddy_StateRollRestart              ; roll continues after a hit
+08079238 Diddy_StateRoll                     ; actions 9/0xA
+08079534 Diddy_StateCrouch                   ; actions 0xC/0xD
+08079624 Diddy_AnimCrouch
+08079668 Diddy_StateDie
+080799A4 Diddy_SpawnDizzyStars               ; tentative. sprite 0x79
+08079A00 Diddy_StateIntroFall                ; tentative. set by a cutscene
+08079B78 Diddy_StateRevive                   ; tentative. blinks for 0xA0 frames, then idle or swim
+08079C1C Diddy_StateDieSwim
+08079EC4 Diddy_StateBonusWallLeft            ; walks left into an opened bonus wall, actions 0x40/0x41
+0807A0B4 Diddy_AnimWalkOut                   ; walk, ride or swim animation, by animal
+0807A118 Diddy_StateBonusWallRight           ; walks right into an opened bonus wall, actions 0x3E/0x3F
+0807A308 Diddy_StateInBonusBarrel            ; inside a bonus or warp barrel, action 0x3B
+0807A38C Diddy_StateRoomExitLeft             ; actions 0x46/0x47
+0807A564 Diddy_StateRoomExitRight            ; actions 0x44/0x45
+0807A73C Diddy_StateLevelExitCart            ; end of a mine cart level, actions 0x42/0x43
+0807A7C4 Diddy_StateLevelExit                ; end of a level, actions 0x42/0x43
+0807A9E8 Diddy_StateInBlastBarrel            ; contact type 0x20, action 0x28
+0807AC4C Diddy_StateInReturnShot             ; leaving a bonus room, contact type 0x39, action 0x29
+0807AF38 Diddy_StateInBarrelCannon           ; contact type 0x1F, action 0x27
+0807B148 Diddy_StateBlasted                  ; shot out of a barrel, action 0x2A
+0807B3F0 Diddy_StateMineCart                 ; riding a mine cart
+0807B460 Diddy_StateGrab                     ; tentative. holds an object of contact type 0x23, action 0x26
+0807B564 Diddy_StateRope                     ; climbs or slides on a rope, action 0x25
+0807B870 Diddy_StateFallInPit                ; action 0x38
+0807B950 Diddy_StateWalkTo                   ; walks to a set x position, actions 0x3C/0x3D
+0807BAA0 Diddy_StateWin                      ; bonus or boss won
+0807BC54 Diddy_StateWinAlone                 ; tentative
+0807BD78 Diddy_StateLose
+0807BFA8 Diddy_StateWatchBonus               ; stands and waits in a bonus room
+0807C0A8 Diddy_StateFallInPitCart            ; same in a mine cart, action 0x39
+0807C148 Diddy_StateSlip                     ; on ground with terrain flag 8, actions 0x12/0x13
+0807C260 Diddy_AnimSlip                      ; tentative
+0807C28C Diddy_SlipAccelX                    ; tentative
+0807C2E4 Diddy_StateRambiIdle                ; action 0x14
+0807C500 Diddy_RambiDecelX
+0807C524 Diddy_StateRambiWalk                ; action 0x16
+0807C744 Diddy_AnimRambiWalk
+0807C7AC Diddy_StateRambiRun                 ; action 0x17
+0807C9BC Diddy_RambiRunAccelX
+0807CA0C Diddy_AnimRambiRun
+0807CA74 Diddy_AnimRambiAirborne             ; tentative
+0807CB18 Diddy_RambiWalkAccelX
+0807CB94 Diddy_StateRambiJump
+0807CE44 Diddy_StateRambiCharge              ; B while riding, action 0x18
+0807D03C Diddy_StateExpressoIdle             ; action 0x19
+0807D228 Diddy_ExpressoDecelX
+0807D24C Diddy_StateExpressoWalk             ; action 0x1B
+0807D420 Diddy_StateExpressoRun              ; action 0x1D
+0807D5C4 Diddy_ExpressoRunAccelX
+0807D614 Diddy_AnimExpressoWalk
+0807D6AC Diddy_AnimExpressoAirborne          ; tentative
+0807D750 Diddy_ExpressoWalkAccelX
+0807D7D4 Diddy_StateExpressoJump
+0807DA84 Diddy_StateExpressoGlide            ; flaps and falls slowly, action 0x1C
+0807DBE8 Diddy_AnimExpressoGlide
+0807DC68 Diddy_StateEnguardeIdle             ; action 0x1E
+0807DDCC Diddy_AnimEnguardeSwim
+0807DE38 Diddy_EnguardeDecelX
+0807DE5C Diddy_EnguardeDecelY
+0807DE80 Diddy_StateEnguardeSwim             ; action 0x1F
+0807E060 Diddy_StateEnguardeStab             ; B while riding, action 0x20
+0807E27C Diddy_EnguardeAccelX
+0807E2F8 Diddy_EnguardeAccelY
+0807E374 Diddy_StateWinkyIdle                ; action 0x21
+0807E5BC Diddy_WinkyDecelX
+0807E5E0 Diddy_StateWinkyHop
+0807E880 Diddy_AnimWinkyHop
+0807E8AC Diddy_AnimWinkyTurn
+0807E8F8 Diddy_StateWinkyRun
+0807EB98 Diddy_WinkyRunAccelX
+0807EBE8 Diddy_AnimWinkyWalkOut
+0807EC6C Diddy_AnimWinkyAirborne             ; tentative
+0807ED14 Diddy_WinkyWalkAccelX
+0807ED98 Diddy_StateWinkyJump
+0807F030 Diddy_StateScripted                 ; does nothing, a cutscene moves the Kong
+0807F0E8 Diddy_StateBarrelPickUp             ; action 0x2C
+0807F270 Diddy_StateBarrelIdle
+0807F67C Diddy_StateBarrelPutDown
+0807F880 Diddy_StateBarrelWalk
+0807FA40 Diddy_BarrelDecelX
+0807FA64 Diddy_AnimBarrelWalk
+0807FB30 Diddy_BarrelAccelX
+0807FBB4 Diddy_StateBarrelFall               ; action 0x33
+0807FBFC Diddy_StateBarrelJump               ; actions 0x2F/0x30
+0807FE68 Diddy_StateBarrelThrowAir
+0807FE8C Diddy_StateBarrelThrowGround
+0807FEA8 Diddy_StateBarrelThrow              ; actions 0x31/0x32
+08080084 Diddy_CheckBarrelPickUp             ; B held next to a barrel
+080800C0 Diddy_StateInTire                   ; tentative. contact type 0x3C
+08080188 Diddy_StateRoomEntry                ; walks, rides or swims in, action 0x34
+08080474 DiddyPartner_MoveSwimming
+08080518 DiddyPartner_MoveOnLand
+080805EC DiddyPartner_StateLost              ; knocked off the screen after a hit
+08080660 DiddyPartner_StateStop              ; clears its speed while the lead is hit
+0808066C DiddyPartner_StateAppear            ; jumps out of a DK barrel to the lead
+080807BC DiddyPartner_StateCatchUp           ; flies to the next recorded position
+080808E4 DiddyPartner_StateSwim              ; actions 0x35/0x36
+080809D0 DiddyPartner_StateIdle
+08080B8C DiddyPartner_MatchIdleAnim          ; tentative
+08080C10 DiddyPartner_StateWalk
+08080D9C DiddyPartner_StateJump              ; actions 2-8, 0x2F
+08080F80 DiddyPartner_MatchDismountAnim      ; tentative
+08081098 DiddyPartner_MatchFallAnim          ; tentative
+08081158 DiddyPartner_StateRoll              ; actions 9/0xA
+0808119C DiddyPartner_StateRun
+080812BC DiddyPartner_StateStompBounce       ; actions 0xE/0xF
+08081300 DiddyPartner_StateBounceBack        ; actions 0x10/0x11
+08081358 DiddyPartner_StateCrouch            ; actions 0xC/0xD
+08081460 DiddyPartner_StateSlip              ; tentative. actions 0x12/0x13
+080814CC DiddyPartner_StateRideRambi         ; actions 0x14-0x18
+08081504 DiddyPartner_MatchRambiAnim
+08081608 DiddyPartner_StateRideExpresso      ; actions 0x19-0x1D
+08081640 DiddyPartner_MatchExpressoAnim
+0808171C DiddyPartner_StateRideEnguarde      ; actions 0x1E-0x20
+0808175C DiddyPartner_MatchEnguardeAnim
+080817FC DiddyPartner_StateRideWinky         ; actions 0x21-0x24
+08081854 DiddyPartner_MatchWinkyAnim
+0808196C DiddyPartner_StateRope              ; action 0x25
+08081980 DiddyPartner_MatchRopeAnim
+080819E4 DiddyPartner_StateGrab              ; tentative. action 0x26
+080819F0 DiddyPartner_MatchGrabAnim          ; tentative
+08081A60 DiddyPartner_StateBlasted           ; actions 0x2A/0x2B
+08081A6C DiddyPartner_MatchBlastedAnim
+08081B0C DiddyPartner_StateBarrelIdle        ; the lead carries a barrel
+08081DB8 DiddyPartner_StateBarrelWalk
+08081EC8 DiddyPartner_StateBarrelFall        ; action 0x33
+08081EFC DiddyPartner_StateBarrelJump        ; action 0x30
+08082170 DiddyPartner_StateRoomEntry
+080822CC DiddyPartner_StateWait              ; tentative
+08082324 DiddyPartner_StateRejoin            ; reappears at the lead with a matching animation, action 0x37
+08082610 DiddyPartner_StateWalkTo            ; action 0x3C
+0808270C DiddyPartner_StateBonusWallRight    ; actions 0x3E/0x3F
+08082788 DiddyPartner_StateBonusWallLeft     ; actions 0x40/0x41
+08082804 DiddyPartner_StateLevelExit         ; actions 0x42/0x43
+08082890 DiddyPartner_StateRoomExitRight     ; actions 0x44/0x45
+080828F4 DiddyPartner_StateRoomExitLeft      ; actions 0x46/0x47
+08082958 Drum_CheckGroundSlap                ; tentative
 080829C0 OilDrum_Init                    ; class 78
 08082A78 OilDrum_Update                  ; class 78
 08082A90 OilDrum_Destroy                 ; class 78
@@ -683,9 +1187,33 @@
 08086B40 KingKRool_Init                  ; class 247
 08086C70 KingKRool_Update                ; class 247
 08086CA8 KingKRool_Destroy               ; class 247
+08086CC0 KingKRool_StateWaitAbove        ; until the camera is close
+08086D00 KingKRool_StateArrive           ; drops onto the deck
+08086D6C KingKRool_StateStand            ; 0x3C frames between attacks
 08086DC0 KingKRool_StateHit
+08086E74 KingKRool_StateHitRecover
+08086EBC KingKRool_StateFlash
+08086F14 KingKRool_StateThrowCrown
+08086FB0 KingKRool_StateCatchCrown
+08087010 KingKRool_StateWaitCrown        ; no crown on, can be hit
+080870F0 KingKRool_StateRun              ; speed 0x200
+080871EC KingKRool_StateRunFaster        ; speed 0x300
+080872E8 KingKRool_StateRunFastest       ; speed 0x400
+080873E4 KingKRool_StateJump
+08087470 KingKRool_StateBigJump          ; its landing brings down the cannonballs
+08087564 KingKRool_StateSetCannonballsA
+08087580 KingKRool_StateSetCannonballsB
+0808759C KingKRool_StateSetCannonballsC
 080875B8 KingKRool_StateCannonballs
-08087678 KingKRool_StateFakeCredits      ; tentative
+08087624 KingKRool_StateFallDown
+08087678 KingKRool_StateFakeCredits
+08087B1C KingKRool_StateGetUp            ; after the fake credits
+08087BA4 KingKRool_StateHop3             ; crosses the deck in three jumps
+08087C98 KingKRool_StateTurn
+08087CC4 KingKRool_StateHop4
+08087DB8 KingKRool_StateHop6
+08087EAC KingKRool_StateDefeated
+08087FA8 KingKRool_ApplyMotion
 08087FD4 KRoolCrown_Spawn
 08088008 KRoolCrown_Init                 ; class 248
 08088064 KRoolCrown_Update               ; class 248

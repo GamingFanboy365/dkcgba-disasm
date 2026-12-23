@@ -46,11 +46,12 @@ These classes have working code but no room places them, and no code or prize ta
 | 131 | `PlatformStoneY` | Vertical version of the stone platform. The still (76) and horizontal (130) ones are used |
 | 211 | `BonusWallMineL` | Left-hand version of a mine bonus wall. The right-hand one (230) is used |
 | 243 | `SwitchWallCaveA` | Twin of 262, which is used |
-| 259 | `?GnawtyBossB` | A jumping Gnawty boss with its own code, separate from the two bosses that are used. Not tested in the game |
 
 Class 21 may be a leftover of the Squawks crate. In the SNES game,
 Squawks comes out of a crate in Torchlight Trouble. The other four crates
 here are Winky, Expresso, Enguarde and Rambi, and Squawks has no crate class. Nothing in the ROM names it, so this is a guess.
+
+Class 259 was listed here before. It is used: see [`bosses.md`](bosses.md).
 
 Classes 58, 59, 71 and 73 are blank records, and 102 has a bank number but no code.
 
