@@ -51,7 +51,8 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 | Per-level effects (weather, light, water) | named, each kind seen in an emulator |
 | Funky's Fishing | named, one-player game seen in an emulator |
 | Link cable | named, some tentative; never run with two machines |
-| Text encoding | **not started** |
+| Text encoding | decoded in all versions; a few Japanese letters that share a shape are guessed from context |
+| Asset extractor | sprites with metasprite layouts, backgrounds, levels, music, sound, text, palettes |
 
 ## Building
 
@@ -65,6 +66,16 @@ make -j3
 This writes `asm/<ver>/`, rebuilds each ROM into `build/` and compares it with `checksums.sha1`. `make us` does one version.
 
 To contribute names, edit `symbols/<ver>.sym` and run `make` again. Never hand-edit `asm/`.
+
+## Extracting assets
+
+```bash
+make extract
+```
+
+This writes the graphics, metasprites, levels, music, sound effects and text of your own ROMs to `extracted/`. It also needs
+`pip install Pillow numpy`. For part of it, use `python3 tools/extract.py us --only sprites,audio`. See
+[`docs/assets.md`](docs/assets.md) for the output and the formats.
 
 ## Tools
 
@@ -81,8 +92,9 @@ To contribute names, edit `symbols/<ver>.sym` and run `make` again. Never hand-e
 | `tools/actors.py <ver> [--by-class \| --classes]` | actor classes, and what each room places |
 | `tools/anims.py <ver> list \| render <bank> [out.png]` | animation banks; draws them from your own ROM (needs Pillow) |
 | `tools/songs.py` | check and count every music track |
+| `tools/extract.py <ver\|all> [--only ...]` | asset extractor; runs the `tools/extract_<kind>.py` modules |
 
-The generator, symbol and matching tools are adapted from our `dkc3gba-disasm` project.
+The generator, symbol and matching tools and the audio extractor are adapted from our `dkc3gba-disasm` project.
 
 ## Documentation
 
@@ -94,5 +106,6 @@ The generator, symbol and matching tools are adapted from our `dkc3gba-disasm` p
 * [`docs/bonus.md`](docs/bonus.md): mine carts and bonus rooms
 * [`docs/level_effects.md`](docs/level_effects.md): snow, light, water and other per-level effects
 * [`docs/fishing.md`](docs/fishing.md): Funky's Fishing, its two-player game and the link cable
+* [`docs/assets.md`](docs/assets.md): the asset extractor, and the sprite, background, font, text and terrain formats
 * [`docs/regional.md`](docs/regional.md): differences between the three releases
 * [`docs/unused.md`](docs/unused.md): test rooms and other leftovers

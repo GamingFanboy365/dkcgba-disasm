@@ -27,8 +27,12 @@ build/%.gba: asm/%/rom.s asm/macros.inc
 progress: $(VERSIONS:%=asm/%/rom.s)
 	python3 tools/symbols.py progress --write
 
+# write graphics, levels, music and text of your ROMs to extracted/ (needs Pillow and numpy)
+extract:
+	python3 tools/extract.py all
+
 clean:
 	rm -rf build $(VERSIONS:%=asm/%)
 
-.PHONY: all progress clean $(VERSIONS)
+.PHONY: all progress extract clean $(VERSIONS)
 .PRECIOUS: asm/%/rom.s

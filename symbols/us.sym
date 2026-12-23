@@ -45,7 +45,7 @@
 0800069C GetResource                     ; (type, index) -> archive entry
 080006BC LoadResource                    ; (type, index, dest, size out); BIOS decompressors by method
 08000740 AllocLoadResource               ; heap version of LoadResource
-08000804 AllocLoadResourceParts           ; tentative. LoadResource variant whose resource names further resources
+08000804 AllocLoadResourceOrRom           ; AllocLoadResource, but stored entries are used straight from ROM instead of copied
 080008AC Resource_GetCompression          ; unused. nothing calls it
 080008CC MemFill32                       ; DKC3 match 0.98
 08000928 ClearVram
@@ -918,7 +918,7 @@
 08032538 Snd_UpdateVibratoPhases         ; same code as DKC3
 0803256A Snd_UpdateTimedSfx              ; same code as DKC3
 08032594 Snd_AllocSfxChannel             ; same code as DKC3
-08032612 Snd_IsSfxPlaying                 ; tentative
+08032612 Sfx_IsPlaying                    ; tentative
 08032636 Snd_FindSfxChannel              ; same code as DKC3
 0803265E Sfx_SetPitch                    ; same code as DKC3
 0803268A Sfx_SetVolume                   ; same code as DKC3
@@ -933,10 +933,10 @@
 08032782 Sfx_Release                     ; same code as DKC3
 080327B6 Sfx_Play                        ; (id, volume, pitch 16.16)
 08032834 Sfx_PlayB                        ; unused. nothing calls it. tentative
-08032868 Snd_StopOutput
+08032868 Snd_HaltDma
 08032876 Snd_SetMixRate                  ; same code as DKC3
 080328F0 Snd_GetCurrentSong              ; same code as DKC3
-080328F6 Snd_SetVar1570                   ; tentative. stores 8 to 0x03001570 at start
+080328F6 Snd_SetMaxMixChannels            ; DKC3 relative. Snd_Init passes 8
 080328FC WaitForVBlankStart              ; same code as DKC3
 0803290C Snd_ResetTrackPitchBends        ; same code as DKC3
 0803291C Snd_ClearTrackVibrato           ; same code as DKC3

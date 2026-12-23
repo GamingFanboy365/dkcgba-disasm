@@ -3,7 +3,7 @@
 
 Usage: tools/songs.py [ver ...]
 
-Song header (0x14 bytes): u32 track count, u32 480 (ticks per quarter note), ptr track list, ptr program map,
+Song header (0x14 bytes): u32 track count, u32 ticks per quarter note (480 or 384), ptr track list, ptr program map,
 ptr instrument table. Event encoding differs per version, see docs/regional.md:
   us, jp   event byte, then (note / control / program / bend events only) a separate channel byte
   eu       one byte: event in the low nibble, channel in the high nibble
@@ -20,9 +20,21 @@ ARGS = [3, 1, 2, 3, 2, 2, 2, 2, 1, 1, 2, 0, 0]
 HAS_CHANNEL = {5, 6, 7, 8, 9, 10}
 
 
+def is_header(d, o):
+    return 0 <= o < len(d) - 0x14 and u32(d, o + 4) in (384, 480) and 0 < u32(d, o) <= 16 \
+        and all(is_rom_ptr(u32(d, o + k)) for k in (8, 12, 16))
+
+
 def song_headers(d):
-    return [i for i in range(0x99000, len(d) - 0x14, 4)
-            if u32(d, i + 4) == 480 and 0 < u32(d, i) <= 16 and all(is_rom_ptr(u32(d, i + k)) for k in (8, 12, 16))]
+    """offsets of the song headers in song id order, from the pointer list that Snd_Init stores"""
+    o = 0x530000
+    while not all(is_header(d, u32(d, o + 4 * k) - ROM_BASE) for k in range(8)):
+        o += 4
+    out = []
+    while is_header(d, u32(d, o) - ROM_BASE):
+        out.append(u32(d, o) - ROM_BASE)
+        o += 4
+    return out
 
 
 def walk(d, off, packed):

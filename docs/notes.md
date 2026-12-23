@@ -95,8 +95,8 @@ Run `tools/rooms.py us` for the full list.
 Helpers: `Room_IsMainLevel` (`0x0801B030`), `Room_IsBoss` (`0x0801B054`, rooms 33-39), `Room_IsMineCart` (`0x0801B068`,
 rooms 6 and 26).
 
-An object list starts with a u16 zone count and an 8-byte bounding box. 16-byte zones follow: type, a rectangle, and three
-type-specific values.
+An object list starts with a u16 zone count and an 8-byte bounding box. 16-byte zones follow, then the
+corner points of their outlines. [`assets.md`](assets.md#terrain) has the details, and the background, font and text formats.
 
 ## Actors
 
@@ -117,8 +117,9 @@ tiles need. Reading such a frame as plain pixels gives a scrambled picture. 427 
 
 `Snd_Init` (`0x08032294`) copies the ARM engine from `0x080311A8` to IWRAM `0x03002B40`. The size is the word before it.
 
-There are 30 songs and 292 tracks. A song header is `{track count, 480, track list, program map, instrument table}`, 480
-being ticks per quarter note. `SndArm_UpdateSong` reads one event at a time and jumps through `gSndSongEventTable`:
+There are 39 songs and 379 tracks. A song header is `{track count, ticks per quarter note, track list, program map,
+instrument table}`. Most songs have 480 ticks per quarter note; the dance songs, Simian Segue and Funky's Fugue have 384.
+`SndArm_UpdateSong` reads one event at a time and jumps through `gSndSongEventTable`:
 
 | Event | Operand bytes | Meaning |
 |---|---|---|

@@ -81,7 +81,12 @@ they look like debug checks that were compiled out.
 
 ## Sequencer events
 
-The music driver implements events 4, 9 and 12, but none of the 292 tracks uses them.
+The music driver implements events 4, 9 and 12, but none of the 379 tracks uses them.
+
+## Japanese fonts in the US version
+
+The US ROM contains the two kana fonts of the Japanese version (archive type 4, entries 3 and 4). No code in it loads them.
+The European ROM leaves them out. `tools/extract.py us --only backgrounds` writes them to `fonts/`.
 
 ## Hidden, but reachable
 

@@ -14,11 +14,11 @@ Found by comparing the three ROMs. Release dates: Europe June 6, 2003, USA June 
 | Animation banks | 297 | 323 | 298 |
 | Background tile entries | 111 | 109 | 111 |
 | Sound engine size | `0x10A0` | `0x1098` | `0x10A0` |
-| Music sequence data | 404,574 bytes | 334,720 bytes | 404,574 bytes |
+| Music sequence data | 544,058 bytes | 450,461 bytes | 544,058 bytes |
 
 Identical in all three: palettes, placement lists, archive types 2, 3 and 7, and the order and names of all 195 rooms. The
 US and JP room records are the same apart from the name pointers. EU ones differ only in tile ids, which shift by two
-because EU has two fewer background tile entries.
+because EU has two fewer background tile entries: it leaves out the two kana fonts. The US ROM still has them.
 
 The 269 actor classes are in the same order in all three. Only animation bank numbers differ: some move up by one in Japan
 and by eight in Europe, because those versions have extra banks before them.
@@ -39,8 +39,8 @@ EU engine packs both into one: the event is the low four bits and the channel th
 |---|---|---|
 | Event fetch | `0x0803196C` | `0x08032388`, plus `lsr #4` and `bic #0xF0` |
 
-The songs have the same number of each kind of event everywhere. There are 69,854 events that carry a channel, and EU's
-data is exactly 69,854 bytes smaller. DKC3 uses the packed form too. Making room for five languages is a likely
+The songs have the same number of each kind of event everywhere. There are 93,597 events that carry a channel, and EU's
+data is exactly 93,597 bytes smaller. DKC3 uses the packed form too. Making room for five languages is a likely
 reason, but that is a guess.
 
 ## Code that changed

@@ -11,5 +11,7 @@ baserom*
 *.png
 *.wav
 *.mid
+*.gif
+*.sf2
 __pycache__/
 *.pyc

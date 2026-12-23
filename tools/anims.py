@@ -70,13 +70,16 @@ def frame_image(frame, pal):
         return Image.new("RGBA", (1, 1)), (0, 0)
     x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
     im = Image.new("RGBA", (max(b[0] + b[2] for b in boxes) - x0, max(b[1] + b[3] for b in boxes) - y0))
+    done = set()                                    # the first piece is in front where pieces overlap
     for bx, by, w, h in boxes:
         for i in range(w * h // 64):
             for k in range(64):
                 o = 32 * t + k // 2
                 v = (data[o] >> (4 * (k & 1))) & 15 if o < len(data) else 0
-                if v:
-                    im.putpixel((bx - x0 + i % (w // 8) * 8 + k % 8, by - y0 + i // (w // 8) * 8 + k // 8), pal[v])
+                at = bx - x0 + i % (w // 8) * 8 + k % 8, by - y0 + i // (w // 8) * 8 + k // 8
+                if v and at not in done:
+                    im.putpixel(at, pal[v])
+                    done.add(at)
             t += 1
     return im, (-x0, -y0)
 
