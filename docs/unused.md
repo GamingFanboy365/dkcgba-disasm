@@ -49,7 +49,7 @@ These classes have working code but no room places them, and no code or prize ta
 | 259 | `?GnawtyBossB` | A jumping Gnawty boss with its own code, separate from the two bosses that are used. Not tested in the game |
 
 Class 21 may be a leftover of the Squawks crate. In the SNES game,
-[Squawks](https://www.mariowiki.com/Squawks_the_Parrot) comes out of a crate in Torchlight Trouble. The other four crates
+Squawks comes out of a crate in Torchlight Trouble. The other four crates
 here are Winky, Expresso, Enguarde and Rambi, and Squawks has no crate class. Nothing in the ROM names it, so this is a guess.
 
 Classes 58, 59, 71 and 73 are blank records, and 102 has a bank number but no code.

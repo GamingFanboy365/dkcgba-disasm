@@ -5,9 +5,7 @@ the fish in Funky's Fishing. Addresses below are for the US version; see `symbol
 for the others.
 
 The 269 classes and their names are listed in [`symbols/actor_classes.txt`](../symbols/actor_classes.txt). A leading `?`
-marks a tentative name. Names of enemies and objects follow the Super Mario Wiki
-([GBA version](https://www.mariowiki.com/Donkey_Kong_Country_(Game_Boy_Advance)),
-[Vine Barrel](https://mariowiki.com/Vine_Barrel), [Bonus Stage](https://www.mariowiki.com/Bonus_Stage)).
+marks a tentative name.
 
 ```bash
 tools/actors.py us              # classes placed in each room
@@ -101,7 +99,7 @@ entrance number at `+0x0C`. Class 122 in Jungle Hijinxs leads to DK's Treehouse 
 | `0x02` | DK Attack | the time bonuses (classes 255-258) delete themselves without it |
 | `0x10` | Hero Mode | `Placements_ApplyHeroMode` turns every DK Barrel (65) into a plain barrel (66), and Continue Barrels (14) delete themselves |
 
-The modes are matched to the wiki's description: Hero Mode has no DK Barrels or checkpoints.
+The modes were identified by their effect: Hero Mode has no DK Barrels or checkpoints.
 
 ## Still open
 

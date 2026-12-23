@@ -1,5 +1,5 @@
 # Actor classes, the same in every version. <id> <name> ; note     A leading ? marks a tentative name.
-# Enemy and object names follow the Super Mario Wiki. "drum" = thrown out by an oil drum or Dumb Drum.
+# "drum" = thrown out by an oil drum or Dumb Drum.
 0 DonkeyKong ; created by the level code, never placed
 1 Marker ; start, checkpoint and return points, no callbacks
 2 Kritter ; walks back and forth

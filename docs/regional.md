@@ -1,7 +1,6 @@
 # Regional differences
 
-Found by comparing the three ROMs. Release dates, from
-[Super Mario Wiki](https://www.mariowiki.com/Donkey_Kong_Country_(Game_Boy_Advance)): Europe June 6, 2003, USA June 9,
+Found by comparing the three ROMs. Release dates: Europe June 6, 2003, USA June 9,
 2003, Japan December 12, 2003.
 
 ## Summary
