@@ -34,8 +34,10 @@
 080003CC IrqVCount                       ; IRQ table slot 2
 0800045C IrqDma1                         ; IRQ table slot 9
 08000460 IrqDummy                        ; unused IRQ slots
+08000464 StrCat
 08000484 StrCmp                          ; same code as DKC3
 080004EC StrCpy                          ; same code as DKC3
+0800050C SPrintf
 080005CC SPrintf_PutString               ; same code as DKC3
 08000684 StrLen                          ; same code as DKC3
 0800069C GetResource                     ; (type, index) -> archive entry
@@ -50,27 +52,49 @@
 08000A98 Random_r                        ; same code as DKC3
 08000AAC SeedRandom_r                    ; same code as DKC3
 08000AB4 Div
+08000AC0 Mod
 08000ACC Reciprocal16                    ; same code as DKC3
 08000AE4 Sin                             ; DKC3 match 0.95
 08000B24 Cos                             ; same code as DKC3
 08000B8C UpdateKeys                      ; held/new keys; A+B+Start+Select soft-resets
 08000C40 InitStackGuard                  ; same code as DKC3
+08000C60 AdvanceFrame
 08000C84 Abs                             ; same code as DKC3
 08000FEC Background_Free                 
 080010F4 LoadBackground                  ; (room) builds gBackground from gRoomTable
+08001530 BgLayers_Flush                   ; tentative
 080023E8 SaveIo_Begin                    ; DKC3 match 0.92
+0800241C SaveIo_End
+0800244C Save_ReadStatuses
+0800256C Save_LoadSlot
+080025A4 SaveGlobal_Write
+080025C4 Save_WriteSlot
 08002680 SaveIo_WaitAfterWrite           ; same code as DKC3
+080026AC Save_ReadSlots
+0800274C Save_FreeBuffers
+080027AC Save_FormatSlot
+08002868 SaveWriteBlocks
+080028EC SaveReadBlocks
 08002F9C BgTileAnim_ClearTimers          ; DKC3 match 0.93
 08002FD4 BgTileAnim_SetFrame             ; DKC3 match 0.93
 08003060 BgTileAnim_Advance              ; DKC3 match 0.95
+080045A4 AnimBank_GetFrameData            ; tentative
+080045D0 ObjSprites_Init
 080046B0 ObjPalette_ResetAll             ; same code as DKC3
 080046F0 ObjSprite_Create                ; (anim bank)
+08004704 ObjSprite_CreateShared           ; tentative
 080049F4 AnimBank_GetFrameCount
 08004A18 AnimBank_GetData
 08004A40 ObjSprite_Set                   ; (index, x, y, flags)
 08004B64 ObjSprite_SetPriority
+08005540 ObjSprites_BuildOam              ; tentative
+0800578C ObjVram_Alloc                    ; tentative
+08005954 ObjSprites_DestroyAll
 08005994 ObjSprite_Release
 080059C0 ObjSprite_Destroy
+080059E0 ObjSprite_Free
+08005A48 OamBuffer_HideRest
+08005A9C OamBuffer_Add                    ; (attr0, attr1, attr2)
 08005B48 SpriteGfx_FlushDma              ; DKC3 match 0.96
 08005C24 SpriteGfx_FlushCpu              ; DKC3 match 0.96
 08005EA8 AnimBanks_Init                  ; DKC3 match 0.96
@@ -86,15 +110,20 @@
 08006858 FreeIfHeapPtr                   ; same code as DKC3
 0800689C Palette_IsFadeExempt            ; same code as DKC3
 080068C0 Palette_SetFadeExempt           ; DKC3 match 0.92
+08006990 PaletteFade_Start
+080069E8 PaletteFade_Update
 08006C5C Color_Pack                      ; same code as DKC3
+08006C78 ObjPalettes_MarkFollowFade       ; tentative
 08006CE4 ObjPalettes_SetTint             ; DKC3 match 0.96
 08006D54 ObjPalettes_SetBrightness       ; DKC3 match 0.96
 08006DB8 ObjPalette_ApplyTint            ; DKC3 match 0.96
 08006E34 BgPalettes_SetBrightness        ; DKC3 match 0.90
 08006EE8 ObjPalette_LoadSlot             ; same code as DKC3
+08007060 BgPalette_Flush                  ; DKC3 match 0.89
 080070C0 ObjPalette_Flush                ; DKC3 match 0.94
 080071C0 ObjPalette_Release              ; DKC3 match 0.91
 080071F0 Camera_SetTarget                ; same code as DKC3
+08007214 Camera_SnapToTarget              ; tentative
 0800723C Camera_SetOffset                ; same code as DKC3
 080079B0 PlacementList_Reset
 080079F0 PlacementList_Free
@@ -154,32 +183,253 @@
 0800A2BC Terrain_BuildZones
 0800A53C TerrainFollower_Reset
 0800A560 Terrain_GetGroundY
+0800A718 Terrain_FindSurface              ; tentative
 0800AA2C TerrainFollower_Step
 0800B7BC GameLoop                        ; 16-way game mode dispatch on gNextGameMode
 0800B8E4 GameState_ResetTransient        ; cleared before every mode
+0800BB68 GameFlags_ClearAll
 0800BB88 GameFlag_Get
 0800BBA8 GameFlag_Set
+0800BBC8 GameFlag_Clear
 0800BBE8 Mode00_Frontend                 ; logos, title, menus
+0800BC98 Frontend_Init
+0800BF5C Frontend_Update                  ; one case per state, table 0x0800BFA4
+0800DFF4 Frontend_UpdateLogoScene         ; tentative
+0800E138 Frontend_LoadLeavesBackground    ; room 187
+0800E164 Frontend_ScrollBgLayer
+0800E194 Frontend_LoadTitleBackground     ; room 179
+0800E208 Frontend_LoadExtrasBackground    ; room 177
+0800E27C TitleScene_Create
+0800E324 TitleScene_Update
+0800E4DC TitleScene_UpdateFlyby           ; tentative. a sprite crosses the sky now and then
+0800E618 TitleScene_UpdateCreature        ; tentative. one of two sprites appears at random
+0800E868 TitleScene_Destroy
+0800E8BC GameTypeSelect_Init              ; 1 Player, 2 Player Team, Hero
+0800E968 GameTypeSelect_Highlight
+0800E9B8 GameTypeSelect_Update
+0800EAFC GameTypeSelect_Draw
+0800EC30 SoundPlayer_Init
+0800ED60 SoundPlayer_Update               ; songs at 0x0853D800
+0800EE48 SoundPlayer_Draw
+0800F428 SavingScreen_Init
+0800F498 SavingScreen_Update
+0800F56C SavingScreen_Draw
+0800F5C4 FishingHiscore_IsHigh
+0800F5F0 FishingHiscore_Insert
+0800F6E0 FishingHiscores_StartRaster
+0800F718 FishingHiscores_UpdateRaster
+0800F778 FishingHiscores_StopRaster
+0800F7BC FishingHiscores_VBlankIrq
+0800F7CC FishingHiscores_Init
+0800F9D4 FishingHiscores_Update
+0800FA18 FishingHiscores_Draw
+0800FBD4 NameEntry_Init
+0800FEB0 NameEntry_Update
+08010504 NameEntry_Draw
+0801067C FishingMenu_Init                 ; 3 MINS, 5 MINS, ENDURANCE
+080107A8 FishingMenu_Update
+08010A20 FishingMenu_Draw
+08010B0C DanceHiscore_IsHigh
+08010B30 DanceHiscore_Set
+08010B80 DanceMenu_Init
+08010DDC DanceMenu_ExchangeKeys           ; over the link cable
+08010E70 DanceMenu_Update
+080110C4 DanceMenu_Draw
+08011354 DanceStats_Init
+08011574 DanceStats_Draw
+080116A0 DanceStats_Update
+080116F0 Link_VBlankIrq
+0801170C Link_Start
+080117A8 Link_Stop
+080117F4 LinkWaitScreen_Init
+0801183C LinkWaitScreen_Update
+0801190C LinkWaitScreen_Draw
+0801197C LinkLostScreen_Init
+080119B4 LinkLostScreen_Update
+080119DC LinkLostScreen_Draw
+08011A4C LinkTwoOnlyScreen_Init
+08011A84 LinkTwoOnlyScreen_Update
+08011AAC LinkTwoOnlyScreen_Draw
+08011B1C DanceVersusResults_Init
+08012240 DanceVersusResults_Update
+08012364 DanceVersusResults_Draw
+0801272C String_MakeDashes                ; (string) as many dashes as letters
+08012760 DancePlayers_Init                ; ONE PLAYER / TWO PLAYERS
+080127C0 DancePlayers_Update
+080128C8 DancePlayers_Draw
+0801292C ExtrasMenu_Init
+080129A8 ExtrasMenu_Update                ; Funky's Fishing, Candy's Dance Studio
+08012AB8 ExtrasMenu_Draw
+08012B24 DKAttackSelect_CountLevels       ; reached in this world, over all saves
+08012C24 DKAttackSelect_CountWorlds
+08012CDC Save_HasLevelBeaten              ; tentative
+08012D9C DKAttackSelect_StoreLevelIndex
+08012DF4 DKAttackSelect_Init
+08012F30 DKAttackSelect_Update
+08013128 DKAttackSelect_Draw
+08013620 DKAttackHiscore_IsHigh
+08013640 DKAttackHiscore_Set
+0801368C DKAttackResults_Init
+080138AC DKAttackResults_Update
+08013DCC DKAttackResults_Draw
+08013FA8 FileSelect_CanCopy               ; one slot used and one free
+08013FE4 FileSelect_AnySlotUsed
+0801400C FileSelect_CreateSlotText
+08014234 FileSelect_DestroySlotText
+08014274 FileSelect_Init
+080143A0 FileSelect_Update
+08015A68 FileSelect_Draw
+08015C64 CheatCode_Reset
+08015C80 CheatCode_Update                 ; SELECT held on the file select, codes at 0x0853DC00
+08015EC0 Logos_LoadAnimBanks
+08015ED8 Logos_UnloadAnimBanks
+08015EF0 TitleScene_LoadAnimBanks
+08015F40 TitleMenu_Update                 ; START, DK ATTACK, EXTRAS
+08016294 DKAttackHiscores_Reset
+080162B8 FishingHiscores_Reset
+0801633C DanceHiscores_Reset
+080163A0 StartDKAttack
+080163EC StartDance
+08016464 StartDanceVersus
+080164DC StartFishingRandom               ; tentative
+0801651C StartFishing
+08016580 StartSavedGame
+0801660C StartNewGame
+08016674 StartNewGameTeam
+080166E4 StartNewGameHero                 ; every scrapbook picture is unlocked
+0801676C SetGameModeForRoom
+08016844 GameState_NewGame
+080169C0 Hiscores_ResetAll
+080169D4 Save_LoadAll
+08016A98 GameState_FromSave
+08016C9C GameState_ToSave
+08016E9C SaveGlobal_Clear
+08016EE0 SaveGlobal_Pack
+08016FEC SaveGlobal_Unpack
+08017128 GameState_GetCompletion          ; doubled percent
+080172B8 Save_GetBestCompletion
+0801730C Save_HasHeroGame
+08017370 HeroMode_IsUnlocked              ; 90% or more, or a hero save
+08017394 DKAttack_AreAllTargetsMet        ; tentative
 080173D0 Mode11_BackdropScene            ; tentative: main-menu backdrop only when forced
 08017478 Mode12_TreehouseIntro           ; opening scene in DK's treehouse
+080175B4 TreehouseScene_Init              ; tentative
+080176A0 TreehouseScene_Update            ; tentative
+08017868 EndingScene_Init                 ; tentative
+08017940 EndingScene_Update               ; tentative
+080187D8 Transition_Start                 ; (kind, opening)
+080189E8 Transition_Update                ; nonzero when done
+08018BAC Transition_SetWindow
+08018C4C Transition_IsActive
 08018C68 Mode01_Level                    ; runs gRoomToEnter
+08019358 AnimalBuddy_ClearCarried         ; tentative
+0801939C AnimalBuddy_StoreCarried         ; tentative. carried into the next room
+080194F4 ExtraLife_Update
 08019554 Score_Add                       ; capped at 500000
 0801958C Score_AddFromPlacement
+080195E0 DKAttackTimer_Tick
+080196C8 DKAttackTimer_Draw
+08019974 PicturePopup_Update
+08019B74 Hud_Update
+0801ACB8 Hud_Init
 0801AD60 ExtraLife_Queue                 ; DKC3 match 0.95
+0801AD8C Picture_Collect                  ; (id, x, y)
+0801AE98 ExtraLife_Flush
+0801AEDC Lives_Add                        ; at most 99
+0801AEF8 Lives_Remove
+0801AF08 Room_IsBonusCheat                ; room 190
+0801AF18 Room_IsAnimalBonus               ; rooms 40-43
+0801AF2C Room_IsSlippery                  ; tentative
 0801AF60 Room_IsUnderwater               ; tentative
 0801B030 Room_IsMainLevel                ; rooms 0-39 plus test maps 139 and 141
 0801B054 Room_IsBoss                     ; rooms 33-39
 0801B068 Room_IsMineCart                 ; current room is 6 or 26
+0801B08C Room_PlayMusic
+0801B3FC Room_InitEffects
+0801B780 Camera_UpdateShake               ; tentative
+0801B8F4 Room_StopAmbientSfx              ; tentative
+0801B92C Room_UpdateEffects               ; one case per room
 0801C088 Camera_Shake                    ; (frames)
+0801C094 Pause_Update
+0801C108 Pause_IsActive
+0801C128 BonusReturn_Clear                ; tentative
+0801C164 PauseMenu_RequestQuit            ; tentative
+0801C17C PauseMenu_Update                 ; tentative
+0801C414 PauseMenu_Create                 ; tentative
+0801C688 Room_ReleaseAmbientSfx           ; tentative
+0801C6C0 GameTime_Tick
+0801C6E4 LevelBonus_Find                  ; table 0x0853DD6C
+0801C70C LevelBonus_GetRoom
+0801C74C LevelBonus_AreAllFound
+0801C784 LevelBonus_GetCount
+0801C794 LevelBonus_GetFoundCount
+0801C7D0 KongLetters_ResetCheckpoint      ; tentative
+0801C80C KongLetters_ResetSaved           ; tentative
+0801C848 KongLetters_SnapshotCheckpoint   ; DKC3 match 0.95
+0801C874 KongLetters_SnapshotSaved        ; DKC3 match 0.95
+0801C8A0 KongLetters_RestoreCheckpoint    ; DKC3 match 0.78
+0801C8F4 KongLetters_RestoreSaved         ; DKC3 match 0.78
+0801C948 KongLetters_IsLevelDone
+0801C988 KongLetters_SetLevelDone
+0801C9C8 KongLetters_AreAllDone
+0801C9FC Checkpoint_IsAhead               ; tentative. compares places in the room order
+0801CABC Checkpoint_IsSavedStale          ; DKC3 match 0.85
+0801CAF8 RoomOrder_Find                   ; table 0x0853DC9C
+0801CB24 Text_GetAlignOffset
+0801CB5C TextBox_LoadFrame
+0801CD80 Dialogue_Layout                  ; tentative
+0801CF2C TextBox_Create                   ; (x0, y0, x1, y1)
+0801D2A0 TextBox_Destroy
+0801D33C Dialogue_Create
+0801D3C0 Dialogue_CreateFromString
+0801D438 Dialogue_Update
+0801D790 Text_Copy
+0801D7EC Text_CopyLine                    ; (dst, id, line)
+0801D870 Text_CountLines                  ; tentative
 0801D8CC IntToStr                        ; same code as DKC3
+0801D9D8 TextSprite_Wave
+0801DA50 TextSprite_StopWave
+0801DA98 Text_Get                         ; (id) ids from 0x2710 are the same in every language
+0801DAE0 Text_GetFlags
+0801DB28 TextSprite_CreateFromString
+0801DDC8 TextSprite_CreateLine            ; (id, line, flags)
+0801DE14 TextSprite_Create                ; (id, flags)
+0801DE3C Text_GetLineWidth
+0801DE98 Text_Measure
 0801DF68 TextSprite_PickSize             ; DKC3 match 0.94
+0801E2A8 DefeatChain_Init
+0801E2E4 DefeatChain_Reset
+0801E2F4 DefeatChain_ResetAll
+0801E310 DefeatChain_AddPopup
+0801E3AC DefeatChain_Record
+0801E524 DefeatChain_GetCount
+0801E548 Picture_CheckGroundSlap          ; tentative
 0801E5DC DefeatChain_GetMultiplier
+0801E608 DefeatChain_UpdatePopups
+0801E69C Bananas_LoadRoom
+0801F09C Bananas_ShowInRect               ; DKC3 match 1.00
+0801F0B0 Bananas_HideInRect               ; DKC3 match 1.00
+0801F0C4 Bananas_SetFlagsInRect           ; DKC3 match 0.99
+0801F218 BananaGlint_Update
+0801F26C Bananas_Update
+0801F59C FlyingBananas_Update
+0801F67C Bananas_AddOne                   ; 100 = an extra life
 0801F6C4 Banana_FlyToCounter
 0801F734 Bunch_FlyToCounter
-0801F774 Mode05_NameEntry                
+0801F748 FlyingBananas_Flush
+0801F774 Mode05_Empty                     ; does nothing. name entry is in mode 0
 0801F778 Mode14_GameOver                 
+0801FC28 Path_Free
+0801FC44 Path_Load
+0801FD30 MapWalker_Create
+0801FD94 MapWalker_Update
+0801FE00 MapWalker_NextNode               ; tentative
+0801FE4C MapPath_FindNode
+0801FE88 MapPath_FindLink
+0801FF38 MapWalker_Reverse
 0801FF74 PathFollower_Create
 0801FFD0 PathFollower_Update
+08020044 Path_GetNextNode
 08020070 Path_FindNode                   ; tentative
 080200AC TextFrame_Create                ; same code as DKC3
 080200E4 LineStep_Init                   ; same code as DKC3
@@ -187,24 +437,178 @@
 080202AC LoopSfx_Init                    ; DKC3 match 0.95
 08020300 LoopSfx_UpdateAll               ; DKC3 match 0.98
 080203BC LoopSfx_Acquire
+08020484 LoopSfx_ReleaseStop              ; tentative
 080204C4 LoopSfx_Release
 08020504 LoopSfx_RequestVolume           ; DKC3 match 0.94
+08020528 LoopSfx_RequestPitch
 08020578 LoopSfx_Find                    ; DKC3 match 0.96
 080205A8 LoopSfx_FindFree                ; DKC3 match 0.96
 080205D8 LoopSfx_PauseAll                ; DKC3 match 0.96
 08020608 LoopSfx_ResumeAll               ; same code as DKC3
 08020624 PlaySfxDelayed                  ; DKC3 match 0.97
 08020668 Sfx_GetDistanceVolume
+08020700 Room_GetWorld                    ; rooms 114-121
 0802075C Mode02_WorldMap                 
+08020A28 WorldMap_StartRasterVineValley
+08020A60 WorldMap_UpdateRasterVineValley
+08020AD4 WorldMap_StartRasterMonkeyMines
+08020B0C WorldMap_UpdateRasterMonkeyMines
+08020B54 WorldMap_StartRasterKremkroc
+08020B8C WorldMap_UpdateRasterKremkroc
+08020C04 WorldMap_StartRasterIsland
+08020C3C WorldMap_UpdateRasterIsland
+08020CF0 WorldMap_VBlankIrq
+08020D00 WorldMap_StopRaster
+08020D48 WorldMap_Init
+0802165C WorldMap_Update
+08021EF4 WorldMap_ClearWalkers
+08021F0C WorldMap_StartReveal             ; draws the path to a new level
+080220F4 WorldMap_UpdateReveal
+08022228 WorldMap_UpdateLevelName
+080223DC Room_IsWorldMap
+080223F8 LevelState_Set                   ; (room, value) 2 bits per level
+08022448 LevelState_Get
+08022494 World_GetCurrent
+080224F0 Level_GetWorld
+08022530 Level_GetIndexInWorld
+0802257C WorldMap_GetNodeRoom
+0802259C World_GetLevelCount
+080225D0 World_GetLevelRoom
+08022618 WorldMap_RevealFrom              ; tentative. recursive
+080227B8 TeamTally_CountLevelsA           ; tentative. levels with state 2
+08022838 TeamTally_CountLevelsB           ; tentative. levels with state 3
+080228B8 TeamTally_Init                   ; tentative
+08022964 TeamTally_Update                 ; tentative
+08022AF4 MapMenu_StartDarken              ; tentative
+08022BF0 MapMenu_SetWindowHeight
+08022C08 QuitPrompt_Init
+08022D54 QuitPrompt_Update
+080231B4 QuitPrompt_Destroy
+080231F8 MapMenu_Init
+08023354 MapMenu_Update                   ; save, call Funky, scrapbook, stats
+08023DB0 MapMenu_DestroySprites
+08023E0C MapMenu_Free
+08023F18 MapKongs_Update
+08023F70 MapKongs_UpdateLeader
+08024284 MapKongs_UpdateFollower
+080244E8 MapKongs_RecordLeader            ; tentative
+080247AC Sprites_Init
+0802483C Sprites_Update
 08024BEC Sprite_Create
 08024CA0 Sprite_Destroy
 08024D0C Effects_DestroyAll              ; DKC3 match 0.94
-08025494 Mode10_DanceResults             ; tentative: reads gRoomToEnter
+08024D30 DanceCombo_Show                  ; tentative
+08024EE4 DanceCombo_Alloc
+08024EFC DanceCombo_Update
+08025050 Dance_RemoveWord                 ; tentative
+08025088 Dance_ShowWordA                  ; tentative. frame 8
+080250D4 Dance_ShowWordB                  ; tentative. frame 6
+08025120 Dance_ShowWordC                  ; tentative. frame 7
+0802516C Dance_StartSong
+080251CC Dance_SyncKeys                   ; link and own keys
+0802544C Room_IsDance                     ; rooms 132-137
+08025460 Dance_VBlankIrq
+08025494 Mode10_DanceResults             ; two-player dance, over the link cable
 0802578C Mode06_CandyDance               
+080258C0 Dance_Init
+08025B7C Dance_PlayDelayedSfx             ; tentative
+08025BCC Dance_Update
+080262A4 Dance_CheckSteps
+08026458 Dance_DrawOpponentScore          ; tentative
+08026618 Dance_StartStepList              ; lists at 0x087EF6A4
+08026650 Dance_CountSteps
+08026684 Dance_UpdateSteps
+08026968 Dance_RandomStep
+08026998 Dance_FreeSteps
+080269D0 Dance_ChangeMood                 ; tentative
+08026A74 Dance_AddScore
+08026E08 Dance_ScoreToString
+08026EB8 Dance_AddOpponentScore
+080272D8 Dance_CreateStepSprites
+08027498 Dance_GetCurrentStep             ; tentative
+080274C0 DanceQueue_Push                  ; tentative
+080274EC DanceQueue_PopOwn                ; tentative
+0802750C DanceQueue_Fill                  ; tentative. from the link cable
+08027624 DanceQueue_Pop                   ; tentative
+08027660 DanceQueue_Clear                 ; tentative
+08027668 DanceQueue_HasInput              ; tentative
+0802771C Dancer_Update
+08027864 Dancer_StateIdle
+08027D98 Dance_DrawMood                   ; tentative
+0802800C Room_IsScrapbook
 0802803C Mode09_Scrapbook                ; 19 pages
+080280D8 Scrapbook_Init
+08028100 Scrapbook_Update
+080283C8 Scrapbook_LoadPage
+08028604 Picture_IsFound
+0802862C Picture_IsSeen
+08028658 Picture_IsAnyUnseen
+0802868C Picture_SetFound
+080286B8 Picture_SetSeen
+080286E4 Picture_CountFound               ; of 52
 08028718 Mode13_StatsPage                ; per-world bonus / K-O-N-G progress
+080287DC StatsPage_Init
+08028980 StatsPage_Update
+08028FDC Room_IsHut
 08029000 Mode07_HutScene                 ; loads gRoomToEnter with an object list; hut backdrop when forced
+08029128 Hut_Init
+080291BC Hut_Update
+08029694 CandyHut_Init                    ; rooms 171-176
+08029828 CandyHut_Update
+0802A2B4 CrankyHut_Init                   ; room 130
+0802A438 CrankyHut_Update
+0802A9E4 FunkyHut_Init                    ; room 138
+0802AC6C FunkyHut_Update
+0802BC58 HutPrizes_Alloc
+0802BC88 HutPrizes_Add                    ; (sprite, x, y, ...)
+0802BCDC HutPrizes_Update
+0802BF90 LinkSio_DetectRole               ; tentative
+0802C000 LinkSio_Init                     ; magic 0xC0DEF00D
+0802C200 LinkSio_Connect                  ; tentative
+0802C324 LinkSio_IsConnected              ; tentative
+0802C348 LinkSio_RestoreIrq
+0802C37C LinkSio_Free
+0802C450 LinkSio_VBlank
+0802C724 LinkSio_Receive
+0802C77C LinkSio_Send
+0802C7B8 LinkSio_IsParent                 ; tentative
+0802C7C8 LinkSio_GetPlayerId              ; tentative
+0802C7D8 LinkSio_GetStatus                ; tentative
+0802C7E8 LinkSio_ClearError               ; tentative
+0802C87C LinkSio_ExchangeString
+0802C918 LinkSio_Handshake                ; by string
+0802CA24 LinkSio_StopIrq
+0802CA78 LinkSio_VerifyChecksum
+0802CA98 HBlankDma_Reset
+0802CAE4 HBlankDma_Alloc
+0802CB08 HBlankDma_Free
+0802CB20 HBlankDma_SetCount
+0802CB50 HBlankDma_SetTarget              ; BG0-BG3 scroll or blending
+0802CBD0 HBlankDma_VBlank
+0802CC54 HBlankDma_WriteFirstLine
+0802CC8C HBlankDma_Stop
+0802CCA8 HBlankDma_IsAllocated
+0802CCC4 HBlankDma_Pause
+0802CCD0 HBlankDma_Resume
+0802CD3C HBlankDma_FillWave               ; tentative
+0802D17C HBlankDma_FillSkyGradient        ; tentative
+0802D240 HBlankDma_CancelTransfer
 0802D278 Mode15_ShipScene                ; tentative: scene on the galleon
+0802D3E0 ShipScene_Init
+0802D544 ShipScene_VBlankIrq
+0802D560 ShipScene_Free
+0802D5B8 ShipScene_SetScroll
+0802D698 ShipScene_SpawnObject            ; tentative
+0802D858 ShipScene_LinkObject
+0802D888 ShipScene_UnlinkObject
+0802D8C8 ShipScene_ObjReachedFrame
+0802D8FC ShipScene_UpdateObjects
+0802EE2C ShipScene_SpawnCloud             ; tentative
+0802EF60 Room_UpdateThunder               ; tentative
+0802F00C Sprite_ReachedFrame              ; tentative
+0802F038 ShipScene_Update
+0802F422 ShipScene_UpdateScript           ; tentative
+08030FA0 SumBytes16                       ; unrolled, at most 16 bytes
 08030FAE Unrolled_SumBytesBody           ; local. thumb. target of add pc, r3
 080311A4 gSndArmCodeSize                 ; data. size=0x4 bytes copied to IWRAM 0x03002B40 by Snd_Init
 080311A8 SndArm_StartChannel             ; arm. same code as DKC3
@@ -240,6 +644,7 @@
 08031EEC SndArm_MixChannelSamples        ; arm. DKC3 relative
 080320A4 SndArm_CalcChannelStep          ; arm. DKC3 relative
 08032248 Snd_RequestSong                 ; same code as DKC3
+0803226C Snd_VBlankSwapBuffers            ; DKC3 match 0.79
 08032538 Snd_UpdateVibratoPhases         ; same code as DKC3
 0803256A Snd_UpdateTimedSfx              ; same code as DKC3
 08032594 Snd_AllocSfxChannel             ; same code as DKC3
@@ -247,7 +652,10 @@
 0803265E Sfx_SetPitch                    ; same code as DKC3
 0803268A Sfx_SetVolume                   ; same code as DKC3
 080326B6 Sfx_Stop                        ; same code as DKC3
+080326E4 Sfx_StopAll                      ; DKC3 match 1.00
 08032708 Snd_StopSong                    ; same code as DKC3
+08032734 Snd_SetSongVolume                ; (volume)
+0803273A Snd_SetTempo                     ; DKC3 match 0.88
 08032772 Snd_PauseMusic                  ; same code as DKC3
 0803277A Snd_ResumeMusic                 ; same code as DKC3
 08032782 Sfx_Release                     ; same code as DKC3
@@ -759,9 +1167,19 @@
 08071D40 Player_SetWalkTo                    ; tentative
 08071D7C Player_SetWalkToAlt                 ; tentative
 08071DB8 Player_LockControls                 ; tentative. 6 frames
+08071DE0 Kongs_LockControlsTeam
 08071E08 Player_RequestWinAlone
+08071E40 Kongs_RequestWinAloneTeam
+08071E98 Kongs_RequestLoseAloneTeam       ; tentative
 08071EB8 Player_RequestWin
+08071EF0 Kongs_RequestWinTeam
+08071F50 Kongs_RequestLoseTeam            ; tentative
 08071F78 Player_SetState                     ; (DK state, Diddy state)
+08071FA4 Kongs_RequestWin
+08071FC0 Kongs_RequestWinAlone
+08071FDC Kongs_RequestLose
+08071FF8 Kongs_RequestLoseAlone           ; tentative. King K. Rool's fake credits
+08072014 Kongs_LockControls
 08072030 Player_OverrideKeys                 ; next update uses these keys
 08072060 Player_ForgetCart
 080720A4 Player_UpdateHitTimers              ; blinks after a hit
@@ -1267,17 +1685,38 @@
 08089850 MineCart_Init                   ; class 88
 080898D4 MineCart_Update                 ; class 88
 08089924 MineCart_Destroy                ; class 88
+0808994C MineCart_StateWait
+080899AC MineCart_StateRide
+08089A34 MineCart_StateFall
+08089AA0 MineCart_StateJump
 08089B98 MineCartB_Init                  ; class 246
 08089C0C MineCartC_Init                  ; class 260
 08089C30 MineCartB_Update                ; class 246, 260
 08089CC0 MineCartB_Destroy               ; class 246, 260
+08089CE8 MineCartB_StateAppear
+08089D14 MineCartB_Board
+08089D50 MineCartB_StateWait
+08089D6C MineCartB_StateRide
+08089DD4 MineCartB_StateFall
+08089E58 MineCartB_StateFallOff
 08089EB4 KrashA_Init                     ; class 244
 08089F68 KrashA_Update                   ; class 244
 08089FA4 KrashA_Destroy                  ; class 244
+08089FC0 KrashA_StateRide
+0808A01C KrashA_StateFall
 0808A074 Krash_CheckHit
 0808A110 KrashB_Init                     ; class 245
 0808A1B8 KrashB_Update                   ; class 245
 0808A1D8 KrashB_Destroy                  ; class 245
+0808A1F8 MineCart_IsAnyMoving
+0808A23C MineCart_CarryKongs
+0808A320 MineCart_ThrowKongs
+0808A3BC MineCart_Reset
+0808A408 MineCart_UpdateTilt
+0808A45C MineCart_FollowSlope
+0808A51C MineCart_SpawnSparks
+0808A59C MineCart_DestroySparks
+0808A5D0 MineCart_UpdateSparks
 0808A648 MineCartWreck_Init              ; tentative. class 89
 0808A68C MineCartWreck_Update            ; tentative. class 89
 0808A6C0 MineCartWreck_Destroy           ; tentative. class 89
@@ -1489,43 +1928,76 @@
 080926B0 FishingSquidge_Update           ; class 96
 080926BC FishingSquidge_Destroy          ; class 96
 080928E0 Mode03_FunkyFishing             
-08092A68 Mode04_FishingResults           ; tentative: reads gRoomToEnter, blank when forced
+08092A68 Mode04_FishingResults           ; tentative. talks over the link cable
 08094608 Fishing_SpawnFish
 0809687C BonusReward_Init                ; tentative. class 195, 196, 197, 198, 199
 08096924 BonusReward_Update              ; tentative. class 195, 196, 197, 198, 199
 08096930 BonusReward_Destroy             ; tentative. class 195, 196, 197, 198, 199
+08096948 BonusReward_StateWait
+08096968 BonusReward_StateSpawnPrize      ; clears the enemies first
+08096A4C BonusReward_StateWaitForPrize    ; until everything is collected, then the bonus is won
 08096A84 TossedBanana_Init               ; class 202
 08096B00 TossedBanana_Update             ; class 202
 08096B2C TossedBanana_Destroy            ; class 202
 08096B44 TossedBunch_Init                ; class 203
 08096BC0 TossedBunch_Update              ; class 203
 08096BEC TossedBunch_Destroy             ; class 203
+08096C04 BonusToss_StateRise              ; tentative. bananas thrown when an enemy is hit
+08096C40 BonusToss_StateFall              ; tentative
 08096CE4 TossedBunch_Spawn
-08096D6C Mode08_RoomScene                ; tentative: loads a room from 0x03000F28
+08096D6C Mode08_RoomScene                ; bonus room, after its goal screen
+080971B8 RoomScene_Init                   ; bonus rooms. picks the song
 08097688 BonusRoom_SpawnController
+08097BC4 Room_IsBonus
+08097BF8 BonusRoom_PlayMusic              ; tentative
+08097C3C BonusRoom_GetIndex               ; room -> bit number, -1 = not counted
+08097FCC BonusRoom_MarkFound
+08097FF0 BonusRoom_IsFound
+08098014 BonusRoom_KeepsAnimal            ; the animal buddy comes along (14 rooms)
 08098298 RouletteBarrel_Init             ; class 189, 190, 191, 192, 204, 252
 080984E0 RouletteBarrel_Update           ; class 189, 190, 191, 192, 204, 252
 080984EC RouletteBarrel_Destroy          ; class 189, 190, 191, 192, 204, 252
 08098504 RouletteBarrel_StateIntro
 08098578 RouletteBarrel_StateSpin
+08098780 RouletteBarrel_StateWin
+080988C4 RouletteBarrel_StateWinWait
+080988F0 RouletteBarrel_StateLose
 080989B0 PrizeBanana_Init                ; class 193
 08098A20 PrizeBanana_Update              ; class 193
 08098A80 PrizeBanana_Destroy             ; class 193
 08098A98 PrizeBunch_Init                 ; class 194
 08098B08 PrizeBunch_Update               ; class 194
 08098B68 PrizeBunch_Destroy              ; class 194
+08098B80 RoulettePrize_StateFall          ; tentative
 08098BD4 SpellSlot_Spawn
+08098C80 SpellSlot_LetterTouched
+08098CF4 SpellSlot_Find
+08098D2C SpellSlot_AddLetter
+08098DAC SpellSlot_SpeedUp
+08098DEC SpellSlot_Win
+08098E4C SpellSlot_Lose
 08098E8C SpellSlot_Init                  ; tentative. class 206
 08098EE8 SpellSlot_Update                ; tentative. class 206
 08098EF4 SpellSlot_Destroy               ; tentative. class 206
+08098F1C SpellSlot_StateLose
+08098FB4 SpellSlot_StateLoseWait
+08098FC8 SpellSlot_StateWin
+08099088 SpellSlot_StateWinWait
 080990D8 SpellLetter_SpawnRing
 08099208 SpellLetter_Init                ; class 207
 08099284 SpellLetter_Update              ; class 207
 080992D4 SpellLetter_Destroy             ; class 207
+0809931C SpellLetter_StateCircle
+080993F8 SpellLetter_StateRemove
 08099428 PickBarrels_Init                ; class 184, 186, 187, 188, 205
 0809959C PickBarrels_Update              ; class 184, 186, 187, 188, 205
 080995A8 PickBarrels_Destroy             ; class 184, 186, 187, 188, 205
 080995C0 PickBarrels_StateShuffle
+08099650 PickBarrels_StateWaitPick        ; which of the barrels was hit
+080996B8 PickBarrels_StateReveal          ; blinks, then win or lose
+08099718 PickBarrels_StateWin
+08099864 PickBarrels_StateWinWait
+08099890 PickBarrels_StateLose
 080999DC BonusRoomBarrel_Init            ; class 185
 08099A28 BonusRoomBarrel_Update          ; class 185
 08099A2C BonusRoomBarrel_Destroy         ; class 185

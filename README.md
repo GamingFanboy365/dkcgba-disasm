@@ -17,9 +17,9 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 <!-- progress:start -->
 | Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | Progress (named) |
 |---------|-----------------------|---------------------------|----------------------|-----------------|------------------|
-| USA (A5NE) | yes | 75.0% | 99.3% | 1501 / 2560 | 58.63% |
-| Europe (A5NP) | yes | 75.2% | 99.3% | 1501 / 2564 | 58.54% |
-| Japan (A5NJ) | yes | 75.2% | 99.3% | 1499 / 2569 | 58.35% |
+| USA (A5NE) | yes | 75.0% | 99.3% | 1973 / 2560 | 77.07% |
+| Europe (A5NP) | yes | 75.2% | 99.3% | 1973 / 2564 | 76.95% |
+| Japan (A5NJ) | yes | 75.2% | 99.3% | 1973 / 2569 | 76.80% |
 <!-- progress:end -->
 
 * **Builds byte-identical**: the generated `asm/<ver>/` reassembles to the original ROM.
@@ -34,7 +34,7 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 
 | Area | State |
 |------|-------|
-| Startup, interrupts, main loop | named; all 16 game modes located, 5 names tentative |
+| Startup, interrupts, main loop | named; all 16 game modes located, 3 names tentative |
 | Resource archive | format and loader understood; all 9 types listed, 5 identified |
 | Room table (195 records) | located in every version, main fields known |
 | Heap, palettes, sprite graphics, animation banks | many functions named |
@@ -44,9 +44,11 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 | Enemies, items, barrels, platforms | all 269 classes listed, 36 names tentative; common enemies named down to their states |
 | The Kongs (leading, following, riding animals) | states named, some tentative |
 | Bosses | states named and followed in an emulator |
-| Mine carts, bonus rooms | entry points named, details open |
-| Levels, world map | **not started** |
-| Frontend, minigames, text encoding | **not started** |
+| Mine carts, bonus rooms | states named, most of them seen in an emulator |
+| Menus, saves, text helpers | screens named, most of them seen in an emulator |
+| World map, huts, scrapbook, dance game | main functions named, details open |
+| Fishing game, link cable | entry points and helpers named, many tentative |
+| Per-level code (scripted scenery, text encoding) | **not started** |
 
 ## Building
 
@@ -85,5 +87,7 @@ The generator, symbol and matching tools are adapted from our `dkc3gba-disasm` p
 * [`docs/actors.md`](docs/actors.md): actor structure, class table, placement lists
 * [`docs/player.md`](docs/player.md): the Kongs, partner following, contact types
 * [`docs/bosses.md`](docs/bosses.md): how each boss fight runs
+* [`docs/menus.md`](docs/menus.md): menus, button codes, saves, world map, minigames
+* [`docs/bonus.md`](docs/bonus.md): mine carts and bonus rooms
 * [`docs/regional.md`](docs/regional.md): differences between the three releases
 * [`docs/unused.md`](docs/unused.md): test rooms and other leftovers

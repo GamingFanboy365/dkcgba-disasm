@@ -93,7 +93,7 @@ opens the wall that leads to the room they came from (read from the code, not se
 
 Class 122 in Jungle Hijinxs leads to DK's Treehouse (115) and The Banana Hoard (152).
 
-`BonusRoom_SpawnController` picks the controller for a bonus room from its room number. Prizes are class numbers as well.
+`BonusRoom_SpawnController` picks the controller for a bonus room from its room number (see [`bonus.md`](bonus.md)). Prizes are class numbers as well.
 
 ## Game mode flags
 
@@ -108,5 +108,4 @@ The modes were identified by their effect: Hero Mode has no DK Barrels or checkp
 
 ## Still open
 
-* Fine detail of the mine carts and the bonus room games.
 * Exact wording for the classes marked `?`.

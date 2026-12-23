@@ -43,6 +43,23 @@ The songs have the same number of each kind of event everywhere. There are 69,85
 data is exactly 69,854 bytes smaller. DKC3 uses the packed form too. Making room for five languages is a likely
 reason, but that is a guess.
 
+## Code that changed
+
+Found by comparing the sizes of named functions, then reading the ones below.
+
+| Where | US | EU | JP |
+|---|---|---|---|
+| Language | none | `gLanguage` (`0x0300129C`), changed on the file select screen: 0 English, 1 French, 2 German, 3 Italian, 4 Spanish | none |
+| `Text_Get` | one text block | picks one of five by language | one text block |
+| `StrLen` and the other string functions | 8-bit characters | same as US | also handle 16-bit characters ending in `0xFFFD` |
+| `Dance_ShowWordA`, `B`, `C` | one sprite each | one per language | one sprite each |
+| Link cable buffers (`LinkSio_Init`) | allocated on the heap, freed by `LinkSio_Free` | fixed addresses | fixed addresses |
+
+`FileSelect_Update`, `PauseMenu_Update`, `StatsPage_Update` and the DK Attack screens also differ in size. Those were not read
+line by line.
+
+The three button codes are the same everywhere.
+
 ## Level data that changed
 
 Three room object lists differ. These hold zone rectangles and collision data.

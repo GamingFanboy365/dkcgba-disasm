@@ -24,8 +24,13 @@ menu. The second write asks the main loop for the level mode.
 | Room | Name | Notes |
 |---|---|---|
 | 122 (`0x7A`) | `UNUSED` | Empty record: every resource id is `0xFFFF`. Forcing it gives a blank screen |
-| 177 (`0xB1`) | `BR SELECTION` | Has backgrounds but no object or placement list. Fails to load as a level; whether another mode uses it is open |
-| 187 (`0xBB`) | `SCROLLING LEAVES` | One background layer and nothing else. The menu backdrop looks like this, but the link is not confirmed |
+
+Rooms 177 (`BR SELECTION`) and 187 (`SCROLLING LEAVES`) were listed here before. Both are used: they are the backdrops of
+the Extras menu and of the file select screen. Only the name of 177 looks like a leftover.
+
+## Empty game mode
+
+The main loop has a mode 5, but its handler (`0x0801F774`) does nothing.
 
 ## Developer text
 
@@ -61,5 +66,5 @@ The music driver implements events 4, 9 and 12, but none of the 292 tracks uses 
 
 ## Hidden, but reachable
 
-The sound player is a cheat, not unused content. On the file-select screen, hold Select and press B, A, L, L, A, Down.
-Checked in all three versions.
+The sound player, a 50-life start and the room called `ANIMAL BONUS CHEAT` (190) open with button codes on the file select
+screen. They are cheats, not unused content. See [`menus.md`](menus.md#button-codes).
