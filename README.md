@@ -15,11 +15,11 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 ## Progress
 
 <!-- progress:start -->
-| Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | RAM addresses named | ROM addresses named | Progress (named) |
-|---------|-----------------------|---------------------------|----------------------|-----------------|---------------------|---------------------|------------------|
-| USA (A5NE) | yes | 75.7% | 99.9% | 2619 / 2619 | 256 / 256 | 1264 / 1264 | 100.00% |
-| Europe (A5NP) | yes | 75.8% | 99.9% | 2622 / 2622 | 256 / 256 | 1289 / 1289 | 100.00% |
-| Japan (A5NJ) | yes | 75.8% | 99.9% | 2628 / 2628 | 256 / 256 | 1269 / 1269 | 100.00% |
+| Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | RAM addresses named | ROM addresses named | Structure offsets named | Progress (named) |
+|---------|-----------------------|---------------------------|----------------------|-----------------|---------------------|---------------------|-------------------------|------------------|
+| USA (A5NE) | yes | 75.7% | 99.9% | 2619 / 2619 | 256 / 256 | 1264 / 1264 | 95.3% | 100.00% |
+| Europe (A5NP) | yes | 75.8% | 99.9% | 2622 / 2622 | 256 / 256 | 1289 / 1289 | 95.4% | 100.00% |
+| Japan (A5NJ) | yes | 75.8% | 99.9% | 2628 / 2628 | 256 / 256 | 1269 / 1269 | 95.3% | 100.00% |
 <!-- progress:end -->
 
 * **Builds byte-identical**: the generated `asm/<ver>/` reassembles to the original ROM.
@@ -27,6 +27,8 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
   is mostly two large data blocks that sit between functions (tile-animation graphics and banana layouts).
 * **Code area identified**: the above plus bytes covered by a named data symbol.
 * **RAM / ROM addresses named**: distinct addresses in the code's literal pools that the source writes as a name.
+* **Structure offsets named**: loads and stores with an offset that the source writes as a field, for example
+  `Actor_stateTimer`. Most of the rest are hardware registers, tile and sound data, and table records.
 * **Progress (named)**: functions with a real name, out of every function found. This is the headline figure. Named does not mean
   certain: 9 names are still marked `tentative` in each symbol file, and rare states are named from the code only.
 
@@ -53,6 +55,7 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 | Funky's Fishing | named, one-player game seen in an emulator |
 | Link cable | named; never run with two machines |
 | Text encoding | decoded in all versions; a few Japanese letters that share a shape are guessed from context |
+| Structures | 207 described in `symbols/structs.txt`; fields that nothing reads are called `unused` |
 | Data tables | every table the code refers to is named; some fields inside them are not worked out |
 | Asset extractor | sprites with metasprite layouts, backgrounds, levels, music, sound, text, palettes |
 
@@ -67,7 +70,7 @@ make -j3
 
 This writes `asm/<ver>/`, rebuilds each ROM into `build/` and compares it with `checksums.sha1`. `make us` does one version.
 
-To contribute names, edit `symbols/<ver>.sym` and run `make` again. Never hand-edit `asm/`.
+To contribute names, edit `symbols/<ver>.sym` or `symbols/structs.txt` and run `make` again. Never hand-edit `asm/`.
 
 ## Extracting assets
 
@@ -102,6 +105,7 @@ The generator, symbol and matching tools and the audio extractor are adapted fro
 
 * [`docs/notes.md`](docs/notes.md): memory layout, main loop, archive, room table, sound driver
 * [`docs/ram.md`](docs/ram.md): RAM map, heap, the main structures, save data
+* [`docs/structs.md`](docs/structs.md): how structure fields get their names, and how to add one
 * [`docs/data.md`](docs/data.md): tables in ROM, animation sequences
 * [`docs/actors.md`](docs/actors.md): actor structure, class table, placement lists, bananas
 * [`docs/background_animals.md`](docs/background_animals.md): the harmless animals and fish that decorate the levels

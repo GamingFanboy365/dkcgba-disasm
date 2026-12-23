@@ -122,7 +122,7 @@
 030012D0 gSpawnPlacement                 ; data. placement of the actor being created
 030012E0 gSavedPlacementList              ; data. size=0x14 gPlacementList of the level, kept while the Kongs are in a bonus room
 03001300 gPlacementList                   ; data. size=0x14 the lists of the current room
-03001320 gRecordedAction                  ; data. action number for the partner, see docs/player.md
+03001320 gRecordedMoves                   ; data. counts the recorded moves, stored with each one
 03001324 gSnow                            ; data. pointer to 0x18 bytes, see docs/level_effects.md
 03001328 gLampPhase                       ; data. moved on by RoomFxLamp_SetLight
 0300132C gLeaderActorIndex               ; data.

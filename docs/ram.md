@@ -4,8 +4,9 @@ Addresses are the same in all three versions. Every RAM address the code uses ha
 page explains the layout and the larger structures. Names come from reading the code that uses each address. The heap,
 the frame counters, pausing, the camera and the sound settings were also checked in an emulator (US version).
 
-In the generated source, an address inside a structure is written as the structure's name plus an offset, for example
-`gGameState+0x76`. Sizes are listed for structures and arrays; "→" marks a pointer to a block on the heap.
+In the generated source, an address inside a structure is written with the field's name, for example
+`gGameState+GameState_levels`. The full field lists, including those of structures this page only mentions, are in
+`symbols/structs.txt`, see [structs.md](structs.md). Sizes are listed for structures and arrays; "→" marks a pointer to a block on the heap.
 
 ## Memory map
 
@@ -40,8 +41,8 @@ Every block has an 8-byte header. Sizes are in words and include the header.
 | `+0x06` | checksum: the three fields above + `0xABAB` |
 
 `Alloc` picks the smallest free block that fits. Requests above `0x7FFF` bytes are searched from the end of the heap.
-In Jungle Hijinxs about half of the EWRAM heap is in use. The checksums are kept up to date but never checked, because
-`Heap_CheckBlock` is empty.
+In Jungle Hijinxs about half of the EWRAM heap is in use. `Free`, `Heap_SetKeep` and `Heap_ClearKeep` do nothing if a block's
+checksum is wrong. The separate check in `Heap_CheckBlock` is empty.
 
 ## Timing and flow
 
@@ -109,7 +110,7 @@ The progress of the current game, plus scores and HUD state. Fields not listed w
 | `+0x243`, `+0x244`, `+0x248` | link cable in use; VBlank handler to restore | |
 | `+0x246` | link game result: `1` this player won, `2` draw, `4` connection lost, `8` this is the second machine | |
 | `+0x24C`, `+0x250` | scores of the two link players | |
-| `+0x254`-`+0x25B` | figures for the dance results | |
+| `+0x254`-`+0x25B` | two-player dance results, own then other: hits, perfects (a byte each), best combo (16 bits each) | |
 | `+0x25C` | fishing game chosen, see [fishing.md](fishing.md) | |
 | `+0x25E` | level that `gKongLetters` belongs to | |
 
@@ -170,7 +171,7 @@ Related: `gCameraLimitZones`, `gCameraLimitEdges`, `gCameraLimitCount`, `gShakeX
 
 | Offset | Meaning |
 |---|---|
-| `+0x04` | which half of the map update is due |
+| `+0x04` | from the room record. 0 = all tiles are in VRAM, 1 and 2 = that many layers copy blocks as they scroll in |
 | `+0x06` | current room |
 | `+0x08`, `+0x0A` | width and height in pixels. `Background_SetHeightLimit` can lower the second |
 | `+0x0C` | four layers of `0x54` bytes |
@@ -203,7 +204,7 @@ exists only while a room loads.
 | Name | Meaning |
 |---|---|
 | `gLeaderActorIndex`, `gPartnerActorIndex` | their actors |
-| `gPlayerHistory` | → 50 × `0x34`, the leader's recent moves; `gPlayerHistoryWrite`, `gPlayerHistoryRead`, `gRecordedAction` |
+| `gPlayerHistory` | → 50 × `0x34`, the leader's recent moves; `gPlayerHistoryWrite`, `gPlayerHistoryRead`, `gRecordedMoves` |
 | `gHurtTimer`, `gNoHitTimer` | frames without damage, with and without blinking |
 
 ## Palettes

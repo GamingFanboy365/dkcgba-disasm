@@ -56,6 +56,9 @@ Found by comparing the sizes of named functions, then reading the ones below.
 | Link cable buffers | allocated by `LinkSio_Init` for each link game, freed by `LinkSio_Free` | allocated once in the menus by `LinkMem_Alloc`, reused by `LinkSio_Init` | same as EU |
 | File select commands | drawn once by `FileSelect_Init` | own function, `FileSelect_CreateCommandText`, because a language change redraws them | same as US |
 | 16-bit text | none | none | `Text_DrawGlyphWideA`, `Text_DrawGlyphWideB`, `Text_CopyGlyphWide`, and lookup tables from bytes and back |
+| Score popups (`struct DefeatChain`) | 13 at once | 20 at once | 20 at once |
+| Title letters (`Frontend_titleLetters`) | 10 | 10 | 12, plus a third piece of the logo |
+| Pause graphic | one sprite | one sprite | two sprites, in the levels, fishing and the dance game |
 | Save slot | layout in [ram.md](ram.md#save-data) | fields in another order | same as EU |
 | Save markers | `D117`, `G120` | `D118`, `G121` | same as EU |
 | Score numbers for enemies defeated in a row | 13 at once | 20 | 20 |

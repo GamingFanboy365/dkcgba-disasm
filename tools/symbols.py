@@ -322,20 +322,34 @@ def classified_bytes(v, syms):
     return total
 
 
+def offsets_named(ver):
+    """Percentage of the loads and stores with an offset, not from the stack or pc, that show a field name."""
+    import glob
+    named = total = 0
+    for path in glob.glob(os.path.join(REPO_ROOT, "asm", ver, "code_*.s")):
+        for m in re.finditer(r"^\t(?:ldr|str)\w* \w+, \[(?!sp|pc)\w+, (#?)(\w+)[^\n@]*(@?)", open(path).read(), re.M):
+            bare = not m[1] or m[2][0].isdigit()
+            if m[3] or not bare or m[1]:
+                total += 1
+                named += bool(m[3]) or not bare
+    return 100.0 * named / max(total, 1)
+
+
 def progress():
     """Code area as instructions: share of the code area the generated asm decodes as instructions, literal pools
     and jump tables (asm/<ver>/stats.json). Code area identified: that plus the bytes covered by ROM data symbols
     (tables and graphics kept as .incbin so the source holds no ROM data).
     RAM addresses named: distinct RAM addresses in literal pools that a data symbol covers.
     ROM addresses named: distinct ROM addresses in literal pools written as a function, code label or data symbol.
+    Structure offsets named: loads and stores with an offset, not from the stack or pc, that show a field name.
     Functions named: symbols/<ver>.sym out of all functions gen_asm found (local labels and data excluded)."""
     import json
     rows = []
     print = rows.append  # noqa: A001 - collect the rows so they can also go into README.md
     print("| Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named "
-          "| RAM addresses named | ROM addresses named | Progress (named) |")
+          "| RAM addresses named | ROM addresses named | Structure offsets named | Progress (named) |")
     print("|---------|-----------------------|---------------------------|----------------------|-----------------"
-          "|---------------------|---------------------|------------------|")
+          "|---------------------|---------------------|-------------------------|------------------|")
     for v in VERSIONS:
         syms = read_syms(v)
         named = {a for a, _, c in syms if not c.startswith(("data", "local"))}
@@ -352,15 +366,16 @@ def progress():
             match = "yes" if st["match"] else "NO"
             ram = "%d / %d" % (st["ram_named"], st["ram_refs"])
             rom = "%d / %d" % (st["rom_named"], st["rom_refs"])
+            fields = "%.1f%%" % offsets_named(v)
         else:
             try:
                 d = load(v)
             except OSError:
                 continue
             total = len({ROM_BASE + t for t in bl_targets(d)} | named)
-            decoded = explained = match = ram = rom = "-"
-        print("| %s | %s | %s | %s | %d / %d | %s | %s | %.2f%% |" % (LABELS[v], match, decoded, explained, len(named), total, ram, rom,
-                                                          100.0 * len(named) / total))
+            decoded = explained = match = ram = rom = fields = "-"
+        print("| %s | %s | %s | %s | %d / %d | %s | %s | %s | %.2f%% |" % (
+            LABELS[v], match, decoded, explained, len(named), total, ram, rom, fields, 100.0 * len(named) / total))
     return "\n".join(rows)
 
 

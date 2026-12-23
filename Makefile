@@ -5,7 +5,7 @@ VERSIONS := us eu jp
 AS       := arm-none-eabi-as
 LD       := arm-none-eabi-ld
 OBJCOPY  := arm-none-eabi-objcopy
-GENDEPS  := tools/gen_asm.py tools/common.py tools/symbols.py
+GENDEPS  := tools/gen_asm.py tools/common.py tools/symbols.py tools/actors.py tools/fields.py symbols/structs.txt
 
 all: $(VERSIONS:%=build/%.gba)
 	@sha1sum -c checksums.sha1

@@ -99,7 +99,10 @@ that is a guess. One more sequence without a user, 12 steps long, follows `gSeqW
 
 `gSaveBusy` and `gSaveIoActive` are set while the EEPROM is in use, but no code checks them. `gUnused1388` is only cleared.
 Seven bytes at `gGameState+0x1BF` are cleared for a new game, saved and loaded, and not used anywhere else that was found. The guard bytes
-below the stack (`gStackGuard`) and the checksums of the heap are written but never checked.
+below the stack (`gStackGuard`) are written but never checked.
+
+Fields that are only written have names starting with `unused` in `symbols/structs.txt`. Two groups came from the level data:
+the last two words of each rope entry (classes that swing or slide) are copied into the actor, and nothing reads them.
 
 ## Sequencer events
 

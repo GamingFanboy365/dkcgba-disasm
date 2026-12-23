@@ -43,6 +43,8 @@ terrain, and calls `Player_ResolveContacts`. That function is one large switch o
 | `+0x104` | the Kong faces the other way than the ridden animal |
 | `+0x138` | keys are overridden for one update (`Player_OverrideKeys`) |
 
+The full list is `struct Player` in `symbols/structs.txt`.
+
 Ridden animals are classes `0xD4` Rambi, `0xD5` Winky, `0xD6` Expresso and `0xD7` Enguarde. Each has its own set of player
 states. `gGameState + 0x34` remembers the animal between rooms.
 
@@ -50,7 +52,9 @@ states. `gGameState + 0x34` remembers the animal between rooms.
 
 The leader records its position and an action number into a history buffer (`Player_RecordAction`, `PlayerHistory_Push`).
 The partner reads the same buffer a little later, and `Partner_ReplaySnapshot` turns the action into one of his own states
-through a jump table at `0x080736BC`. For action `0x32` (throwing a barrel) the partner state is
+through a jump table at `0x080736BC`. One record (`struct Move`, `0x34` bytes, 50 of them) also holds the keys, speed, gravity,
+flags, terrain contact, distance moved and animation step of that frame. When the partner is more than 7 records behind,
+`Partner_Follow` skips repeated records of actions 1, `0xB` and `0x2D` to catch up. For action `0x32` (throwing a barrel) the partner state is
 empty, and for `0x38` (fell into a pit) it only sets his x speed to 0.
 
 | Action | Leader is doing |

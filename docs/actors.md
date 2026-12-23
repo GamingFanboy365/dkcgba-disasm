@@ -83,6 +83,9 @@ versions have the same 4,493 entries.
 See [`player.md`](player.md) for the Kongs, [`bosses.md`](bosses.md) for the bosses and
 [`background_animals.md`](background_animals.md) for the harmless animals that decorate the levels.
 
+What the class fields mean for each type is in `symbols/structs.txt`: the `...Placement` structures, and the `placement`
+lines that say which actors use them. A few words of the rope entries are copied but never used.
+
 Movement fields are read by `Motion_InitFromPlacement`. Its types: 0 horizontal patrol, 1 vertical patrol, 2 hovering,
 3 circle, 4 no patrol, 5 jump, 6 hop.
 
