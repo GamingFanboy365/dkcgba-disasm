@@ -27,6 +27,32 @@ build/us.gba: built with your changes to text/en_main.json
 Nothing has to keep its size. All pointers in code and data are labels, so everything behind a longer file moves along. The
 original ROMs are 8 MB. If yours grows past that, it becomes a 16 MB ROM.
 
+## An example mod
+
+[`examples/blue_diddy.py`](../examples/blue_diddy.py) changes four files, one of each kind that is easy to start with: Diddy's palette
+turns blue, the first menu entry gets a new text, bananas at the start of Jungle Hijinxs spell HI, and a DK Barrel stands close by.
+
+```bash
+make us
+```
+
+```bash
+python3 examples/blue_diddy.py us
+```
+
+```bash
+make us
+```
+
+It works for `eu` and `jp` too. The script does nothing you could not do by hand: open the files it names and look at what changed. To see
+the start of the level you need a new game. Going back to the original is `python3 tools/split.py us --force`, then `make us`.
+
+Things it shows:
+
+* Sprites that share a palette change together. In the US version, banks `001`, `002`, `004`, `0C0`, `0D7` and `10F` all use palette 80.
+* New bananas go into the cell whose rectangle they lie in. A placement is easiest to make by copying one of the same class, because its
+  `fields` are then right already.
+
 ## The files
 
 Every folder but `tables` has an `index.json` that lists its files in order. Most also say which rooms or objects use a file.

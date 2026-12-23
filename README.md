@@ -78,6 +78,8 @@ the original. `make us` does one version.
 Edit the files in `data/<ver>/`, such as `text/en_main.json`, `maps/`, `sprites/` or `music/`, and run `make` again. Files can get longer or
 shorter; everything after them moves along. [`docs/building.md`](docs/building.md) describes each kind of file.
 
+[`examples/blue_diddy.py`](examples/blue_diddy.py) is a small example mod: run it after the first `make us`, then `make us` again.
+
 To contribute names, edit `symbols/<ver>.sym` or `symbols/structs.txt` and run `make` again. Never hand-edit `asm/`.
 
 ## Extracting assets
