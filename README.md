@@ -104,6 +104,7 @@ The generator, symbol and matching tools and the audio extractor are adapted fro
 * [`docs/ram.md`](docs/ram.md): RAM map, heap, the main structures, save data
 * [`docs/data.md`](docs/data.md): tables in ROM, animation sequences
 * [`docs/actors.md`](docs/actors.md): actor structure, class table, placement lists, bananas
+* [`docs/background_animals.md`](docs/background_animals.md): the harmless animals and fish that decorate the levels
 * [`docs/player.md`](docs/player.md): the Kongs, partner following, contact types
 * [`docs/bosses.md`](docs/bosses.md): how each boss fight runs
 * [`docs/menus.md`](docs/menus.md): menus, button codes, saves, world map, minigames

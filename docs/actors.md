@@ -80,7 +80,8 @@ Archive type 6, selected by the room table. A list is a u16 count followed by en
 `Placements_SpawnInRange` creates actors as they come into range and `Actors_DespawnOutOfRange` removes them. The three
 versions have the same 4,493 entries.
 
-See [`player.md`](player.md) for the Kongs and [`bosses.md`](bosses.md) for the bosses.
+See [`player.md`](player.md) for the Kongs, [`bosses.md`](bosses.md) for the bosses and
+[`background_animals.md`](background_animals.md) for the harmless animals that decorate the levels.
 
 Movement fields are read by `Motion_InitFromPlacement`. Its types: 0 horizontal patrol, 1 vertical patrol, 2 hovering,
 3 circle, 4 no patrol, 5 jump, 6 hop.
