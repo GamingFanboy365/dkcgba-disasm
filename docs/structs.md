@@ -1,7 +1,7 @@
 # Structures
 
-`symbols/structs.txt` describes 207 structures: the actors and the data of each actor class, level data entries, menus,
-minigames, the camera, the sound channels and so on. `tools/fields.py` uses it to show field names in the generated source:
+`symbols/structs.txt` describes 259 structures: the actors and the data of each actor class, level data entries, menus,
+minigames, the camera, the records of the ROM tables and so on. `tools/fields.py` uses it to show field names in the generated source:
 
 ```
 	ldr r0, [r4, #Actor_stateTimer]
@@ -20,9 +20,13 @@ The tool follows the registers of every function and works out which structure e
 * the functions of the actor classes, which get an actor whose `+0x98` is the data of that class
 * state functions, which get the actor and its data
 * fields and function results that are declared as pointers
+* archive entries, by the type passed to `AllocLoadResource` or `GetResource`
+* heap blocks that a function sets up, and hardware registers
 
 Types then spread through calls. If two callers disagree, or a value comes from somewhere unknown, the number stays as it is.
-About 5% of the offsets do. Most of them belong to hardware registers, tile and sound data, and table records.
+About 1% of the offsets do. Most of them are characters of a text being put together, tile data, link cable packets
+and the ARM part of the sound driver, which the tool does not follow. Its channels are described by `SndChannel` and
+`SndInstrument`, whose offsets can be looked up by hand.
 
 A few forms need explaining:
 
@@ -44,9 +48,16 @@ global gTokenHud TokenHud
 class NeckyData 39 40 117 118 141 142
 func Dancer_* Dancer*
 returns MapKong_Create MapKong*
+returns GetResource(1) AnimResource*
+alloc ShipScene_SpawnObject ShipObject
+cast Tire_CheckBounce Actor_data Player*
 ```
 
 Offsets and sizes are hexadecimal, class numbers and array lengths decimal. The comment at the top of the file lists every form.
+
+A `cast` is for fields that can point to several things: a Kong's last barrel is a cannon in one state and a blast barrel in
+another. Inside ROM data, `offset<X>` is a distance from the start of the structure to an X, and a structure marked `chain`
+has a length that varies.
 
 Versions can differ. `@jp` or `@eu,jp` at the end of a line limits it to those versions, and `shift N` moves everything
 below it by N bytes, which is how the title screen's two extra Japanese letters are described.

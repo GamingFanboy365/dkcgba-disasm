@@ -15,7 +15,7 @@ Addresses are for the US version. The functions have the same names in `symbols/
 | `+0x14` | screen shown, 0-`0x14` |
 | `+0x18` | game mode to start when the frontend ends |
 | `+0x28` | menu cursor |
-| `+0x170` | cheat flags |
+| `+0x170` | flag of the last button code |
 
 `Frontend_Update` jumps through a table at `0x0800BFA4`. States 0-`0x0E` are the logos. An entry state calls the screen's
 `_Init`. State `0x3A` then runs its `_Update` and `_Draw` every frame. The other states fade a screen out.
@@ -59,7 +59,7 @@ All three codes were entered in US, EU and JP.
 | B, A, Right, Right, A, Left | 1 | the next game starts with 50 lives |
 | B, Up, B, B, A | 4 | the next saved game opened starts in room 190, `ANIMAL BONUS CHEAT`, which leads to the animal bonus rooms |
 
-The third one does nothing for a new game. It was tested by marking an empty slot as used, not with a real save.
+Only the last code entered counts: its flag replaces the one before. The third one does nothing for a new game. It was tested by marking an empty slot as used, not with a real save.
 
 ### Game types
 

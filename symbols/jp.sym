@@ -1071,8 +1071,8 @@
 0802F934 Room_UpdateRandomSfx             ; plays one of 5 sounds every 3 to 8 seconds; Gangplank Galleon and the ending
 0802F9E0 Sprite_ReachedFrame
 0802FA0C ShipScene_Update
-0802FDF6 ShipScene_UpdateScript
-080315D8 ShipScene_UpdateActorsAndText
+0802FDF6 ShipScene_Update_Far1            ; local. far jump target
+080315D8 ShipScene_Update_Exit            ; local. far jump target
 080316B4 ShipScene_MosaicOff
 080316F4 ShipScene_MosaicIn               ; (speed) returns 1 when at its strongest
 08031760 ShipScene_MosaicOut              ; (speed) returns 1 when gone
@@ -3001,14 +3001,14 @@
 08540854 gFrontendLevelList               ; data. 12-byte records
 085409E0 gSoundPlayerSongs                ; data. size=0x130 38 x {s16 song, s16 title text, u32}
 08540B10 gNameEntryKeys                   ; data. size=0x2D0 30 x 24 bytes: character, text, 4 neighbours, x, y
-08540DE0 gCheatCodes                      ; data. size=0x30 3 x 8 key masks
+08540DE0 gCheatCodes                      ; data. size=0x30 3 x {u16 keys[7], u16 flag}
 08540E10 gFishingDefaultScores            ; data. 5 x u32
 08540E24 gFishingDefaultNames             ; data. 5 x char[4]
 08540E38 gFishingDefaultLevels            ; data. 5 x u32
 08540E4C gDanceDefaultScores              ; data. 6 x u32, one per world
 08540E64 gDanceDefaultNames               ; data. 6 x char[4]
 08540E7C gRoomOrder                       ; data. size=0xD0 104 x s16
-08540F4C gLevelBonuses                    ; data. size=0x18C 33 x {s32 level, s16 *rooms, s16 count, s16 first}
+08540F4C gLevelBonuses                    ; data. size=0x18C 33 x {s32 level, s16 *rooms, s16 count, s16 nameLine}
 085410D8 gFontGlyphsB                     ; data. 224 x {s16 position, u8 width, pad}
 08541458 gFontGlyphsA                     ; data. 224 x {s16 position, u8 width, pad}
 085417D8 gTextSpriteSizes                 ; data. 28 x 16 bytes
@@ -3020,7 +3020,7 @@
 087F2964 gDanceStepLists                  ; data. a step list per world
 087F297C gDanceStepSets                   ; data. per world {keys, count} in gDanceStepKeys, for the endless and two-player games
 087F29AC gScrapbookPages                  ; data. size=0x3DC 19 pages of 0x34 bytes: room, picture count, 6 x {number, corners, flag}
-087F2D88 gCrankyHints                     ; data. size=0x128 37 x {u8 world, u8, u8 level, u8, s16 text, s16}
+087F2D88 gCrankyHints                     ; data. size=0x128 37 x {u8 world, u8, u8 picture, u8, s16 text, s16}
 087F2EB0 gSquawksBobX                     ; data. 14 x s8
 087F2EBE gSquawksBobY                     ; data. 14 x s8
 087F2ECC gSquawksLanternBob               ; data. s8 per step, lantern beam height

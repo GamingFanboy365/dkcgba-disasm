@@ -88,7 +88,8 @@ The progress of the current game, plus scores and HUD state. Fields not listed w
 | `+0x58` | leading Kong: 1 DK, 2 Diddy | |
 | `+0x5C` | do not record the leader's moves for the partner | |
 | `+0x5D` | bonus rooms found, one bit each (`BonusRoom_IsFound`) | slot |
-| `+0x67`, `+0x68`, `+0x70` | Funky's challenge: result, reward list, catch | |
+| `+0x67`, `+0x68`, `+0x70` | Funky's challenge: result, pointer to the rewards still to be handed out, catch | |
+| `+0x6C` | level reached in the last fishing game, for the high score list | |
 | `+0x74` | result of Candy's dance | |
 | `+0x76` | levels, two bits each: 1 = not beaten, 2 = beaten with DK leading, 3 = with Diddy (`LevelState_Get`) | slot |
 | `+0x83`, `+0x84`, `+0x85` | DK Attack timer: frames, minutes, seconds | |
@@ -273,7 +274,7 @@ One pointer each, allocated when the screen or effect starts. Sizes are for the 
 | `gSndTrackPos`, `gSndTrackLoopPos`, `gSndTrackWait`, `gSndTrackProgram` | per track, 16 entries: read position, loop point, time to the next event, instrument |
 | `gSndTrackVolume`, `gSndTrackPan`, `gSndTrackMono`, `gSndTrackPitchBend`, `gSndTrackVibrato` | per track, 16 entries |
 | `gSndMusicChannels` | 96 × `0x28` |
-| `gSndSfxChannels`, `gSndSfxIds`, `gSndSfxTimers` | 5 sound effects at once: channel (`0x28`), id, frames left |
+| `gSndSfxChannels`, `gSndSfxIds`, `gSndSfxTimers` | 5 sound effects at once: channel (`SndChannel`, `0x28`), id, frames left |
 | `gSndSongVolume`, `gSndSfxVolume` | master volumes, `0x80` at the start |
 | `gSndMixRate`, `gSndMixLength` | 13,379 Hz, `0xE0` samples per frame |
 | `gSndMixBuffer`, `gSndOutBuffers` | 16-bit mix, then two 8-bit halves for left and right |

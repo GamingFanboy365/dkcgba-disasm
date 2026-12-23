@@ -33,11 +33,47 @@ Tables that only one part of the game uses are described on that part's page.
 | `gWorlds` | `0x087EED04` | node list of each world map |
 | `gDanceStepLists`, `gDanceStepSets` | `0x087EF6A4` | dance steps per world: a fixed list, or a set of buttons to draw from |
 | `gScrapbookPages` | `0x087EF6EC` | 19 pages |
-| `gCrankyHints` | `0x087EFAC8` | 37 records with world, level and text number |
+| `gCrankyHints` | `0x087EFAC8` | 37 records: world, scrapbook picture the hint is about, text number |
 
 The parade in the ending uses `gCastBadGuys`, `gCastBadGuys2`, `gCastBosses`, `gCastGoodGuys` and `gCastGoodGuys2`
 (`0x0809B1C0`-`0x0809B8DB`): 28 bytes per character with animation, speed, start position, pause and the line of the name.
 `gCreditsQuickLines` marks the credits lines that follow the one before after a quarter of the usual wait.
+
+## Record layouts
+
+Every table whose entries have several fields is described in `symbols/structs.txt`, under the name in the second column. The
+source uses those names, for example `ldr r0, [r0] @ LevelBonusRooms_level`. Offsets are the same in all three versions.
+
+| Table | Structure | Fields of an entry |
+|---|---|---|
+| `gRoomTable` | `Room`, `0x60` | name, palette, terrain, placements, paths, four layers |
+| `gActorClasses` | `ActorClass`, `0x18` | animation bank, contact box, three functions, size in level data |
+| `gHitboxDefs` | `HitboxDef`, `0x8` | left, right, top, bottom |
+| `gFontGlyphsA/B` | `FontGlyph`, `0x4` | tile, width |
+| `gTextSpriteSizes` | `TextSpriteSize`, `0x10` | size and number of the sprite pieces, largest text that fits |
+| `gNameEntryKeys` | `NameKey`, `0x18` | character or text number, key in each direction, position |
+| `gCheatCodes` | `CheatCode`, `0x10` | up to seven buttons, flag |
+| `gSoundPlayerSongs` | `SoundPlayerSong`, `0x8` | song, title |
+| `gFrontendLevelList` | `AttackLevel`, `0xC` | room, name, scores to reach (DK Attack) |
+| `gLevelBonuses` | `LevelBonusRooms`, `0xC` | level, list of bonus rooms, count, name |
+| `gWorlds` | `World`, `0xC` | spots on the map (`MapNode`), count, path |
+| `gScrapbookPages` | `ScrapbookPageDef`, `0x34` | background room, up to six pictures and their frames |
+| `gCrankyHints` | `CrankyHint`, `0x8` | world, picture, text |
+| `gDanceStepSets` | `DanceStepSet`, `0x8` | buttons to draw from, count |
+| `gFishValues` | `FishValue`, `0x8` | points, extra time |
+| `gFishingChallenges` | `FishingChallenge`, `0x90` | start time, number of each fish, their points and time, rewards |
+| `gTimeChallengeRewards` | `FishingReward`, `0x8` | score needed, prize |
+| `gRouletteBarrel…Prizes` | `RoulettePrize`, `0xC` | picture, offset, class of the object it gives |
+| `gSpellWords` | `SpellWord`, `0xC` | letters, count, prize |
+| `gCast…` | `ShipSpawn`, `0x1C` | animation, speed, start position, delay, line of the name |
+| `gVeryGnawtyJumps`, `gReallyGnawtyJumps` | `GnawtyJump`, `0xC` | speed x and y, gravity |
+| `gDumbDrumStates`, `gKingKRoolStates`, `gOilDrumStates…` | `BossStep`, `0x4` | state function |
+| `gRopeBoxes`, `gRopeEndOffsets…` | `RopeBoxes`, `0x34`; `PointOffset`, `0x4` | count and boxes; x, y |
+
+Archive entries are described the same way: `AnimBank`, `TextBank`, `BgMap`, `BgBlocks`, `TerrainList`, `BananaLayout`,
+`PathData` and `PlacementFile`. So are songs (`SndSong`) and instruments (`SndInstrument`).
+
+The other tables are plain lists of one kind of number.
 
 ## Animation sequences
 

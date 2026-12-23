@@ -13,6 +13,8 @@ instruction with a type for each register. Types start at
   * the callbacks of the actor classes: the first argument is an actor whose +0x98 is that class's own data
   * state functions stored at actor +0x48, called with the actor and its data
   * fields that are declared as pointers
+  * archive entries, by the type passed to the loading functions
+  * heap blocks ("alloc") and fixed addresses ("register")
 
 and spread through calls, both arguments and results. A register whose type is not certain gets none, and the source
 keeps the plain number there.
@@ -42,6 +44,7 @@ class Field:
 class Struct:
     def __init__(self, name, size, note=""):
         self.name, self.size, self.note, self.fields, self.auto = name, size, note, {}, False
+        self.chain = False                  # records of varying length, one after the other
 
 
 class Decls:
@@ -49,6 +52,7 @@ class Decls:
 
     def __init__(self, ver, path=STRUCTS):
         self.structs, self.globals, self.classes, self.args, self.returns, self.placements = {}, {}, {}, {}, {}, {}
+        self.allocs, self.registers, self.casts = defaultdict(list), {}, []
         cur = None
         for num, line in enumerate(open(path), 1):
             body, _, note = line.rstrip("\n").partition(";")
@@ -62,6 +66,7 @@ class Decls:
             try:
                 if w[0] == "struct":
                     cur, shift = Struct(w[1], int(w[2], 16), note.strip()), 0
+                    cur.chain = "chain" in w[3:]
                     self.structs[w[1]] = cur
                 elif w[0] == "shift":                          # "shift 8 @jp": all that follows is 8 bytes further on
                     shift += int(w[1], 16)
@@ -78,6 +83,12 @@ class Decls:
                         self.placements[x] = w[1]
                 elif w[0] == "func":
                     self.args[w[1]] = [None if x == "-" else x for x in w[2:]]
+                elif w[0] == "alloc":
+                    self.allocs[w[1]] += w[2:]
+                elif w[0] == "cast":
+                    self.casts.append(w[1:4])
+                elif w[0] == "register":
+                    self.registers[int(w[1], 16)] = w[2]
                 elif w[0] == "returns":
                     self.returns[w[1]] = w[2]
                 else:
@@ -90,10 +101,10 @@ class Decls:
                 raise SystemExit("%s:%d: cannot read: %s" % (path, num, line.strip()))
         for s in self.structs.values():
             for f in s.fields.values():
-                f.size = self.sizeof(f.type)
+                f.size = self.sizeof(f.type) or 1 << 20            # a structure without a fixed size fills the rest
 
     def sizeof(self, t):
-        if t.endswith("*"):
+        if t.endswith("*") or t.startswith("offset<"):
             return 4
         return SIZES.get(t) or (self.structs[t].size if t in self.structs else 4)
 
@@ -143,6 +154,7 @@ class Decls:
 #                                   The variant of an Actor pointer is the structure its +0x98 points to
 # ("n", site)                       new heap block
 # ("i", variant)                    index of a known actor
+# ("o", struct, container, n)       distance from the start of a container to a structure inside it, plus n
 def is_ptr(t):
     return t is not None and t[0] == "p"
 
@@ -183,7 +195,7 @@ class Fields:
             if n in by_name:
                 self.gtype[by_name[n]] = t
         self.granges = []
-        for a, t in self.gtype.items():
+        for a, t in list(self.gtype.items()) + list(self.decls.registers.items()):
             size = self.decls.sizeof(t.split("[")[0])
             m = re.search(r"\[(\w+)\]", t)
             self.granges.append((a, a + size * (int(m.group(1), 0) if m else 1), t.split("[")[0]))
@@ -251,12 +263,18 @@ class Fields:
         for pat, ts in self.decls.args.items():
             for fn in fnmatch.filter(self.addr_of, pat) if "*" in pat else [pat] if pat in self.addr_of else []:
                 for k, t in enumerate(ts):
-                    if t:
-                        self.fixed[self.addr_of[fn]]["r%d" % k] = self.of_decl(t)
+                    if t:                                          # "r5=Actor*": a register other than the usual one
+                        reg, _, t = t.rpartition("=")
+                        self.fixed[self.addr_of[fn]][reg or "r%d" % k] = self.of_decl(t)
         for fn, t in self.decls.returns.items():
             if fn in self.addr_of:
                 self.rets[self.addr_of[fn]] = self.of_decl(t)
         self.fixed_rets = set(self.rets)
+        self.rets_by_arg = {}                                      # "GetResource(1)": result when r0 is 1
+        for fn, t in self.decls.returns.items():
+            m = re.match(r"(\w+)\((\d+)\)$", fn)
+            if m:
+                self.rets_by_arg[m.group(1), int(m.group(2))] = self.of_decl(t)
 
     cur_fn = None
 
@@ -266,6 +284,9 @@ class Fields:
             return ("p", self.placement_of(), 0, None, 0)
         if t.startswith("index<"):
             return ("i", t[6:-1])
+        m = re.match(r"(\w+)\+(\w+)\*$", t)                       # "HeapBlock+8*": 8 bytes into the structure
+        if m:
+            return ("p", m.group(1), int(m.group(2), 16), None, 0)
         return self.parse(t[:-1]) if t.endswith("*") else None
 
     # ---- lattice
@@ -274,6 +295,12 @@ class Fields:
             return a
         if a is None or b is None:
             return None
+        if a[0] in "cp" and b[0] in "cp" and ("c", 0) not in (a, b):    # a loop over an array at a fixed address
+            pa, pb = self.as_ptr(a), self.as_ptr(b)
+            if is_ptr(pa) and is_ptr(pb):
+                a, b = pa, pb
+                if a == b:
+                    return a
         if a == ("c", 0) and b[0] in "pn":
             return b
         if b == ("c", 0) and a[0] in "pn":
@@ -295,6 +322,11 @@ class Fields:
                 if s in sb:
                     size = self.decls.structs[s].size
                     return ("p", s, a[2], None, 0) if a[4] == b[4] == 0 and (not size or a[2] < size) else None
+        if a[0] == b[0] == "p" and a[4] == b[4] == 0:              # a structure and the same one inside another
+            sa, sb = self.nest(a), self.nest(b)
+            for x in sa:
+                if x in sb:
+                    return ("p", x[0], x[1], None, 0)
         return None
 
     @staticmethod
@@ -325,6 +357,8 @@ class Fields:
     def pointer(self, s, off, var, step):
         """steps over whole structures are dropped: every element looks the same"""
         size = self.decls.structs[s].size
+        if step and self.decls.structs[s].chain:
+            return ("p", s, off, var, 0)
         if step and size and step % size == 0:
             return ("p", s, off % size, var, 0)
         return ("p", s, off, var, step)
@@ -342,6 +376,22 @@ class Fields:
             if not r or r[0].type not in self.decls.structs:
                 return s, off
             s, off, step = r[0].type, r[1] % r[0].size, 0
+
+    def nest(self, t):
+        """(structure, offset) of every structure that contains the place t points to, from the outside in"""
+        out, s, off = [], t[1], t[2]
+        while True:
+            out.append((s, off))
+            r = self.decls.find(s, off)
+            if not r or r[0].type not in self.decls.structs:
+                return out
+            s, off = r[0].type, r[1] % r[0].size
+
+    def starts(self, t, s):
+        """does pointer t point to the start of a structure s?"""
+        if t[4]:
+            return False
+        return any(off == 0 and s in self.bases(name) for name, off in self.nest(t))
 
     def bases(self, s):
         out = []
@@ -383,15 +433,20 @@ class Fields:
         if not r:
             return None
         s, off = r
+        f = self.decls.find(s, off)
+        for fn, field, to in self.casts:                           # "cast Function Struct_field Type*"
+            if f and not f[1] and field == s + "_" + f[0].name:
+                return self.of_decl(to)
         if s == "Actor":
             if off == 0x98:
                 return ("p", t[3], 0, None, 0) if t[3] else None
-        f = self.decls.find(s, off)
         if not f or f[1] % f[0].size:
             return None
         if f[0].type == "Placement*":
             return ("p", self.placement_of(t[3]), 0, None, 0)
         t = f[0].type
+        if t.startswith("offset<"):
+            return ("o", t[7:-1], s, 0)
         return self.of_decl(t) if t.endswith("*") or t.startswith("index") else None
 
     def global_at(self, a):
@@ -418,10 +473,13 @@ class Fields:
         if base[0] == "c":
             a = (base[1] + (extra or 0)) & 0xFFFFFFFF
             r = self.global_at(a)
-            if r and (r[1].endswith("*") or r[1].startswith("index")) and r[0] == a:
+            if r and (r[1].endswith("*") or r[1].startswith("index")) and (a - r[0]) % 4 == 0:
                 return self.of_decl(r[1])
             base = self.as_ptr(("c", a))
             extra = 0
+        elif base[0] == "k" and base[2] % 4 == 0:                  # an entry of a table of pointers
+            r = self.global_at((base[1] + (extra or 0)) & 0xFFFFFFFF)
+            return self.of_decl(r[1]) if r and r[1].endswith("*") else None
         return self.field_type(base, extra or 0) if is_ptr(base) else None
 
     def target_struct(self, base, extra):
@@ -430,7 +488,7 @@ class Fields:
             return None
         if base[0] == "c":
             r = self.global_at(base[1] + extra)
-            if r and r[1].endswith("*") and r[0] == base[1] + extra:
+            if r and r[1].endswith("*") and (base[1] + extra - r[0]) % 4 == 0:
                 return self.of_decl(r[1])
             base = self.as_ptr(("c", base[1] + extra))
             extra = 0
@@ -447,12 +505,18 @@ class Fields:
                 return ("p", a[1], a[2], a[3], 1)
             if b[0] == "i":
                 return ("p", "Actor", 0, b[1], 0) if a[1] == "Actor" and a[2] == 0 else None
+            if b[0] == "o":
+                return ("p", b[1], b[3], None, 0) if sign > 0 and self.starts(a, b[2]) else None
             if b[0] not in "ck":
                 return None
             v = self.signed(b[1])
             return self.pointer(a[1], a[2] + sign * v, a[3], gcd(a[4], self.step_of(b))) if abs(v) < 0x1000 else None
         if a is None or b is None:
             return None
+        if b[0] == "o" and sign > 0:
+            a, b = b, a
+        if a[0] == "o":
+            return ("o", a[1], a[2], a[3] + sign * self.signed(b[1])) if b[0] == "c" else None
         if a[0] == "n":
             return a if b == ("c", 0) else None
         if a[0] in "ck" and b[0] in "ck":
@@ -610,7 +674,7 @@ class Fields:
                 if mn == "ldm":
                     st[r] = self.load(base, 4 * i, 4)
             st[rb] = self.add(base, ("c", 4 * len(regs)))
-        elif k == "bl":
+        elif k == "bl" and op[1] not in self.g.local_syms:       # a BL to a local label is only a far jump
             t = op[1]
             name = self.name_of.get(t, "")
             if name.startswith("CallVia"):
@@ -627,12 +691,23 @@ class Fields:
                 sz = st.get("r0")
                 if sz and sz[0] == "c":
                     self.site_size[off] = sz[1]
-                res = self.sites.get(off) or ("n", off)
+                res = self.sites.get(off) or self.alloc_type(fn, sz) or ("n", off)
             elif t is not None:
-                res = self.rets.get(t)
+                r0 = st.get("r0")
+                res = self.rets_by_arg.get((name, r0[1])) if r0 and r0[0] == "c" else None
+                res = res or self.rets.get(t)
+                if name == "Actor_Spawn":                          # (class, x, y) returns the index of the new actor
+                    res = ("i", self.class_struct.get(r0[1]) if r0 and r0[0] == "c" else None)
             for r in ("r1", "r2", "r3", "ip", "lr"):
                 st[r] = None
             st["r0"] = res
+
+    def alloc_type(self, fn, size):
+        """structure of a block allocated by a function with an "alloc" line; the size tells several apart"""
+        ts = self.decls.allocs.get(self.name_of.get(fn), [])
+        if len(ts) > 1:
+            ts = [t for t in ts if size and size[0] == "c" and self.decls.structs[t].size == size[1]]
+        return self.parse(ts[0]) if ts else None
 
     def record(self, off, p, extra, w, kind, fn, imm, step=0):
         """imm: the immediate of the instruction if it is the whole offset from the start of the structure"""
@@ -644,6 +719,8 @@ class Fields:
         if mn == "b" or (mn[0] == "b" and mn[1:] in CONDS):
             t = self.g.target(ops)
             return ([t] if t is not None else []) + ([off + size] if mn != "b" else [])
+        if mn == "bl" and self.g.target(ops) in self.g.local_syms:
+            return [self.g.target(ops)]
         if mn == "bx" or (mn == "pop" and "pc" in ops):
             return []
         if (mn in ("mov", "add")) and ops.startswith("pc"):
@@ -653,6 +730,7 @@ class Fields:
     def run_function(self, fn, final=False):
         """block-level fixed point; registers that differ between paths lose their type"""
         self.cur_fn = fn
+        self.casts = [c for c in self.decls.casts if fnmatch.fnmatchcase(self.name_of.get(fn, ""), c[0])]
         entry = {r: t for r, t in self.args[fn].items() if t}
         entry.update({r: t for r, t in self.fixed[fn].items() if t})
         states = {fn: entry}
@@ -725,7 +803,8 @@ class Fields:
         self.cache, self.leaders, self.tables = {}, set(), {}
         self.callers = defaultdict(set)
         for off, (size, mode, mn, ops) in g.insn.items():
-            if mode == "t" and mn[0] == "b" and (mn == "b" or mn[1:] in CONDS):
+            if mode == "t" and mn[0] == "b" and (mn == "b" or mn[1:] in CONDS or
+                                                 mn == "bl" and g.target(ops) in g.local_syms):
                 t = g.target(ops)
                 if t is not None:
                     self.leaders.add(t)

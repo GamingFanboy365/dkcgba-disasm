@@ -1,12 +1,18 @@
 # Structures, read by tools/fields.py. See docs/structs.md.
 #
 # struct Name 0xSIZE ; note         fields follow, one per line: hex offset, type, name, [count], ; note
+#                                   "chain" after the size: records of varying length, one after the other
+#                                   type offset<X>: distance from the start of the structure to an X
 # shift N                           the fields below are N bytes further on, and the structure is N bytes larger
 # global gName Type                 what a RAM or ROM symbol holds: Type, Type*, Type[n] or Type*[n]
 # class Struct id id ...            Actor_data of these actor classes
 # placement Struct Name ...         level data entry seen by actors with this data structure, or by these functions
 # func Name Type* - Type*           arguments r0, r1, ... ("-" = not known); * in the name matches anything
-# returns Name Type*                result
+#                                   r5=Type*: another register; Type+8*: 8 bytes into the structure
+# returns Name Type*                result; Name(1) = when r0 is 1
+# alloc Name Struct                 heap block that the function sets up
+# cast Name Struct_field Type*      what the field points to inside this function
+# register ADDRESS Type             hardware registers
 # A line that ends in @us, @eu or @eu,jp counts only for those versions.
 
 struct RockKrocData 0x44
@@ -102,7 +108,7 @@ c s32 prevY
 2d s8 despawnShape ; index into gBoxShapeTests
 2e s8 anim
 30 u16 animFrame ; 8.8 fixed point
-34 s32 seqPos ; position in an animation sequence, 24.8
+34 s32 seqPos ; position in an AnimSequence, 24.8
 38 s32 seqStep
 3c s8 objSprite ; index into gObjSprites, -1 = none
 3d s8 priority ; drawing order among sprites
@@ -154,7 +160,7 @@ c s32 lastY
 32 u16 keysNew
 34 u32 turning ; 1 while the turning animation runs
 38 s16 underwater
-3c ptr sequence ; see docs/data.md
+3c AnimSequence* sequence ; see docs/data.md
 40 s32 rollKind ; 1 fast start, 2 normal, 0 button let go
 44 s16 unused44 ; only cleared
 46 s16 rollStopTimer
@@ -186,7 +192,7 @@ c s32 lastY
 98 Actor* groundSlap
 9c s32 fallStartY
 a0 Actor* reachedBarrel
-a4 Actor* heldBarrel
+a4 Actor<BarrelData>* heldBarrel
 a8 Actor* standingOn ; steel keg and the like
 ac Actor* platform ; for the camera
 b0 s16 entryOffsetX ; from the placement
@@ -212,7 +218,7 @@ ee s16 tireHighBounce
 f0 s16 touchingHalfTire
 f2 s16 halfTireTimer ; a jump goes higher while it runs
 f4 s16 tireTimer
-f8 Actor* animal ; ridden animal buddy
+f8 Actor<AnimalData>* animal ; ridden animal buddy
 fc s32 animalSerial
 100 s32 animalClass ; 0 = none
 104 s16 facingReversed ; the Kong faces the other way than the animal
@@ -282,7 +288,8 @@ c s16 livesDigits[2]
 5c u8 noRecording
 5d u8 bonusRooms[10]
 67 s8 challengeResult
-68 s16 challengeRewards[4]
+68 FishingReward* challengeRewards ; those still to be handed out
+6c s32 lastFishingLevel ; for the high score list
 70 s32 challengeCatch
 74 s16 danceResult
 76 u8 levels[13]
@@ -358,8 +365,8 @@ c BgLayer layers[4]
 
 struct BgLayer 0x54
 0 s32 tileBase ; added to the tile numbers of a block
-4 ptr map ; u16 width, height, then block numbers
-8 ptr blocks ; 3 x 3 tiles each
+4 BgMap* map
+8 BgBlocks* blocks
 c s32 mapX ; scroll position the VRAM map was last filled for
 10 s32 mapY
 14 s32 vramX ; same, in the map as it lies in VRAM
@@ -383,7 +390,7 @@ c s32 mapX ; scroll position the VRAM map was last filled for
 4c s32 tileX
 50 s32 tileY
 
-struct HeapBlock 0x8
+struct HeapBlock 0x8 chain
 0 u16 prevSize ; in words, like size
 2 u16 size
 4 u16 flags ; 1 = in use, 2 = kept when a room is left
@@ -459,7 +466,7 @@ c s32 prevState
 46 s16 diddyCountWidth
 48 s16 donkeyCount
 4a s16 diddyCount
-4c ptr nodes
+4c MapNode* nodes
 50 MapMenu* menu
 54 QuitPrompt* quitPrompt
 58 s16 startTimer
@@ -476,6 +483,17 @@ c s32 bottom
 14 s32 tailY
 
 struct TimePopup 0x14
+0 u8 active
+1 u8 anim
+2 s16 objSprite
+4 s16 x
+6 s16 y
+8 s16 startX
+a s16 startY
+c s16 distanceX
+e s16 distanceY
+10 s16 progress ; 0x100 = arrived
+12 s16 seconds
 
 struct RoomScene 0x10
 0 s16 brightness
@@ -486,7 +504,7 @@ struct RoomScene 0x10
 c s32 prevState
 
 struct ObjSprite 0x24
-0 ptr gfx ; header of the animation bank
+0 AnimBank* gfx
 4 s32 x
 8 s32 y
 c s16 animBank ; -1 = free slot
@@ -614,7 +632,7 @@ shift -2 @jp
 
 struct AnimBankSlot 8
 0 s16 bank ; -1 = free
-4 ptr data
+4 AnimBank* data
 
 struct TokenHud 0x3C
 0 s16 active
@@ -786,7 +804,7 @@ c s32 prevState
 
 struct BgTileAnim 0x8
 0 s32 timer
-4 ptr anim
+4 TileAnim* anim
 
 struct Move 0x34
 0 s32 used ; 2 = the partner skipped it
@@ -805,7 +823,7 @@ c s32 y
 22 s16 movedX
 24 s16 movedY
 26 s16 seqStep
-28 ptr sequence
+28 AnimSequence* sequence
 2c u32 flags
 30 s32 stateTimer
 
@@ -1206,8 +1224,20 @@ c s32 prevState
 18 Sprite* burst
 
 struct SndChannel 0x28
-0 u8 state
+0 u8 state ; 10 = free, 11 = playing, 12 = released
+1 u8 loopType
+2 u8 key
 3 u8 volume
+4 u8 envPhase
+5 u8 track
+6 u8 unused6 ; set to -1, never read
+8 s32 step ; 0 = work it out again
+c s32 position
+10 u32 fraction
+14 s32 envLevel ; 80000 = full
+18 s32 envStep
+1c s32 envSustain
+20 SndInstrument* instrument
 24 u32 pitch
 
 struct SnowNode 8
@@ -1217,6 +1247,8 @@ struct SnowNode 8
 6 s16 stage
 
 struct PathData 0
+0 s16 nodeCount
+2 u8 nodes[4096] ; 6 to 12 bytes each, by kind
 
 struct TerrainZone 0x28
 0 u8 id
@@ -1362,7 +1394,7 @@ c s32 gravity
 2a s16 startY
 
 struct TireData 0x18
-0 ptr sequence
+0 AnimSequence* sequence
 4 s16 wasTouched
 6 s16 touched
 8 s32 speedX
@@ -1375,7 +1407,7 @@ struct GnawtyBossData 0x6C
 18 s32 stompSound ; which of the four plays next
 1c s32 hits
 20 s32 unused20 ; a random number, never read
-24 ptr jumps ; table of jumps, a new row after every hit
+24 GnawtyJump* jumps ; a new row after every hit
 28 Motion motion
 68 s32 dizzyTimer
 
@@ -1385,7 +1417,7 @@ struct SlideRopeData 0x34
 1c u16 unused1C
 
 struct AnimalData 0x4C
-0 ptr sequence
+0 AnimSequence* sequence
 4 s32 speedX
 8 s32 speedY
 c s32 topSpeed
@@ -1517,7 +1549,7 @@ struct RopeData 0xC
 8 s32 grabY
 
 struct HalfTireData 0xC
-0 ptr sequence
+0 AnimSequence* sequence
 4 s16 wasTouched
 6 s16 touched
 8 s16 kind
@@ -1580,7 +1612,7 @@ struct ContinueBarrelData 0x94
 90 s32 timer
 
 struct DumbDrumData 0x1C
-0 func* states
+0 BossStep* states
 4 u8 fromLeft
 8 s16 speedY
 a s16 waitTime
@@ -1607,7 +1639,7 @@ struct QueenBData 0x38
 34 LineStep* returnPath
 
 struct KingKRoolData 0x7C
-0 func* states
+0 BossStep* states
 4 s32 speedX
 8 s32 speedY
 c s32 gravity
@@ -1647,7 +1679,7 @@ struct OilDrumData 0x10
 0 u8 burning ; its sound is playing
 4 Sprite* flame
 8 func* firstState
-c func* states
+c BossStep* states
 
 struct MasterNeckyData 0x2C
 0 s32 hitsLeft
@@ -1672,7 +1704,7 @@ c s32 speedY
 10 s32 speedX
 
 struct SquawksData 0x4C
-0 ptr sequence
+0 AnimSequence* sequence
 4 s32 speedX
 8 s32 speedY
 18 s32 turning
@@ -1684,6 +1716,7 @@ struct SquawksData 0x4C
 40 s32 beamBottomX
 44 s32 beamBottomY
 48 s16 lampLoaded
+4a s16 lampStop ; 1 = turn it off, 2 = is off
 
 struct FishingJumperData 0x14
 0 s32 hookOffsetX
@@ -1749,15 +1782,18 @@ c s32 centerX
 
 struct SpellSlotData 0x40
 0 s16 letterCount
+2 s16 current ; letter to catch next, -1 = none yet
 4 u8 soundPlaying
 6 u16 unused6 ; set to 0, never read
 8 SpellWord* word
 c s32 prizeKind ; 4 and 5 give something in place of the usual win
 10 s32 prizeClass
 14 Actor* prize
-18 Actor* letters[10]
+18 Actor<SpellLetterData>* letters[10]
 
-struct SpellWord 0
+struct SpellWord 0xC
+0 ptr letters ; s32 each, see SpellLetterData
+4 s32 letterCount
 8 s32 prizeClass
 
 struct BonusCountdownData 0xC
@@ -1786,7 +1822,7 @@ struct MankyKongData 0x10
 c Actor* barrel
 
 struct CrateWinkyData 0xC
-0 ptr sequence
+0 AnimSequence* sequence
 4 s32 animal ; 1 Winky, 2 Expresso, 3 Rambi, 4 Enguarde, 5 none
 8 s16 broken
 
@@ -1879,7 +1915,7 @@ c s32 y
 2c s32 inBox
 30 ptr text
 34 ObjSprite* sprite
-38 ptr spriteSize
+38 TextSpriteSize* spriteSize
 3c TextBox* box
 40 u8 stateChanged
 44 s32 prevState
@@ -1988,7 +2024,11 @@ struct CroctopusTriggerPlacement 0
 a s16 id
 c s16 distance
 
-struct GroupPlacement 0
+struct PlacementFile 0 chain ; archive type 6
+0 s16 count
+2 GroupPlacement entries[1]
+
+struct GroupPlacement 0 chain
 0 Placement place
 8 s16 group
 a s16 score
@@ -2320,7 +2360,7 @@ fe s16 eraseCross
 166 s16 optionTextB
 168 TextBox* fileTextBox
 16c u8 fileTextBoxShown
-170 u32 cheats ; bit per cheat entered
+170 u32 cheat ; flag of the last code entered
 174 s16 cheatLength
 176 u16 cheatKeys[7]
 184 s16 gameTypeTexts[3] ; -1 = Hero Mode not unlocked
@@ -2547,6 +2587,286 @@ struct World 0xC
 4 s32 nodeCount
 8 s32 path
 
+struct BgSize 0x8
+0 u16 widthShift
+2 u16 heightShift
+4 u16 mapBytes
+6 u16 unused6
+
+struct HitboxDef 0x8
+0 s16 left
+2 s16 right
+4 s16 top
+6 s16 bottom
+
+struct RopeBoxes 0x34
+0 s16 count
+4 HitboxDef boxes[6]
+
+struct PointOffset 0x4
+0 s16 x
+2 s16 y
+
+struct AttackLevel 0xC
+0 s32 room
+4 s32 nameLine ; line of text 1
+8 AttackTargets* targets
+
+struct AttackTargets 0x10
+0 s32 scores[4] ; highest first
+
+struct SoundPlayerSong 0x8
+0 s16 song
+2 s16 titleText
+4 s16 track ; the dancer moves to its notes
+6 s16 unused6
+
+struct NameKey 0x18
+0 u8 character[2] ; as a string
+2 s16 textId ; -1 = show the character
+4 s32 up ; key the cursor moves to, -1 = none
+8 s32 down
+c s32 left
+10 s32 right
+14 s16 x
+16 s16 y
+
+struct LevelBonusRooms 0xC
+0 s32 level ; room of the level
+4 ptr rooms ; s16 each
+8 s16 count
+a s16 nameLine ; line of text 1
+
+struct FontGlyph 0x4
+0 s16 tile
+2 u8 width
+3 u8 unused3
+
+struct TextSpriteSize 0x10
+0 s16 pieceWidth
+2 s16 pieceHeight
+4 s16 pieceCount
+6 s16 animBank
+8 s16 tileBytes
+a s16 maxWidth ; largest text that fits
+c s16 maxHeight
+e s16 columns
+
+struct DanceStepSet 0x8
+0 ptr keys ; u16 each
+4 s16 count
+
+struct ScrapbookPicture 0x8
+0 u8 picture ; from 1
+2 u8 left ; frame around it, in tiles
+3 u8 top
+4 u8 right
+5 u8 bottom
+
+struct ScrapbookPageDef 0x34
+0 s16 room ; the background
+2 s16 pictureCount
+4 ScrapbookPicture pictures[6]
+
+struct CrankyHint 0x8
+0 u8 world
+2 u8 picture ; what the hint is about, from 1
+4 s16 text
+
+struct FishValue 0x8
+0 s32 points
+4 s32 time ; frames added in an endurance game
+
+struct FishCounts 0x2C
+0 s32 counts[11] ; per kind of fish
+
+struct FishingChallenge 0x90
+0 s32 startTime
+4 FishCounts fish
+30 s32 points[11]
+5c s32 times[11]
+88 FishingReward* rewards
+8c s32 rewardCount
+
+struct FishingReward 0x8
+0 s32 score ; needed for it
+4 s32 prize ; see HutPrizes_Add
+
+struct GnawtyJump 0xC
+0 s32 speedX
+4 s32 speedY
+8 s32 gravity
+
+struct BossStep 0x4
+0 func state
+
+struct AnimSequence 0x8
+0 s16 anim
+2 s16 stepCount
+4 ptr frames ; u8 each
+
+struct AnimPairSequence 0xC
+0 s16 stepCount
+4 ptr frames ; u8 each
+8 ptr anims ; u8 each
+
+struct AnimResource 0 ; an animation bank as stored, archive type 1
+0 u32 header
+4 AnimBank bank
+
+struct AnimBank 0
+0 u16 palette
+2 u8 animCount
+3 u8 vramBlocks ; tiles to reserve, in units of 8
+4 offset<Anim> anims[256]
+
+struct TextSpriteGfx 0 ; animation bank made for a line of text
+0 u16 palette
+2 u8 animCount
+3 u8 vramBlocks
+4 s32 animOffset
+8 Anim anim
+
+struct Anim 0
+0 u8 frameCount
+1 u8 wavePhase ; of text sprites
+4 AnimFrame frames[256]
+
+struct AnimFrame 0x8
+0 s32 gfx ; from the start of the Anim
+4 offset<AnimPiece> pieces
+
+struct AnimPiece 0x4
+0 s8 dx
+1 s8 dy
+2 u8 tileCount
+3 u8 shape ; OAM shape << 6, size << 2
+
+struct TextBank 0 ; archive type 8
+0 offset<TextString> strings[1024]
+
+struct TextString 0
+0 u32 flags
+4 u8 text
+
+struct BgMap 0 ; archive type 3
+0 u16 width ; in blocks
+2 u16 height
+4 u16 blocks[2048]
+
+struct BgBlocks 0 ; archive type 2
+0 u16 count ; bit 15: tile numbers past 1023, attributes follow after the blocks
+2 u16 tiles[2048] ; 9 per block
+
+struct TileAnim 0
+0 s32 partCount
+4 TileAnimPart* parts[8]
+
+struct TileAnimPart 0
+0 u16 firstTile
+2 u8 tileCount
+3 u8 frameCount
+4 ptr frames[64] ; tiles
+
+struct TerrainList 0 ; archive type 5
+0 u16 zoneCount
+2 s16 left
+4 s16 top
+6 s16 right
+8 s16 bottom
+a TerrainRecord zones[256]
+
+struct TerrainRecord 0x10
+0 u16 type
+2 s16 left
+4 s16 top
+6 s16 right
+8 s16 bottom
+a s16 x ; first corner
+c s16 y
+e u8 edgeCount
+f u8 id
+
+struct BananaLayout 0
+0 s16 cellCount
+2 s16 bananaCount
+4 BananaCell* cells[256]
+
+struct BananaCell 0
+0 s16 left ; the part of the room it covers
+2 s16 right
+4 s16 top
+6 s16 bottom
+8 s16 count
+a BananaSpot spots[64]
+
+struct BananaSpot 0x4
+0 u8 x
+1 u8 y
+2 u16 flag ; bit 0 = a bunch, the rest is its place in gBananaFlags
+
+struct OamEntry 0x8
+0 u16 attr0 ; y, mode, shape
+2 u16 attr1 ; x, flips or affine slot, size
+4 u16 attr2 ; tile, priority, palette
+6 s16 affine
+
+struct CheatCode 0x10
+0 u16 keys[7] ; ends with 0
+e s16 flag ; see Frontend_cheat
+
+struct IrqTable 0x38
+0 ptr handlers[14]
+
+struct SaveSlotStatus 0xC
+0 s32 slots[3] ; 0 = used
+
+struct EepromTimeout 0x6
+0 u16 ticks
+2 u16 reload
+4 u16 control
+
+struct SndSongTable 0
+0 SndSong* songs[64]
+
+struct SndSong 0x14
+0 s32 trackCount
+4 s32 division ; ticks per quarter note
+8 ptr trackPos
+c ptr programs
+10 SndInstruments* instruments
+
+struct SndInstruments 0
+0 SndInstrument* entries[1024]
+
+struct SndInstrument 0x44
+0 s32 type ; sample, drum kit or key split
+4 s32 loopType
+8 s32 rate
+c s32 baseNote
+10 ptr start
+14 s32 loopLength
+18 ptr end
+1c ptr keyMap
+20 SndInstruments* parts
+24 s32 attack
+28 s32 decay
+2c s32 sustain
+30 s32 release
+34 s32 fineTune
+38 s32 bendRange
+3c s32 vibratoRate
+40 s32 vibratoDepth
+
+struct Dma 0xC
+0 ptr source
+4 ptr dest
+8 u32 control
+
+struct BgScroll 0x4
+0 u16 x
+2 u16 y
+
 # What the global variables hold
 global gActors Actor*
 global gGameState GameState
@@ -2611,8 +2931,8 @@ global gTerrainZones TerrainZone*
 global gTerrainEdges TerrainEdge*
 global gExtraLifeQueue ExtraLife*
 global gEepromConfig EepromConfig*
-global gRoomTable Room
-global gActorClasses ActorClass
+global gRoomTable Room[195]
+global gActorClasses ActorClass[269]
 global gCameraLimitZones TerrainZone*
 global gCameraLimitEdges TerrainEdge*
 global gMapNodes PathNode*
@@ -2623,6 +2943,64 @@ global gHopMixed HopStep
 global gPlayerHistoryRead Move*
 global gPlayerHistoryWrite Move*
 global gWorlds World[7]
+global gBgSizes BgSize[4]
+global gHitboxDefs HitboxDef
+global gRopeBoxes RopeBoxes
+global gRopeEndOffsets0 PointOffset
+global gRopeEndOffsetsFE PointOffset
+global gMankyKongThrowOffsets PointOffset
+global gFrontendLevelList AttackLevel[33]
+global gSoundPlayerSongs SoundPlayerSong[38]
+global gNameEntryKeys NameKey[30]
+global gLevelBonuses LevelBonusRooms[33]
+global gFontGlyphsA FontGlyph[224]
+global gFontGlyphsB FontGlyph[224]
+global gTextSpriteSizes TextSpriteSize[28]
+global gDanceStepSets DanceStepSet[6]
+global gScrapbookPages ScrapbookPageDef[19]
+global gCrankyHints CrankyHint[37]
+global gFishValues FishValue[12]
+global gFishingChallenges FishingChallenge[6]
+global gTimeChallengeRewards FishingReward[4]
+global gFishingLevelFish FishCounts*[30]
+global gSpellWords SpellWord[7]
+global gCheatCodes CheatCode[3]
+global gRouletteBarrelAPrizes RoulettePrize[4]
+global gRouletteBarrelBPrizes RoulettePrize[4]
+global gRouletteBarrelCPrizes RoulettePrize[4]
+global gRouletteBarrelDPrizes RoulettePrize[4]
+global gRouletteBarrelEPrizes RoulettePrize[5]
+global gRouletteBarrelFPrizes RoulettePrize[4]
+global gCastBadGuys ShipSpawn[34]
+global gCastBadGuys2 ShipSpawn[17]
+global gCastBosses ShipSpawn[7]
+global gCastGoodGuys ShipSpawn[5]
+global gCastGoodGuys2 ShipSpawn[2]
+global gVeryGnawtyJumps GnawtyJump[5]
+global gReallyGnawtyJumps GnawtyJump[5]
+global gDumbDrumStates BossStep[42]
+global gKingKRoolStates BossStep[71]
+global gEepromType4K EepromConfig
+global gEepromType64K EepromConfig
+global gBananaLayout BananaLayout*
+global gEwramHeapEnd HeapBlock
+global gIwramHeap HeapBlock
+global gIwramHeapEnd HeapBlock
+global gIrqTable IrqTable
+global gOamBuffer OamEntry*
+global gOamBufferPos OamEntry*
+global gOamBufferEnd OamEntry*
+global gHBlankDmaBuffer BgScroll*
+global gLinkSavedIrqs IrqTable
+global gEepromWriteTimeout EepromTimeout
+global gSaveSlotStatus SaveSlotStatus
+global gSndSongTable SndSongTable*
+global gSndSfxTable SndInstruments*
+global gSndSongInstruments SndInstruments*
+global gSndTrackProgram SndInstrument*[16]
+register 02000000 HeapBlock
+register 040000B0 Dma[4]
+register 04000010 BgScroll[4]
 
 # Data of each actor class
 class NeckyData 39 40 117 118 141 142
@@ -2694,7 +3072,6 @@ placement SceneryPlacement Scenery_*
 placement SlideRopePlacement SlideRopeData
 
 # Function arguments
-func TerrainZone_Init TerrainZone* - - TerrainEdge*
 func Motion_InitFromPlacement Actor* Motion*
 func Motion_Update Actor* Motion*
 func Motion_ApplyGravity Actor* Motion*
@@ -2735,3 +3112,55 @@ returns Path_GetNextNode PathNode*
 returns MapKong_Create MapKong*
 returns MapPartner_Create MapKong*
 returns MapWalker_Create MapWalker*
+func Actor_PlaySequence Actor* AnimSequence*
+func Actor_LoopSequence Actor* AnimSequence*
+func Actor_PlayAnimSequence Actor* AnimPairSequence*
+func Actor_LoopAnimSequence Actor* AnimPairSequence*
+func TerrainZone_Init TerrainZone* TerrainRecord* - TerrainEdge*
+func SoundPlayer_Dancer* Sprite*
+func Free HeapBlock+8*
+func Heap_SetKeep HeapBlock+8*
+func Heap_ClearKeep HeapBlock+8*
+func AnimData_GetAnim AnimBank*
+func AnimData_GetFrame Anim*
+func Partner_Follow r5=Actor<Player>* r7=Player*
+func GnawtyStalactite_Drop Actor*
+returns GetResource(1) AnimResource*
+returns GetResource(8) TextBank*
+returns AllocLoadResource(1) AnimBank*
+returns AllocLoadResource(2) BgBlocks*
+returns AllocLoadResource(3) BgMap*
+returns AllocLoadResource(5) TerrainList*
+returns AllocLoadResource(7) PathData*
+returns AnimBank_GetData AnimBank*
+returns TextSprite_PickSize TextSpriteSize*
+alloc Dialogue_Create Dialogue
+alloc Dialogue_CreateFromString Dialogue
+alloc TextBox_Create TextBox
+alloc PathFollower_Create PathFollower
+alloc MapWalker_Create MapWalker
+alloc MapKong_Create MapKong
+alloc MapPartner_Create MapKong
+func StartEepromTimer EepromTimeout*
+func Actor_LoopAnimRange Actor*
+returns SpellSlot_Find Actor<SpellSlotData>*
+returns SpellLetter_SpawnRing Actor<SpellLetterData>*
+alloc TextSprite_CreateFromString TextSpriteGfx
+alloc ShipScene_SpawnObject ShipObject
+alloc ShipScene_SpawnFirework ShipObject
+alloc ShipScene_UpdateObjects ShipObject
+cast D*_StateInReturnShot Player_lastBarrel Actor<BonusReturnShotData>*
+cast D*_StateInBlastBarrel Player_lastBarrel Actor<BlastBarrelData>*
+cast D*_StateInBarrelCannon Player_lastBarrel Actor<BarrelCannonData>*
+cast FuelPlatform_AddFuel Actor_data FuelPlatformData*
+cast MasterNecky_SpeedUpAll Actor_data MasterNeckyData*
+cast MasterNecky_EndVulnerable Actor_data MasterNeckyData*
+func ObjSprite_GetTile ObjSprite*
+func Player_MountAnimal Actor<AnimalData>*
+cast Player_UpdatePlatformCamera Player_platform Actor<TrackPlatformData>*
+cast Tire_CheckBounce Actor_data Player*
+cast MineCart_Reset Actor_data MineCartData*
+cast RoomFxTorch_VBlank* Player_savedAnimal Actor<SquawksData>*
+cast TossedBunch_Spawn Actor_data TossedBananaData*
+returns AllocLoadResource(6) PlacementFile*
+func Placements_ApplyHeroMode PlacementFile*

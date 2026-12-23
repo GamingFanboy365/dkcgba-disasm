@@ -106,8 +106,8 @@ See [actors.md](actors.md).
 
 ## Animation banks
 
-Archive type 1. A bank is `{u16 default palette, u8 animation count, u8 ?, u32 offset[count + 1]}`. An animation is a u32
-frame count, then `count + 1` pairs of offsets (graphics, sprite pieces). A piece is `{s8 dx, s8 dy, u8 tiles, u8 shape and
+Archive type 1. A bank is `{u16 default palette, u8 animation count, u8 video memory to reserve in blocks of 8 tiles,
+u32 offset[count + 1]}`. An animation is a u32 frame count, then `count + 1` pairs of offsets (graphics, sprite pieces). A piece is `{s8 dx, s8 dy, u8 tiles, u8 shape and
 size}`, placed relative to the piece before it.
 
 A frame can be compressed on its own, inside a bank that is stored plain. It is if its graphics take fewer bytes than its
