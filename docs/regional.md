@@ -21,6 +21,9 @@ Identical in all three: palettes, placement lists, archive types 2, 3 and 7, and
 US and JP room records are the same apart from the name pointers. EU ones differ only in tile ids, which shift by two
 because EU has two fewer background tile entries.
 
+The 269 actor classes are in the same order in all three. Only animation bank numbers differ: some move up by one in Japan
+and by eight in Europe, because those versions have extra banks before them.
+
 ## Seen on screen
 
 * The Japanese title logo reads "Super Donkey Kong" and its menus are in Japanese.

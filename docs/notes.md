@@ -98,10 +98,20 @@ rooms 6 and 26).
 An object list starts with a u16 zone count and an 8-byte bounding box. 16-byte zones follow: type, a rectangle, and three
 type-specific values.
 
-## Actor classes
+## Actors
 
-Actor classes are described by 24-byte records in `0x0853BB58`-`0x0853D460`, holding an animation bank, a palette id and
-the init, update and destroy callbacks. The start of the table and its class count are not established yet.
+See [actors.md](actors.md).
+
+## Animation banks
+
+Archive type 1. A bank is `{u16 default palette, u8 animation count, u8 ?, u32 offset[count + 1]}`. An animation is a u32
+frame count, then `count + 1` pairs of offsets (graphics, sprite pieces). A piece is `{s8 dx, s8 dy, u8 tiles, u8 shape and
+size}`, placed relative to the piece before it.
+
+A frame can be compressed on its own, inside a bank that is stored plain. It is if its graphics take fewer bytes than its
+tiles need. Reading such a frame as plain pixels gives a scrambled picture. 427 of the 4,383 US frames are like this.
+
+`tools/anims.py us render 27` draws a bank from your own ROM.
 
 ## Sound
 

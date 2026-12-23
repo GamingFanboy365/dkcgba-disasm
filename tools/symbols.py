@@ -19,6 +19,7 @@ import os
 import re
 import sys
 
+from actors import callbacks
 from common import CODE_END, REPO_ROOT, ROM_BASE, VERSIONS, load, u32
 from funcmatch import bl_targets
 
@@ -108,7 +109,14 @@ def port(src, dst):
         fs = load_funcs(src)
     except OSError:
         fs = []
+    # actor callbacks sit at the same place in every version's class table
+    by_table = dict(zip(callbacks(src, ds), callbacks(dst, dd)))
     for a, n, c in syms:
+        if a in by_table:
+            found[a] = by_table[a] - ROM_BASE
+    for a, n, c in syms:
+        if a in found:
+            continue
         size = 32
         if fs:
             k = bisect.bisect_right(fs, a)

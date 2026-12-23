@@ -1,0 +1,271 @@
+# Actor classes, the same in every version. <id> <name> ; note     A leading ? marks a tentative name.
+# Enemy and object names follow the Super Mario Wiki. "drum" = thrown out by an oil drum or Dumb Drum.
+0 DonkeyKong ; created by the level code, never placed
+1 Marker ; start, checkpoint and return points, no callbacks
+2 Kritter ; walks back and forth
+3 ZingerStill
+4 ZingerCircle
+5 ZingerHorizontal
+6 ZingerVertical
+7 BalloonRed ; 1 life
+8 BalloonGreen ; 2 lives
+9 BalloonBlue ; 3 lives
+10 LetterK
+11 LetterO
+12 LetterN
+13 LetterG
+14 ContinueBarrel ; deletes itself in Hero Mode
+15 TokenWinky
+16 TokenEnguarde
+17 TokenExpresso
+18 TokenRambi
+19 CrateWinky
+20 CrateExpresso
+21 CrateEmpty ; UNUSED: breaks but releases nothing
+22 CrateEnguarde
+23 CrateRambi
+24 SignExitA ; arrow and EXIT signs
+25 SignExitB ; arrow and EXIT signs
+26 SignBananaHoard
+27 Gnawty
+28 Klump
+29 KlapTrap
+30 Slippa
+31 Chomps
+32 ChompsJr
+33 Bitesize
+34 SmallFishA ; scenery
+35 SmallFishB ; scenery
+36 SmallFishC ; scenery
+37 Clambo
+38 Krusha
+39 NeckyStill
+40 NeckyThrower ; throws nuts
+41 RockKroc
+42 MiniNeckyStill
+43 MankyKong
+44 ?SquidgeA
+45 MincerStill
+46 MincerCircle
+47 MincerHorizontal
+48 MincerVertical
+49 CritterBat ; scenery
+50 CritterButterfly ; scenery
+51 ?CritterBird ; scenery
+52 CritterRat ; scenery
+53 CritterFrog ; scenery
+54 ?CritterLizardA ; scenery
+55 CritterSpider ; scenery
+56 ?CritterLizardB ; scenery
+57 ?Rope
+58 Empty58 ; empty record
+59 Empty59 ; empty record
+60 TntBarrel
+61 BonusBarrel
+62 BarrelCannon
+63 BlastBarrel
+64 SteelKeg
+65 DKBarrel ; becomes class 66 in Hero Mode
+66 Barrel
+67 RopeSwinging
+68 KritterSpawned ; walks one way; also from a drum
+69 Tire ; can be pushed
+70 HalfTire
+71 Empty71 ; empty record
+72 PlatformStump
+73 Empty73 ; empty record
+74 PlatformRock
+75 TrackPlatform ; follows a path
+76 PlatformStone
+77 LetterTile ; UNUSED: tiles D E I M R
+78 OilDrum
+79 BlackDrum
+80 FuelDrum
+81 BigTokenWinky
+82 BigTokenExpresso
+83 BigTokenEnguarde
+84 BigTokenRambi
+85 OnOffBarrel
+86 Croctopus ; follows a path
+87 Army
+88 MineCart ; Mine Cart Carnage
+89 ?MineCartWreck ; obstacle
+90 Camera ; photo pickup
+91 FishingKong
+92 FishingBitesize
+93 FishingHook
+94 FishingCroctopus
+95 FishingBoat
+96 FishingSquidge
+97 FishingCrab
+98 FishingChomps
+99 FishingChompsJr
+100 FishingBottle
+101 FishingMincer
+102 Empty102 ; bank 0 but no callbacks
+103 BonusGroundStraw ; breakable ground
+104 BonusWallCliffL
+105 BonusWallCliffR
+106 ?BonusGroundMetal
+107 ?BonusGroundStone
+108 BonusWallIceL
+109 BonusWallCaveL
+110 BonusWallCaveR
+111 BonusWallFactoryL
+112 BonusWallFactoryR
+113 BonusWallTreeL
+114 BonusWallTempleR
+115 NeckyNut
+116 ClamboPearl
+117 NeckyHorizontal
+118 NeckyVertical
+119 GnawtySpawned ; also from a drum
+120 SlippaSpawned ; also from a drum
+121 KlapTrapSpawned ; also from a drum
+122 InvisibleExitL
+123 InvisibleExitR
+124 BonusExitL
+125 BonusExitR
+126 KritterHopping
+127 KritterJumping
+128 BunchCollected ; feeds bananas to the counter
+129 KrushaSpawned
+130 PlatformStoneX
+131 PlatformStoneY ; UNUSED: never placed
+132 PlatformStumpX
+133 PlatformStumpY
+134 PlatformRockX
+135 PlatformRockY
+136 ElevatorShaftUp
+137 ElevatorShaftDown
+138 ElevatorUp ; spawned by 136
+139 ElevatorDown ; spawned by 137
+140 MiniNeckyVertical
+141 NeckyStraight
+142 NeckyHovering
+143 StopGoBarrel
+144 ?CoverA ; hides a passage
+145 ?CoverB ; hides a passage
+146 LevelExit
+147 SlideRopeA
+148 SlideRopeB
+149 ?CoverC ; hides a passage
+150 ?CoverD ; hides a passage
+151 ?CoverE ; hides a passage
+152 ?CoverF ; hides a passage
+153 ?CoverG ; hides a passage
+154 ?CoverH ; hides a passage
+155 ?CoverI ; hides a passage
+156 VeryGnawty ; boss
+157 MasterNecky ; boss
+158 DumbDrum ; boss
+159 QueenB ; boss
+160 ?GnawtyStalactite ; dropped by Really Gnawty
+161 KlumpSpawned ; also from a drum
+162 MillstoneX
+163 MillstoneY
+164 MillstonePath
+165 PlatformMetalX
+166 PlatformMetalY
+167 PlatformMetal
+168 ArrowPlatformX
+169 ArrowPlatformY
+170 KlapTrapJumper ; jumps when the Kongs do
+171 BitesizeStraight
+172 ChompsJrStraight
+173 CroctopusAmbush ; sleeps until triggered
+174 CroctopusTriggerX
+175 CroctopusTriggerY
+176 HangingLamp ; scenery
+177 KrushaB
+178 GnawtyB
+179 KrushaC
+180 KlumpB
+181 KlapTrapB
+182 FuelPlatform ; follows a path while fuelled
+183 MankyBarrel
+184 PickBarrelsA ; bonus game with four barrels
+185 BonusRoomBarrel ; the barrels of 184 and 189
+186 PickBarrelsB
+187 PickBarrelsC
+188 PickBarrelsD
+189 RouletteBarrelA ; "Stop the Barrel!"
+190 RouletteBarrelB
+191 RouletteBarrelC
+192 RouletteBarrelD
+193 PrizeBanana
+194 PrizeBunch
+195 ?BonusRewardA ; clears classes 200/201, then gives the prize
+196 ?BonusRewardB
+197 ?BonusRewardC
+198 ?BonusRewardD
+199 ?BonusRewardE
+200 KlapTrapBonus ; bonus rooms only
+201 KlapTrapBonusJumper ; bonus rooms only
+202 TossedBanana
+203 TossedBunch
+204 RouletteBarrelE
+205 PickBarrelsE
+206 ?SpellSlot ; "Spell it Out!"
+207 SpellLetter ; "Spell it Out!", circles the screen
+208 Puff
+209 ?CoverJ ; hides a passage
+210 VineBarrel ; breaks on impact; Queen B. drops one
+211 BonusWallMineL ; UNUSED: never placed
+212 Rambi
+213 Winky
+214 Expresso
+215 Enguarde
+216 Squawks
+217 TireFixed
+218 ?SquidgeB
+219 ?SquidgeC
+220 ChompsStraight
+221 GiantBanana ; boss reward
+222 ReallyGnawty ; boss
+223 BonusCountdown
+224 MapSmoke ; Chimp Caverns map
+225 BalloonRedB
+226 BalloonGreenB ; bonus room prize
+227 BalloonBlueB
+228 WarpBarrel
+229 BalloonRedC ; DK's Treehouse
+230 BonusWallMineR
+231 MasterNeckySnr ; boss
+232 MasterNeckyNut
+233 QueenBZinger ; escorts Queen B.
+234 GroundItem ; pops out of breakable ground
+235 GroundBunch
+236 GroundSlap ; area hit by DK's hand slap
+237 SlapBanana ; shaken loose by the hand slap
+238 BuriedItem ; appears when the ground is slapped
+239 BuriedItemPop
+240 ?HiddenSwitch ; opens classes 241, 242 and 262
+241 SwitchWallCliffA
+242 SwitchWallCliffB
+243 SwitchWallCaveA ; UNUSED: never placed
+244 KrashA
+245 KrashB
+246 MineCartB ; Mine Cart Madness
+247 KingKRool ; boss
+248 KRoolCrown
+249 KRoolCannonball
+250 ?PartnerKong ; the Kong in the back
+251 DKBarrelFloating
+252 RouletteBarrelF
+253 GreenLamp ; scenery
+254 DiddyKong ; created by the level code, never placed
+255 TimeBonus5 ; DK Attack only
+256 TimeBonus10 ; DK Attack only
+257 TimeBonus15 ; DK Attack only
+258 TimeBonus20 ; DK Attack only
+259 ?GnawtyBossB ; no placement or direct spawn found
+260 MineCartC ; conditional copy of 246
+261 ?CoverK ; hides a passage
+262 SwitchWallCaveB
+263 ?StripA ; foreground piece
+264 ?StripB ; foreground piece
+265 ?StripC ; foreground piece
+266 ?StripD ; foreground piece
+267 ?ForegroundRockA
+268 ?ForegroundRockB

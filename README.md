@@ -17,9 +17,9 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 <!-- progress:start -->
 | Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | Progress (named) |
 |---------|-----------------------|---------------------------|----------------------|-----------------|------------------|
-| USA (A5NE) | yes | 75.0% | 99.2% | 166 / 2473 | 6.71% |
-| Europe (A5NP) | yes | 74.8% | 99.3% | 166 / 2477 | 6.70% |
-| Japan (A5NJ) | yes | 75.1% | 99.3% | 164 / 2482 | 6.61% |
+| USA (A5NE) | yes | 75.0% | 99.2% | 973 / 2555 | 38.08% |
+| Europe (A5NP) | yes | 75.1% | 99.2% | 973 / 2559 | 38.02% |
+| Japan (A5NJ) | yes | 75.1% | 99.3% | 971 / 2564 | 37.87% |
 <!-- progress:end -->
 
 * **Builds byte-identical**: the generated `asm/<ver>/` reassembles to the original ROM.
@@ -28,7 +28,7 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 * **Code area identified**: the above plus bytes covered by a named data symbol.
 * **Progress (named)**: functions with a real name, out of every function found. This is the headline figure.
 
-`make progress` refreshes the table.
+`make progress` refreshes the table. About 80 of the named functions are empty actor callbacks, a single `bx lr`.
 
 ### Subsystems
 
@@ -40,7 +40,10 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 | Heap, palettes, sprite graphics, animation banks | many functions named |
 | Sound driver (Thumb and ARM parts) | mostly named, sequence format decoded in full |
 | Save (EEPROM) and BIOS wrappers | mostly named |
-| Actors, players, bosses, levels | **not started** (most of the unnamed functions) |
+| Actor engine (spawning, collision, motion, animation) | mostly named |
+| Enemies, items, barrels, platforms | all 269 classes listed, 37 names tentative; common enemies named down to their states |
+| Bosses, mine carts, bonus rooms | entry points named, details open |
+| Player states, levels | **not started** (most of the unnamed functions) |
 | Frontend, minigames, text encoding | **not started** |
 
 ## Building
@@ -68,6 +71,8 @@ To contribute names, edit `symbols/<ver>.sym` and run `make` again. Never hand-e
 | `tools/rominfo.py` | identify dumps and check headers |
 | `tools/archive.py [a b]` | archive summary, or the entries that differ between two versions |
 | `tools/rooms.py <ver> [index ...]` | print the room table |
+| `tools/actors.py <ver> [--by-class \| --classes]` | actor classes, and what each room places |
+| `tools/anims.py <ver> list \| render <bank> [out.png]` | animation banks; draws them from your own ROM (needs Pillow) |
 | `tools/songs.py` | check and count every music track |
 
 The generator, symbol and matching tools are adapted from our `dkc3gba-disasm` project.
@@ -75,5 +80,6 @@ The generator, symbol and matching tools are adapted from our `dkc3gba-disasm` p
 ## Documentation
 
 * [`docs/notes.md`](docs/notes.md): memory layout, main loop, archive, room table, sound driver
+* [`docs/actors.md`](docs/actors.md): actor structure, class table, placement lists
 * [`docs/regional.md`](docs/regional.md): differences between the three releases
 * [`docs/unused.md`](docs/unused.md): test rooms and other leftovers

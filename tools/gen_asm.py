@@ -26,6 +26,7 @@ import sys
 
 from capstone import CS_ARCH_ARM, CS_MODE_ARM, CS_MODE_THUMB, Cs
 
+from actors import callbacks
 from common import CODE_END, REPO_ROOT, ROM_BASE, load, u16, u32
 from symbols import read_syms
 
@@ -161,7 +162,8 @@ class Disasm:
             if t is not None:
                 self.funcs.add(t)
                 work.append((t, "t"))
-            return False
+            # in very large functions the compiler uses BL as a far jump: alignment padding and a literal pool follow
+            return off % 4 == 2 and u16(self.d, off + 4) == 0
         if is_branch(mn):
             t = self.target(ops)
             if t is not None:
@@ -337,6 +339,10 @@ class Disasm:
             k = bisect.bisect_right(marks, t) - 1
             return k >= 0 and marks[k] in rom_data
 
+        for a in callbacks(self.ver, d):                     # many are a bare BX LR, which the scan below skips
+            if a:
+                entries.append((a - ROM_BASE, "t"))
+                self.funcs.add(a - ROM_BASE)
         for w in range(0, len(d) - 3, 4):                    # Thumb function pointers in data
             v = u32(d, w)
             if v & 1 and ROM_BASE <= v < ROM_BASE + CODE_LIMIT:
