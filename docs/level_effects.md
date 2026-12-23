@@ -71,6 +71,9 @@ stack of rows, each lit for a different width. For every screen line, HBlank DMA
 * `HBlankDma_FillWave`: a moving sine wave, used on the galleon.
 * `Bubbles_*`: up to 20 bubbles, allocated by `Bubbles_Alloc`.
 
-## Not worked out yet
+## Tanked Up Trouble's hidden reward
 
-* What `Room_UpdateEffects` rewards or punishes in Tanked Up Trouble (room 28). It watches the platform the Kongs ride.
+`Room_UpdateEffects` (room 28) remembers the fuel platform the Kongs rode. If the platform falls without them, or gets more
+than 256 pixels ahead, while the leader stands or walks on solid ground, the game queues an extra life with
+`ExtraLife_Queue`. This is checked in two stretches of the level: up to x = `0xC80`, and from x = `0xE3B` to `0x201E`. Each
+pays once. This comes from reading the code and has not been tried in an emulator.

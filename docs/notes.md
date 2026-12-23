@@ -65,9 +65,9 @@ Huffman and run-length.
 |---|---|---|---|---|
 | 0 | 361 | 361 | 361 | palettes |
 | 1 | 297 | 323 | 298 | animation banks |
-| 2 | 108 | 108 | 108 | unknown, a background-layer resource |
-| 3 | 276 | 276 | 276 | unknown, a background-layer resource |
-| 4 | 111 | 109 | 111 | background tiles (tentative) |
+| 2 | 108 | 108 | 108 | background blocks of 3x3 tiles |
+| 3 | 276 | 276 | 276 | background maps, made of those blocks |
+| 4 | 111 | 109 | 111 | background tiles; entries 0-4 hold fonts |
 | 5 | 155 | 155 | 155 | room object lists (record field `+6`) |
 | 6 | 150 | 150 | 150 | actor placement lists (record field `+8`) |
 | 7 | 23 | 23 | 23 | unknown, used by some rooms (record field `+0xA`) |
@@ -86,7 +86,7 @@ index into it, and the current one is at `gBackground + 6`.
 | `+0x08` | u16 | placement list (archive type 6), `0xFFFF` = none |
 | `+0x0A` | u16 | archive type 7 entry, `0xFFFF` = none |
 | `+0x0C` | u8 | background streaming mode (0-2) |
-| `+0x10` | 4 x 0x14 | background layers: three resource ids, flags, then scroll values. First id `0xFFFF` = layer off |
+| `+0x10` | 4 x 0x14 | background layers: blocks (type 2), tiles (type 4), map (type 3), flags, then scroll values. First id `0xFFFF` = layer off |
 
 Groups: 0-32 levels, 33-39 bosses, 40-43 animal bonus stages, 44-111 and 113 bonus rooms, 114-121 maps and the treehouse,
 124-129 fishing, 130-138 huts and similar, 139-141 test rooms, 142-151 picture rooms, 153-169 and 191-192 scrapbook pages.

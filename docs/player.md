@@ -21,9 +21,9 @@ and those both partner sets share are named `Partner_`.
 
 ## A frame
 
-`Player_UpdateMain` reads the keys, then runs either `Player_UpdateNormal` or a shorter scripted path. The normal path runs
-the state function at actor `+0x48`, follows the terrain, and calls `Player_ResolveContacts`. That function is one large
-switch on the type (`+0x54`) of whatever the Kong is touching.
+DK and Diddy have their own copies of the update code. `DK_UpdateMain` (or `Diddy_UpdateMain`) reads the keys, then runs
+either `DK_UpdateNormal` or a shorter scripted path. The normal path runs the state function at actor `+0x48`, follows the
+terrain, and calls `Player_ResolveContacts`. That function is one large switch on the type (`+0x54`) of whatever the Kong is touching.
 
 ## Player data (actor `+0x98`)
 

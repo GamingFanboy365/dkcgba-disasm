@@ -17,16 +17,17 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 <!-- progress:start -->
 | Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | Progress (named) |
 |---------|-----------------------|---------------------------|----------------------|-----------------|------------------|
-| USA (A5NE) | yes | 75.1% | 99.3% | 2133 / 2569 | 83.03% |
-| Europe (A5NP) | yes | 75.2% | 99.3% | 2133 / 2573 | 82.90% |
-| Japan (A5NJ) | yes | 75.2% | 99.3% | 2133 / 2578 | 82.74% |
+| USA (A5NE) | yes | 75.5% | 99.7% | 2602 / 2602 | 100.00% |
+| Europe (A5NP) | yes | 75.6% | 99.7% | 2605 / 2605 | 100.00% |
+| Japan (A5NJ) | yes | 75.6% | 99.7% | 2611 / 2611 | 100.00% |
 <!-- progress:end -->
 
 * **Builds byte-identical**: the generated `asm/<ver>/` reassembles to the original ROM.
 * **Code area as instructions**: share of the code area decoded as instructions, literal pools and jump tables. The rest
   is mostly two large data blocks that sit between functions (tile-animation graphics and timeline scripts).
 * **Code area identified**: the above plus bytes covered by a named data symbol.
-* **Progress (named)**: functions with a real name, out of every function found. This is the headline figure.
+* **Progress (named)**: functions with a real name, out of every function found. This is the headline figure. Named does not mean
+  certain: about 280 US names are marked `tentative` in the symbol file.
 
 `make progress` refreshes the table. About 80 of the named functions are empty actor callbacks, a single `bx lr`.
 
@@ -34,19 +35,19 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 
 | Area | State |
 |------|-------|
-| Startup, interrupts, main loop | named; all 16 game modes located, 3 names tentative |
-| Resource archive | format and loader understood; all 9 types listed, 5 identified |
-| Room table (195 records) | located in every version, main fields known |
-| Heap, palettes, sprite graphics, animation banks | many functions named |
-| Sound driver (Thumb and ARM parts) | mostly named, sequence format decoded in full |
-| Save (EEPROM) and BIOS wrappers | mostly named |
-| Actor engine (spawning, collision, motion, animation) | mostly named |
+| Startup, interrupts, main loop | named; all 16 game modes located, some names tentative |
+| Resource archive | format and loader understood; all 9 types listed, 8 identified |
+| Room table (195 records) | located in every version, main fields known; background format understood |
+| Heap, palettes, sprite graphics, animation banks | named |
+| Sound driver (Thumb and ARM parts) | named, sequence format decoded in full |
+| Save (EEPROM) and BIOS wrappers | named |
+| Actor engine (spawning, collision, motion, animation) | named |
 | Enemies, items, barrels, platforms | all 269 classes listed, 36 names tentative; common enemies named down to their states |
 | The Kongs (leading, following, riding animals) | states named, some tentative |
 | Bosses | states named and followed in an emulator |
 | Mine carts, bonus rooms | states named, most of them seen in an emulator |
 | Menus, saves, text helpers | screens named, most of them seen in an emulator |
-| World map, huts, scrapbook, dance game | main functions named, details open |
+| World map, huts, scrapbook, dance game | named, some tentative |
 | Per-level effects (weather, light, water) | named, each kind seen in an emulator |
 | Funky's Fishing | named, one-player game seen in an emulator |
 | Link cable | named, some tentative; never run with two machines |

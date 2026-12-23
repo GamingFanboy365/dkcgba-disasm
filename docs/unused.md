@@ -60,6 +60,25 @@ Class 259 was listed here before. It is used: see [`bosses.md`](bosses.md).
 
 Classes 58, 59, 71 and 73 are blank records, and 102 has a bank number but no code.
 
+## Functions nothing uses
+
+44 functions are never called in any version, and no pointer to them was found. Their comment in `symbols/<ver>.sym` starts
+with `unused.`. Two of them are helpers that only another unused function calls.
+
+| Group | Functions |
+|---|---|
+| Animation over part of a sequence | `ObjSprite_AdvanceAnimRange`, `ObjSprite_LoopAnimRange`, `ObjSprite_PingPongAnimRange`, `Actor_LoopAnimRange` |
+| Sprite graphics | `SharedGfx_GetFrameTile` and its helpers `AnimData_GetAnim` and `AnimData_GetFrame`, `AnimBank_IsCompressed`, `AnimBank_IsLoaded`, `ObjSprite_GetTile`, `OamBuffer_PutRaw`, `Sprites_Free`, `Sprites_ForgetGfx` |
+| Palettes, resources, backgrounds | `ObjPalettes_RefreshFollowFade`, `ObjPalette_ReleaseId`, `Resource_GetCompression`, `BgLayers_EnableAll` |
+| Actors, terrain, camera | `Actor_DestroyByIndex`, `Terrain_FindSurfaceB` and `CameraLimits_ContainsPoint` (near copies of functions in use) |
+| Kongs | `Player_IsInTire`, `Partner_IsCrouching`, `Partner_IsJumping`, `PlayerHistory_StepBack`, and five spare copies of `StateJump` for each partner |
+| Checkpoints and bonus counters | `LevelBonus_FindRoom`, `Checkpoint_IsBehindReached`, `Checkpoint_IsBeyondSaved` |
+| Sound | `LoopSfx_ResetPitch`, `LoopSfx_WobblePitch`, `LoopSfx_Clear`, `Snd_SetTempoB`, `Sfx_PlayB` |
+| Text and link cable | `TextSprite_Measure`, `LinkSio_CheckEcho` |
+
+Three more functions run but do nothing: `Heap_Check`, `Heap_CheckBlock` and `StackGuard_Check`. Their bodies are empty, so
+they look like debug checks that were compiled out.
+
 ## Sequencer events
 
 The music driver implements events 4, 9 and 12, but none of the 292 tracks uses them.
