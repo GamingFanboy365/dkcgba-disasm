@@ -19,13 +19,13 @@ Numbers in brackets count the placements in a level.
 | Frog | 53 `CritterFrog` | `0x89` | 4 | Forest Frenzy (3), Ropey Rampage (1) |
 | Lizard | 54 `CritterLizardA` | `0x8A` | 2 | Jungle Hijinxs (1), Orang-Utan Gang (1) |
 | Spider | 55 `CritterSpider` | `0x8C` | 4 | Bouncy Bonanza (2), Orang-Utan Gang (1), Tree Top Town (1) |
-| Snake | 56 `CritterLizardB` | `0x8B` | 2 | Vulture Culture (2) |
+| Snake | 56 `CritterSnake` | `0x8B` | 2 | Vulture Culture (2) |
 | Orange fish | 34 `SmallFishA` | `0x80` | 29 | Clam City (9), Croctopus Chase (9), Poison Pond (8), Coral Capers (3) |
 | Blue fish | 35 `SmallFishB` | `0x81` | 29 | Croctopus Chase (15), Clam City (8), Coral Capers (5), Poison Pond (1) |
 | Tiny fish | 36 `SmallFishC` | `0x82` | 157 | Croctopus Chase (54), Coral Capers (46), Clam City (40), Poison Pond (17) |
 
-Class 56 is called a lizard in the symbols, but its sprite has no legs, a raised head and a ripple that runs along the body. It
-looks like a snake.
+Class 56 was called `CritterLizardB` before. Its sprite has no legs, a raised head and a ripple that runs along the body, so it is
+a snake.
 
 ## What they do
 

@@ -56,7 +56,7 @@
 53 CritterFrog ; scenery
 54 CritterLizardA ; scenery
 55 CritterSpider ; scenery
-56 CritterLizardB ; scenery
+56 CritterSnake ; scenery
 57 Rope ; held at one point
 58 Empty58 ; empty record
 59 Empty59 ; empty record
