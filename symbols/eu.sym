@@ -19,7 +19,7 @@
 03000EC8 gKeysHeld                        ; data.
 03000FA0 gLoadedAnimBanks                 ; data.
 03000FC0 gGameState                       ; data.
-0300129C gLanguage                       ; data. 0 English, 1 French, 2 German, 3 Italian, 4 Spanish
+0300129C gLanguage                        ; data. 0 English, 1 French, 2 German, 3 Italian, 4 Spanish
 030012A4 gAttackBoxes                     ; data.
 030012D0 gSpawnPlacement                  ; data. placement of the actor being created
 03001300 gPlacementList                   ; data.
@@ -77,9 +77,53 @@
 08002798 Save_FormatSlot
 08002854 SaveWriteBlocks
 080028D8 SaveReadBlocks
+0800294C RoomFx_Init                      ; per-room setup: layer blending, tile animation, snow, scanline effects
+08002F30 RoomFx_RunHook                   ; calls the room's per-frame hook at 0x03001384
+08002F48 RoomFx_Free                      ; snow rooms: stops the wind sound
 08002F88 BgTileAnim_ClearTimers           ; DKC3 match 0.93
 08002FC0 BgTileAnim_SetFrame              ; DKC3 match 0.93
 0800304C BgTileAnim_Advance               ; DKC3 match 0.95
+08003114 Bubbles_FindFree                 ; 20 slots of 0x2C bytes
+0800313C Bubbles_Spawn                    ; (x, y)
+0800316C Bubbles_SpawnPair                ; (x, y, facing left)
+08003208 Bubbles_Alloc
+08003224 RoomFxWater_Frame                ; hook: moves and draws the bubbles
+080033D8 RoomFxMapKongIsland_Frame        ; hook: 4 animated tile sets
+08003408 RoomFxMapKongoJungle_Frame       ; hook: animated tiles
+08003438 RoomFxMapVineValley_Frame        ; hook: 8 animated tile sets
+08003490 RoomFxMapKremkroc_Frame          ; hook: 4 animated tile sets
+080034C0 RoomFxRopeyRampage_Frame         ; hook: rain, scrolls BG3 diagonally
+080034E8 RoomFxMistyMine_Frame            ; hook: fog, scrolls BG2
+080034FC RoomFxTreeTopTown_Frame          ; hook: scrolls BG2
+08003510 RoomFxJungleHijinxs_Frame        ; hook: scrolls BG2
+08003524 RoomFxCanyon_Frame               ; hook: scrolls BG2. Barrel Cannon Canyon, Rope Bridge Rumble and a bonus room
+08003538 RoomFxOrangutanGang_Frame        ; hook: scrolls BG2
+0800354C RoomFxLamp_SetLight              ; (x, y) of the light under a lamp, called by GreenLamp_Update
+0800356C RoomFxLamp_VBlank                ; swinging pool of light: BG3 scrolled line by line
+080035CC RoomFxIceGlint_Init              ; Slipslide Ride
+08003608 RoomFxIceGlint_Frame             ; hook: fades BG3 in and out, moving it to a random place each time
+08003734 RoomFxSnow_InitBonus             ; snow without the weather script
+08003768 RoomFxSnow_InitMap               ; Gorilla Glacier map
+0800379C RoomFxSnow_InitSnowBarrelBlast
+08003910 RoomFxSnow_InitIceAgeAlley
+08003A4C RoomFxSnow_StopWind
+08003A6C RoomFxSnow_FrameBonus            ; hook
+08003AAC RoomFxSnow_FrameMap              ; hook
+08003AE8 RoomFxSnow_FrameStorm            ; hook: weather states 0-9, changed at trigger points along the level
+08003F4C RoomFxSnow_AnimateTiles          ; (layer)
+08003FF8 RoomFxSnow_Drift                 ; (layer) sideways speed swings between two limits
+0800405C RoomFxSnow_DriftMap              ; (layer) as RoomFxSnow_Drift with a lower limit
+080040C0 RoomFxSnow_UpdateWindPitch
+08004100 RoomFxSnow_SpawnFlake            ; at random, sprites of bank 0x5D
+080041E8 RoomFxTorch_VBlank               ; Torchlight Trouble: Squawks' beam
+0800426C RoomFxTorch_VBlankBonus1         ; room 84
+080042EC RoomFxTorch_VBlankBonus2         ; room 85
+08004370 RoomFxGalleon_VBlank             ; waves behind the ship, and its rocking
+0800440C RoomFxCoralCapers_VBlank
+08004458 RoomFxClamCity_VBlank
+080044A4 RoomFxCroctopusChase_VBlank
+080044F0 RoomFxPoisonPond_VBlank
+08004544 RoomFxEnguardeBonus_VBlank
 08004590 AnimBank_GetFrameData            ; tentative
 080045BC ObjSprites_Init
 0800469C ObjPalette_ResetAll              ; same code as DKC3
@@ -510,7 +554,7 @@
 080258A4 Dance_SyncKeys                   ; link and own keys
 08025B24 Room_IsDance                     ; rooms 132-137
 08025B38 Dance_VBlankIrq
-08025B6C Mode10_DanceResults              ; two-player dance, over the link cable
+08025B6C Mode10_LinkDance                 ; two-player dance, over the link cable
 08025EB8 Mode06_CandyDance
 08025FEC Dance_Init
 08026334 Dance_PlayDelayedSfx             ; tentative
@@ -566,6 +610,8 @@
 0802C5E8 HutPrizes_Update
 0802C89C LinkSio_DetectRole               ; tentative
 0802C90C LinkSio_Init                     ; magic 0xC0DEF00D
+0802CCA8 LinkSio_SetIrqHandler            ; (irq, handler) returns the old handler
+0802CCC4 LinkSio_IsAllocated              ; tentative. no caller found
 0802CCE0 LinkSio_Connect                  ; tentative
 0802CE04 LinkSio_IsConnected              ; tentative
 0802CE28 LinkSio_RestoreIrq
@@ -577,11 +623,18 @@
 0802D1E0 LinkSio_GetPlayerId              ; tentative
 0802D1F0 LinkSio_GetStatus                ; tentative
 0802D200 LinkSio_ClearError               ; tentative
+0802D210 LinkSio_ClearFrameReady          ; tentative
+0802D224 LinkSio_StartExchange            ; tentative. clears the flag at +0xDE and sets +0xD8
+0802D23C LinkSio_StopExchange             ; tentative. no caller found
+0802D250 LinkSio_CompareValue             ; tentative. sends a word and compares both players' copies. no caller found
 0802D294 LinkSio_ExchangeString
 0802D330 LinkSio_Handshake                ; by string
+0802D41C LinkSio_IsIdOk                   ; tentative. player id bits of the saved SIOCNT are 0
 0802D43C LinkSio_StopIrq
+0802D48C LinkSio_Nop                      ; empty
 0802D490 LinkSio_VerifyChecksum
 0802D4B0 HBlankDma_Reset
+0802D4E8 HBlankDma_ResetAll               ; tentative
 0802D4FC HBlankDma_Alloc
 0802D520 HBlankDma_Free
 0802D538 HBlankDma_SetCount
@@ -592,14 +645,22 @@
 0802D6C0 HBlankDma_IsAllocated
 0802D6DC HBlankDma_Pause
 0802D6E8 HBlankDma_Resume
+0802D6F4 HBlankDma_FillParallax           ; layer speed changes evenly from the top line to the bottom one
 0802D754 HBlankDma_FillWave               ; tentative
-0802DB94 HBlankDma_FillSkyGradient        ; tentative
+0802D818 HBlankDma_FillRipple             ; one layer, every 8th pair of lines is moved by a pixel
+0802D898 HBlankDma_FillRipple2            ; two layers
+0802D934 HBlankDma_FillLight              ; round light, by scrolling a mask layer line by line
+0802DA44 HBlankDma_InitBeam               ; BG2 and its blending
+0802DA84 HBlankDma_FillBeamEdge           ; one edge of the beam
+0802DB94 HBlankDma_FillBeam               ; beam of light: a mask layer scrolled line by line between two edges
+0802DC40 HBlankDma_InitWater              ; fishing: BG0, two registers
 0802DC60 HBlankDma_CancelTransfer
 0802DC98 Mode15_ShipScene                 ; tentative: scene on the galleon
 0802DE00 ShipScene_Init
 0802DF64 ShipScene_VBlankIrq
 0802DF80 ShipScene_Free
 0802DFD8 ShipScene_SetScroll
+0802E008 ShipScene_UpdateRocking
 0802E0B8 ShipScene_SpawnObject            ; tentative
 0802E278 ShipScene_LinkObject
 0802E2A8 ShipScene_UnlinkObject
@@ -610,6 +671,11 @@
 0802FA2C Sprite_ReachedFrame              ; tentative
 0802FA58 ShipScene_Update
 0802FE46 ShipScene_UpdateScript           ; tentative
+08031624 ShipScene_UpdateActorsAndText    ; tentative
+080316FC ShipScene_MosaicOff
+0803173C ShipScene_MosaicIn               ; (speed) returns 1 when at its strongest
+080317A8 ShipScene_MosaicOut              ; (speed) returns 1 when gone
+080319B4 LinkSio_Copy20                   ; copies 20 bytes, run from IWRAM
 080319C0 SumBytes16                       ; unrolled, at most 16 bytes
 080319CE Unrolled_SumBytesBody            ; local. thumb. target of add pc, r3
 08031BC4 gSndArmCodeSize                  ; data. size=0x4 bytes copied to IWRAM by Snd_Init
@@ -673,6 +739,7 @@
 080333F4 Snd_ResetTrackVolumes            ; same code as DKC3
 080334AC gSndPitchTable                   ; data. size=0x668 tentative: 16.16 frequency ratios
 08033B14 gSndErrorStrings                 ; data. size=0xB1A 32 leftover audio assert messages
+08034630 gTileAnimData                    ; data. size=0x1B770 tentative: count, pointer lists and 4bpp graphics for animated tiles
 0804FE50 gTimelineData                    ; data. size=0x8B74 tentative: packed {value, count} scripts behind pointer lists
 080589C4 Squawks_Init                     ; class 216
 08058A28 Squawks_Update                   ; class 216
@@ -1886,6 +1953,7 @@
 0809066C TireFixed_Init                   ; class 217
 080906F0 TireFixed_Update                 ; class 217
 0809077C TireFixed_Destroy                ; class 217
+08090780 TireFixed_CheckHit               ; tentative
 0809087C Zinger_CheckHit
 080908B0 ZingerStill_Init                 ; class 3
 08090934 ZingerCircle_Init                ; class 4
@@ -1895,42 +1963,135 @@
 08090B04 Zinger_Destroy                   ; class 3, 4, 5, 6
 08090B28 Zinger_StateFly
 08090BE0 Zinger_StateDefeated
+08090CE8 Fishing_AddCatch                 ; (class) fish in the boat
+08090E28 Fishing_AddDropped               ; tentative. fish fell back into the water
+08090E44 FishingBoat_Cheer                ; tentative
+08090E7C Fishing_ScoreThrow               ; counts the fish of one throw, combos and points
 080912A4 FishingBoat_Init                 ; class 95
 0809132C FishingBoat_Update               ; class 95
 080914A8 FishingBoat_Destroy              ; class 95
+080914C0 FishingBoat_AddExcitement        ; tentative
+0809150C FishingBoat_ResetExcitement      ; tentative
 0809151C FishingChomps_Init               ; class 98
 080915D4 FishingChomps_Update             ; class 98
 080915E0 FishingChomps_Destroy            ; class 98
+0809160C FishingChomps_StateSwim
+0809169C FishingChomps_StateHooked
+08091704 FishingChomps_StateLifted        ; above the water: into the boat or back into the sea
 08091798 FishingChompsJr_Init             ; class 99
 08091850 FishingChompsJr_Update           ; class 99
 0809185C FishingChompsJr_Destroy          ; class 99
+08091888 FishingChompsJr_StateSwim
+08091918 FishingChompsJr_StateHooked
+08091980 FishingChompsJr_StateLifted
 08091A10 FishingCrab_Init                 ; class 97
 08091AE8 FishingCrab_Update               ; class 97
 08091AF4 FishingCrab_Destroy              ; class 97
+08091B20 FishingCrab_StateSwim
+08091BC0 FishingCrab_StateHooked
+08091C28 FishingCrab_StateLifted
 08091CD8 FishingCroctopus_Init            ; class 94
 08091DB0 FishingCroctopus_Update          ; class 94
 08091DBC FishingCroctopus_Destroy         ; class 94
+08091DE8 FishingCroctopus_StateSwim
+08091ED0 FishingCroctopus_StateHooked
+08091F38 FishingCroctopus_StateLifted
 08091FCC FishingKong_Init                 ; class 91
 08092030 FishingKong_Update               ; class 91
 080920BC FishingKong_Destroy              ; class 91
+080920D4 FishingKong_StateStand
+0809217C FishingKong_StateMove
+08092238 FishingKong_StateTurn
+08092318 FishingKong_SetHappy
+08092358 FishingKong_SetSad
+08092398 FishingKong_IsHappy
+080923DC FishingKong_IsSad
+08092420 FishingKong_StateHappy           ; waves the rod in the air
+08092444 FishingKong_StateSad
+0809249C FishingBitesize_SetType
 080924FC FishingBitesize_Init             ; class 92
 080925D0 FishingBitesize_Update           ; class 92
 08092620 FishingBitesize_Destroy          ; class 92
+0809264C FishingBitesize_StateSwim
+080926DC FishingBitesize_StateHooked      ; can slip off the hook
+0809275C FishingBitesize_StateLifted
+080927F0 FishingHook_IsFalling
 08092818 FishingHook_Init                 ; class 93
 08092874 FishingHook_Update               ; class 93
 08092904 FishingHook_Destroy              ; class 93
+0809291C FishingHook_StateLowered         ; Up and Down move the hook
+080929DC FishingHook_StateReel            ; pulled up to the surface
+08092A50 FishingHook_StateToss            ; above the water, scores the throw when it falls back
 08092AFC FishingMincer_Init               ; class 101
 08092BD0 FishingMincer_Update             ; class 101
 08092BDC FishingMincer_Destroy            ; class 101
+08092C08 FishingMincer_StateSwim
+08092C98 FishingMincer_StateHooked
+08092D00 FishingMincer_StateLifted
 08092D94 FishingBottle_Init               ; class 100
 08092E54 FishingBottle_Update             ; class 100
 08092E60 FishingBottle_Destroy            ; class 100
+08092E8C FishingBottle_StateSwim
+08092F1C FishingBottle_StateHooked
+08092F84 FishingBottle_StateLifted
 08093018 FishingSquidge_Init              ; class 96
 080930F0 FishingSquidge_Update            ; class 96
 080930FC FishingSquidge_Destroy           ; class 96
+08093128 FishingSquidge_StateSwim
+08093210 FishingSquidge_StateHooked
+08093278 FishingSquidge_StateLifted
+0809330C Room_IsFishing                   ; rooms 124-129
 08093320 Mode03_FunkyFishing
-080934A8 Mode04_FishingResults            ; tentative. talks over the link cable
+080934A8 Mode04_LinkFishing               ; two-player fishing, over the link cable
+080937C8 LinkFishing_Exchange             ; sends own event and score, applies the other player's
+08093A78 LinkFishing_IsRunning
+08093A9C LinkFishing_QueueEvent           ; (event) ring of 8
+08093AC4 LinkFishing_NextEvent            ; 1 = none
+08093B04 LinkFishing_ApplyJunk            ; (bank) bottle, sink or washing machine takes points or time away
+08093C20 LinkFishing_SpawnIncomingJunk    ; (bank) thrown by the other player
+08093D10 LinkFishing_ThrowJunk            ; (bank) thrown at the other player
+08093DCC LinkFishing_UpdateThrownJunk
+08093EC0 LinkFishing_UpdateIncomingJunk
+080940CC LinkFishing_AddPower             ; (combo) power 0-6
+08094104 Fishing_Init                     ; (is link game, player)
+08094698 Fishing_SpawnFirstFish           ; 10 of them
+080946D8 Fishing_CreateIsland             ; tentative
+080947A0 Fishing_UpdateScenery            ; tentative
+08094834 Fishing_Update                   ; states 0-11: intro, countdown, play, time up, pause, link error
+08094E8C Fishing_StartRaster
+08094EC4 LinkFishing_StartRaster
+08094EEC Fishing_BuildWaterLines          ; sky and water, scrolled line by line
+08095034 Fishing_StopRaster
+08095068 Fishing_VBlankIrq
+08095078 LinkFishing_VBlankIrq
 080950AC Fishing_SpawnFish
+08095254 LinkFishing_UsePower             ; B: power 1, 3, 5 is points or time, 2, 4, 6 throws a bottle, sink or washing machine
+080954F8 Fishing_LoadHud
+0809566C LinkFishing_DrawPower
+08095794 Fishing_DrawHud                  ; score, level and the other player's score
+08095E6C Fishing_UpdateTimeChallenge      ; tentative. time bar of Funky's challenges
+08095F9C LinkFishing_ScaleTimeBar         ; tentative
+08096000 LinkFishing_UpdateTimeEndurance  ; tentative
+08096138 Fishing_UpdateClock              ; 3 and 5 minute games
+080963AC Fishing_NumberToText             ; (buffer, value) 7 digits
+0809645C Fishing_CreateLevelUpBanner     
+080965D0 Fishing_HideLevelUpBanner        ; while paused
+08096620 Fishing_ShowLevelUpBanner
+08096660 Fishing_UpdateLevelUpBanner
+080967A8 Fishing_CreateKomboBanner        ; KOMBO and x2-x9
+08096998 Fishing_UpdateKomboBanner
+08096B10 Fishing_CreateTimeUpBanner       ; TIME and UP
+08096CB0 Fishing_DestroyTimeUpBanner     
+08096CF4 Fishing_HideTimeUpBanner         ; while paused
+08096D28 Fishing_ShowTimeUpBanner
+08096D60 Fishing_UpdateTimeUpBanner
+08096EDC Fishing_Finish                   ; stores the result and leaves for Funky's hut or the menu
+08096FA8 Fishing_StoreResult              ; compares the score with the challenge's reward table
+0809708C Fishing_UpdateJingle             ; tentative. fades the song around a jingle
+0809719C Fishing_PauseJingle              ; tentative
+0809721C Fishing_UpdateDelayedSfx
+08097270 LinkFishing_DecideWinner
+08097458 Fishing_UpdateSmallFish          ; tiny fish passing in the distance, up to 4
 08097594 BonusReward_Init                 ; tentative. class 195, 196, 197, 198, 199
 0809763C BonusReward_Update               ; tentative. class 195, 196, 197, 198, 199
 08097648 BonusReward_Destroy              ; tentative. class 195, 196, 197, 198, 199

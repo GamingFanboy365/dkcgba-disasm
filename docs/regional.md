@@ -54,11 +54,13 @@ Found by comparing the sizes of named functions, then reading the ones below.
 | `StrLen` and the other string functions | 8-bit characters | same as US | also handle 16-bit characters ending in `0xFFFD` |
 | `Dance_ShowWordA`, `B`, `C` | one sprite each | one per language | one sprite each |
 | Link cable buffers (`LinkSio_Init`) | allocated on the heap, freed by `LinkSio_Free` | fixed addresses | fixed addresses |
+| Thrown junk in two-player fishing | lands after 82 frames, hits within 25 pixels | 55 frames, 40 pixels | 55 frames, 40 pixels |
+| Banners in the fishing game | one set | chosen by language | one set |
 
 `FileSelect_Update`, `PauseMenu_Update`, `StatsPage_Update` and the DK Attack screens also differ in size. Those were not read
 line by line.
 
-The three button codes are the same everywhere.
+The three button codes are the same everywhere, and so is the score table of the fishing game.
 
 ## Level data that changed
 

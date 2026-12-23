@@ -91,10 +91,12 @@ shared by all slots. `0x030001E0` holds one status word per slot, 0 when it is i
 
 | Mode | Functions | Notes |
 |---|---|---|
+| 3, 4 | `Fishing_*`, `LinkFishing_*` | see [fishing.md](fishing.md) |
 | 5 | `Mode05_Empty` | the handler does nothing. Name entry is part of mode 0 |
 | 6 | `Dance_*`, `Dancer_*` | step lists at `0x087EF6A4`. Rooms 132-137, one per world |
 | 7 | `CrankyHut_*`, `FunkyHut_*`, `CandyHut_*` | rooms 130, 138 and 171-176 |
 | 9 | `Scrapbook_*`, `Picture_*` | 52 pictures, each with a found and a seen bit |
+| 10 | `Mode10_LinkDance` | the dance game for two players |
 | 13 | `StatsPage_*` | bonus rooms found and KONG letters per level |
 | 15 | `ShipScene_*` | the ending on the galleon, with Cranky |
 
@@ -104,4 +106,4 @@ shared by all slots. `0x030001E0` holds one status word per slot, 0 when it is i
   languages. `TextSprite_*` draws a string as sprites and `Dialogue_*` runs the speech boxes.
 * **Transitions:** `Transition_Start(kind, opening)`, then `Transition_Update` until it returns nonzero.
 * **HBlank DMA:** `HBlankDma_*` feeds one register pair per scanline, from two buffers.
-* **Link cable:** `LinkSio_*`. The parts that decide who is parent are still tentative.
+* **Link cable:** `LinkSio_*`, see [fishing.md](fishing.md#link-cable-driver).

@@ -32,13 +32,13 @@ three small math helpers near `0x0804F39C` and the sound engine.
 | 1 | `0x08018C68` | level; the room comes from `gRoomToEnter` (`0x03000078`) |
 | 2 | `0x0802075C` | world map |
 | 3 | `0x080928E0` | Funky's fishing minigame |
-| 4 | `0x08092A68` | tentative: fishing results over the link cable |
+| 4 | `0x08092A68` | two-player fishing over the link cable, see [fishing.md](fishing.md) |
 | 5 | `0x0801F774` | nothing: the handler is empty |
 | 6 | `0x0802578C` | Candy's dance minigame |
 | 7 | `0x08029000` | hut scene |
 | 8 | `0x08096D6C` | bonus room, from `0x03000F28`. Shows its goal first |
 | 9 | `0x0802803C` | scrapbook, 19 pages |
-| 10 | `0x08025494` | tentative: two-player dance results over the link cable |
+| 10 | `0x08025494` | two-player dance over the link cable |
 | 11 | `0x080173D0` | tentative: only the main-menu backdrop appears when forced |
 | 12 | `0x08017478` | opening scene in the treehouse |
 | 13 | `0x08028718` | statistics page |
@@ -46,7 +46,7 @@ three small math helpers near `0x0804F39C` and the sound engine.
 | 15 | `0x0802D278` | ending on the galleon |
 
 Identified by writing each number to `gNextGameMode` in an emulator. Modes 4 and 10 show nothing when forced this way
-because they expect other state. See [menus.md](menus.md) and [bonus.md](bonus.md).
+because they wait for a second machine. See [menus.md](menus.md) and [bonus.md](bonus.md).
 
 ## Resource archive
 

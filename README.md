@@ -17,9 +17,9 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 <!-- progress:start -->
 | Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | Progress (named) |
 |---------|-----------------------|---------------------------|----------------------|-----------------|------------------|
-| USA (A5NE) | yes | 75.0% | 99.3% | 1973 / 2560 | 77.07% |
-| Europe (A5NP) | yes | 75.2% | 99.3% | 1973 / 2564 | 76.95% |
-| Japan (A5NJ) | yes | 75.2% | 99.3% | 1973 / 2569 | 76.80% |
+| USA (A5NE) | yes | 75.1% | 99.3% | 2133 / 2569 | 83.03% |
+| Europe (A5NP) | yes | 75.2% | 99.3% | 2133 / 2573 | 82.90% |
+| Japan (A5NJ) | yes | 75.2% | 99.3% | 2133 / 2578 | 82.74% |
 <!-- progress:end -->
 
 * **Builds byte-identical**: the generated `asm/<ver>/` reassembles to the original ROM.
@@ -47,8 +47,10 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 | Mine carts, bonus rooms | states named, most of them seen in an emulator |
 | Menus, saves, text helpers | screens named, most of them seen in an emulator |
 | World map, huts, scrapbook, dance game | main functions named, details open |
-| Fishing game, link cable | entry points and helpers named, many tentative |
-| Per-level code (scripted scenery, text encoding) | **not started** |
+| Per-level effects (weather, light, water) | named, each kind seen in an emulator |
+| Funky's Fishing | named, one-player game seen in an emulator |
+| Link cable | named, some tentative; never run with two machines |
+| Text encoding | **not started** |
 
 ## Building
 
@@ -89,5 +91,7 @@ The generator, symbol and matching tools are adapted from our `dkc3gba-disasm` p
 * [`docs/bosses.md`](docs/bosses.md): how each boss fight runs
 * [`docs/menus.md`](docs/menus.md): menus, button codes, saves, world map, minigames
 * [`docs/bonus.md`](docs/bonus.md): mine carts and bonus rooms
+* [`docs/level_effects.md`](docs/level_effects.md): snow, light, water and other per-level effects
+* [`docs/fishing.md`](docs/fishing.md): Funky's Fishing, its two-player game and the link cable
 * [`docs/regional.md`](docs/regional.md): differences between the three releases
 * [`docs/unused.md`](docs/unused.md): test rooms and other leftovers
