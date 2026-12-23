@@ -24,10 +24,10 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 
 * **Builds byte-identical**: the generated `asm/<ver>/` reassembles to the original ROM.
 * **Code area as instructions**: share of the code area decoded as instructions, literal pools and jump tables. The rest
-  is mostly two large data blocks that sit between functions (tile-animation graphics and timeline scripts).
+  is mostly two large data blocks that sit between functions (tile-animation graphics and banana layouts).
 * **Code area identified**: the above plus bytes covered by a named data symbol.
 * **Progress (named)**: functions with a real name, out of every function found. This is the headline figure. Named does not mean
-  certain: about 280 US names are marked `tentative` in the symbol file.
+  certain: 9 names are still marked `tentative` in each symbol file, and rare states are named from the code only.
 
 `make progress` refreshes the table. About 80 of the named functions are empty actor callbacks, a single `bx lr`.
 
@@ -35,22 +35,22 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 
 | Area | State |
 |------|-------|
-| Startup, interrupts, main loop | named; all 16 game modes located, some names tentative |
-| Resource archive | format and loader understood; all 9 types listed, 8 identified |
+| Startup, interrupts, main loop | named; all 16 game modes located |
+| Resource archive | format and loader understood; all 9 types identified |
 | Room table (195 records) | located in every version, main fields known; background format understood |
 | Heap, palettes, sprite graphics, animation banks | named |
 | Sound driver (Thumb and ARM parts) | named, sequence format decoded in full |
 | Save (EEPROM) and BIOS wrappers | named |
 | Actor engine (spawning, collision, motion, animation) | named |
-| Enemies, items, barrels, platforms | all 269 classes listed, 36 names tentative; common enemies named down to their states |
-| The Kongs (leading, following, riding animals) | states named, some tentative |
+| Enemies, items, barrels, platforms | all 269 classes named; common enemies named down to their states |
+| The Kongs (leading, following, riding animals) | states named |
 | Bosses | states named and followed in an emulator |
 | Mine carts, bonus rooms | states named, most of them seen in an emulator |
 | Menus, saves, text helpers | screens named, most of them seen in an emulator |
-| World map, huts, scrapbook, dance game | named, some tentative |
+| World map, huts, scrapbook, dance game | named |
 | Per-level effects (weather, light, water) | named, each kind seen in an emulator |
 | Funky's Fishing | named, one-player game seen in an emulator |
-| Link cable | named, some tentative; never run with two machines |
+| Link cable | named; never run with two machines |
 | Text encoding | decoded in all versions; a few Japanese letters that share a shape are guessed from context |
 | Asset extractor | sprites with metasprite layouts, backgrounds, levels, music, sound, text, palettes |
 
@@ -99,7 +99,7 @@ The generator, symbol and matching tools and the audio extractor are adapted fro
 ## Documentation
 
 * [`docs/notes.md`](docs/notes.md): memory layout, main loop, archive, room table, sound driver
-* [`docs/actors.md`](docs/actors.md): actor structure, class table, placement lists
+* [`docs/actors.md`](docs/actors.md): actor structure, class table, placement lists, bananas
 * [`docs/player.md`](docs/player.md): the Kongs, partner following, contact types
 * [`docs/bosses.md`](docs/bosses.md): how each boss fight runs
 * [`docs/menus.md`](docs/menus.md): menus, button codes, saves, world map, minigames

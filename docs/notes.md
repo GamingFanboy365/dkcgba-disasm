@@ -39,8 +39,8 @@ three small math helpers near `0x0804F39C` and the sound engine.
 | 8 | `0x08096D6C` | bonus room, from `0x03000F28`. Shows its goal first |
 | 9 | `0x0802803C` | scrapbook, 19 pages |
 | 10 | `0x08025494` | two-player dance over the link cable |
-| 11 | `0x080173D0` | tentative: only the main-menu backdrop appears when forced |
-| 12 | `0x08017478` | opening scene in the treehouse |
+| 11 | `0x080173D0` | only shows the main-menu backdrop when forced |
+| 12 | `0x08017478` | opening story, or Cranky's talk at the start of Hero Mode |
 | 13 | `0x08028718` | statistics page |
 | 14 | `0x0801F778` | game over |
 | 15 | `0x0802D278` | ending on the galleon |
@@ -70,7 +70,7 @@ Huffman and run-length.
 | 4 | 111 | 109 | 111 | background tiles; entries 0-4 hold fonts |
 | 5 | 155 | 155 | 155 | room object lists (record field `+6`) |
 | 6 | 150 | 150 | 150 | actor placement lists (record field `+8`) |
-| 7 | 23 | 23 | 23 | unknown, used by some rooms (record field `+0xA`) |
+| 7 | 23 | 23 | 23 | paths: world map, moving objects, snow stages (record field `+0xA`) |
 | 8 | 2 | 10 | 2 | text, two entries per language |
 
 ## Room table
@@ -84,7 +84,7 @@ index into it, and the current one is at `gBackground + 6`.
 | `+0x04` | u16 | palette id |
 | `+0x06` | u16 | object list (archive type 5), `0xFFFF` = none |
 | `+0x08` | u16 | placement list (archive type 6), `0xFFFF` = none |
-| `+0x0A` | u16 | archive type 7 entry, `0xFFFF` = none |
+| `+0x0A` | u16 | paths (archive type 7), `0xFFFF` = none |
 | `+0x0C` | u8 | background streaming mode (0-2) |
 | `+0x10` | 4 x 0x14 | background layers: blocks (type 2), tiles (type 4), map (type 3), flags, then scroll values. First id `0xFFFF` = layer off |
 

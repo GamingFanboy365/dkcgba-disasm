@@ -23,7 +23,7 @@ per-frame hook (`0x03001384`, run by `RoomFx_RunHook`) and a VBlank callback for
 | 17, 79-81 Slipslide Ride | glints on the ice | `RoomFxIceGlint_*` |
 | 20, 84, 85 Torchlight Trouble | the beam of Squawks' lantern | `RoomFxTorch_VBlank*` |
 | 5, 8, 23, 26, 28, 31, 32, 53, 92, 97, 108, 109, 111 | room for a pool of light under a swinging lamp | `RoomFxLamp_VBlank` |
-| 33 Gangplank Galleon | waves, the rocking ship, thunder | `RoomFxGalleon_VBlank`, `Room_UpdateThunder` |
+| 33 Gangplank Galleon | waves, the rocking ship, one of five sounds every 3 to 8 seconds | `RoomFxGalleon_VBlank`, `Room_UpdateRandomSfx` |
 | 114, 117, 119, 121 maps | animated tiles | `RoomFxMap*_Frame` |
 | 8, 27, 31 and their bonus rooms | the lights go on and off by timer | `Room_UpdateEffects` |
 

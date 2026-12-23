@@ -100,5 +100,5 @@ driver serves the two-player dance (game mode 10).
 | `LinkSio_VBlank` | swaps the buffers |
 | `LinkSio_SetIrqHandler` | replaces one interrupt handler and returns the old one |
 
-None of this has been run with two linked machines, so the parts marked tentative in the symbol files are still open.
+None of this has been run with two linked machines, so the names come from the code only.
 `LinkSio_IsAllocated`, `LinkSio_StopExchange` and `LinkSio_CompareValue` have no caller that was found.

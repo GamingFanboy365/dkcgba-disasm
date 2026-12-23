@@ -126,6 +126,36 @@ def placements(ver, d=None):
     return out
 
 
+def bananas(ver, d=None):
+    """{room: [(x, y, is a bunch)]}. Bananas are not actors: Bananas_LoadRoom picks one layout per room with a switch.
+
+    Layout: u16 group count, u16 item count, group pointers. Group: s16 x0, x1, y0, y1, u16 count, then {u8 dx, u8 dy, u16 id}
+    with bit 0 of the id set for a bunch; the rest numbers the item in the array of collected flags.
+    """
+    d = d or load(ver)
+    with open(os.path.join(REPO_ROOT, "symbols", ver + ".sym")) as f:
+        sym = {l.split()[1]: int(l.split()[0], 16) - ROM_BASE for l in f if l[:1] == "0" and len(l.split()) > 1}
+    lo, sw, out = sym["gBananaLayouts"], sym["Bananas_LoadRoom"] + 0x24, {}
+    for room in range(0xB1):
+        case, p = u32(d, sw + 4 * room) - ROM_BASE, None
+        for a in range(case, case + 12, 2):
+            op = u16(d, a)
+            if op >> 8 == 0x48:         # ldr r0, [pc, #n]: the layout
+                p = u32(d, (a + 4 & ~3) + 4 * (op & 0xFF)) - ROM_BASE
+                break
+            if op >> 11 == 0x1C:        # b
+                break
+        if p is None or not lo <= p < lo + 0x8B74:
+            continue
+        items = []
+        for g in struct.unpack_from("<%dI" % u16(d, p), d, p + 4):
+            x, _, y, _, n = struct.unpack_from("<4hH", d, g - ROM_BASE)
+            for dx, dy, i in struct.iter_unpack("<2BH", d[g - ROM_BASE + 10:g - ROM_BASE + 10 + 4 * n]):
+                items.append((x + dx, y + dy, bool(i & 1)))
+        out[room] = items
+    return out
+
+
 def main():
     ver, mode = sys.argv[1], (sys.argv[2:] or [""])[0]
     d = load(ver)

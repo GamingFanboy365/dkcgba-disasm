@@ -16,8 +16,8 @@ must not be committed. Each folder has an `index.json` with ids, ROM references 
 | `backgrounds` | every layer of every room in full, single-screen rooms put together, tilesets, fonts |
 | `audio` | 39 songs as MIDI, a SoundFont for them, 370 samples and 245 sound effects as WAV, instrument records |
 | `text` | every string in every language as `.txt` and JSON |
-| `levels` | per room: terrain lines and placed objects as JSON, and a map picture with both drawn in |
-| `raw` | every archive entry unpacked to `.bin`, the one unidentified type included |
+| `levels` | per room: terrain lines, paths, bananas and placed objects as JSON, and a map picture with all of them drawn in |
+| `raw` | every archive entry unpacked to `.bin` |
 
 `python3 tools/extract_audio.py us --render --songs 2` also mixes songs to WAV. Five of them were compared with sound recorded
 from the game in an emulator. Notes and timing line up; loudness and voice limits are only approximate.
@@ -77,3 +77,16 @@ An object list (type 5) is `u16 zone count`, `s16` bounds x0, y0, x1, y1, then 1
 
 After the zones come `s8 dx, dy` steps to the next corner, in units of 2 pixels. Each zone has one step fewer than lines,
 because the last line leads back to the first corner.
+
+## Paths
+
+A path entry (type 7) is `u16 node count`, then nodes. Each starts with `u16 kind, s16 x, s16 y`:
+
+| Kind | Rest of the node | Used by |
+|---|---|---|
+| 0 | s16 map spot or -1, two s16 neighbours or -1 | the Kongs on the world map (`MapWalker_*`) |
+| 1 | s16 id or -1, s16 next node or -1, u16 speed (`0x100` = 1 pixel per frame) | Croctopus, millstones, track and fuel platforms, butterflies, title screen creatures (`PathFollower_*`) |
+| 2 | s16 stage | the snow levels: the storm enters the stage once the camera passes x |
+
+An object names a path by the id of its first node. Entries 0 to 6 are the world maps, chosen by the world table
+(entry 0 is Kong Island); the others are named by the room record.

@@ -52,7 +52,7 @@ Found by comparing the sizes of named functions, then reading the ones below.
 | Language | none | `gLanguage` (`0x0300129C`), changed on the file select screen: 0 English, 1 French, 2 German, 3 Italian, 4 Spanish | none |
 | `Text_Get` | one text block | picks one of five by language | one text block |
 | `StrLen` and the other string functions | 8-bit characters | same as US | also handle 16-bit characters ending in `0xFFFD` |
-| `Dance_ShowWordA`, `B`, `C` | one sprite each | one per language | one sprite each |
+| `Dance_ShowPerfect`, `Dance_ShowHit`, `Dance_ShowMiss` | one sprite each | one per language | one sprite each |
 | Link cable buffers | allocated by `LinkSio_Init` for each link game, freed by `LinkSio_Free` | allocated once in the menus by `LinkMem_Alloc`, reused by `LinkSio_Init` | same as EU |
 | File select commands | drawn once by `FileSelect_Init` | own function, `FileSelect_CreateCommandText`, because a language change redraws them | same as US |
 | 16-bit text | none | none | `Text_DrawGlyphWideA`, `Text_DrawGlyphWideB`, `Text_CopyGlyphWide`, and lookup tables from bytes and back |

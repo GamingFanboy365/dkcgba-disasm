@@ -60,6 +60,15 @@ Class 259 was listed here before. It is used: see [`bosses.md`](bosses.md).
 
 Classes 58, 59, 71 and 73 are blank records, and 102 has a bank number but no code.
 
+## Standing on an object
+
+Both Kongs have a state for standing on top of an object: `DK_StateStandOnObject` and `Diddy_StateStandOnObject`. A Kong enters it
+by falling onto an object with contact type `0x3C`, stays where the landing happened and jumps off with A. It has its own
+animation for each Kong, and the partner code copies it. No code gives any object that contact type, so it never happens.
+
+Tested in the US version by setting the type of the DK Barrel in Jungle Hijinxs to `0x3C`: Diddy lands on the barrel, stands on it
+and jumps off. The state does not move the Kong along with the object.
+
 ## Functions nothing uses
 
 44 functions are never called in any version, and no pointer to them was found. Their comment in `symbols/<ver>.sym` starts
@@ -71,7 +80,7 @@ with `unused.`. Two of them are helpers that only another unused function calls.
 | Sprite graphics | `SharedGfx_GetFrameTile` and its helpers `AnimData_GetAnim` and `AnimData_GetFrame`, `AnimBank_IsCompressed`, `AnimBank_IsLoaded`, `ObjSprite_GetTile`, `OamBuffer_PutRaw`, `Sprites_Free`, `Sprites_ForgetGfx` |
 | Palettes, resources, backgrounds | `ObjPalettes_RefreshFollowFade`, `ObjPalette_ReleaseId`, `Resource_GetCompression`, `BgLayers_EnableAll` |
 | Actors, terrain, camera | `Actor_DestroyByIndex`, `Terrain_FindSurfaceB` and `CameraLimits_ContainsPoint` (near copies of functions in use) |
-| Kongs | `Player_IsInTire`, `Partner_IsCrouching`, `Partner_IsJumping`, `PlayerHistory_StepBack`, and five spare copies of `StateJump` for each partner |
+| Kongs | `Player_IsStandingOnObject`, `Partner_IsCrouching`, `Partner_IsJumping`, `PlayerHistory_StepBack`, and five spare copies of `StateJump` for each partner |
 | Checkpoints and bonus counters | `LevelBonus_FindRoom`, `Checkpoint_IsBehindReached`, `Checkpoint_IsBeyondSaved` |
 | Sound | `LoopSfx_ResetPitch`, `LoopSfx_WobblePitch`, `LoopSfx_Clear`, `Snd_SetTempoB`, `Sfx_PlayB` |
 | Text and link cable | `TextSprite_Measure`, `LinkSio_CheckEcho` |

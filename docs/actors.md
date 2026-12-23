@@ -5,7 +5,7 @@ the fish in Funky's Fishing. Addresses below are for the US version; see `symbol
 for the others.
 
 The 269 classes and their names are listed in [`symbols/actor_classes.txt`](../symbols/actor_classes.txt). A leading `?`
-marks a tentative name.
+marks a tentative name (none at the moment).
 
 ```bash
 tools/actors.py us              # classes placed in each room
@@ -85,6 +85,20 @@ See [`player.md`](player.md) for the Kongs and [`bosses.md`](bosses.md) for the 
 Movement fields are read by `Motion_InitFromPlacement`. Its types: 0 horizontal patrol, 1 vertical patrol, 2 hovering,
 3 circle, 4 no patrol, 5 jump, 6 hop.
 
+## Bananas
+
+Bananas are not actors. `Bananas_LoadRoom` picks one layout per room with a switch, and `Bananas_Update` draws and collects them.
+The layouts (`gBananaLayouts`) sit between functions in the code area: 102 rooms, 5,883 single bananas and 85 bunches, the same in every version.
+
+| Part | Contents |
+|---|---|
+| Layout | u16 group count, u16 item count, a pointer per group |
+| Group | s16 x0, x1, y0, y1, u16 count, then the items |
+| Item | u8 dx, u8 dy from x0, y0; u16 id: bit 0 = bunch, the rest is its slot in the list of collected items |
+
+Ropey Rampage counts 61 items but has only 55. In rooms 40 to 43 part of the layout stays hidden until the prize is taken
+(`Bananas_GetSecretRect`).
+
 ## Bonus entrances
 
 Breakable walls and invisible exits (classes 103-114, 122-125, 211 and 230) store the destination room at `+0x0A` and an
@@ -105,7 +119,3 @@ Class 122 in Jungle Hijinxs leads to DK's Treehouse (115) and The Banana Hoard (
 | `0x10` | Hero Mode | `Placements_ApplyHeroMode` turns every DK Barrel (65) into a plain barrel (66), and Continue Barrels (14) delete themselves |
 
 The modes were identified by their effect: Hero Mode has no DK Barrels or checkpoints.
-
-## Still open
-
-* Exact wording for the classes marked `?`.

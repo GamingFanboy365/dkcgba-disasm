@@ -79,8 +79,8 @@ shared by all slots. `0x030001E0` holds one status word per slot, 0 when it is i
 ## World map (game mode 2)
 
 * `WorldMap_Init` and `WorldMap_Update` run rooms 114 and 116-121.
-* The world table at `0x087EED04` has seven entries: `{node list, node count, world number}`. A node is `0x1C` bytes, with
-  its room at `+0x04`.
+* The world table at `0x087EED04` has seven entries: `{node list, node count, path entry}`. A node is `0x1C` bytes, with
+  its room at `+0x04`. The path entry (archive type 7) holds the roads the Kongs walk, see [assets.md](assets.md#paths).
 * `LevelState_Get` returns two bits per level: 1 = reached, 2 or 3 = beaten.
 * `WorldMap_StartReveal` draws the way to a newly opened level.
 * `MapKongs_*` walk the Kongs along the paths. The follower copies the leader, as in levels.

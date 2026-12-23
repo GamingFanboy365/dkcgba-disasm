@@ -1,6 +1,6 @@
 # DKC GBA (USA, A5NE) symbols. Format: <address> <name> [; comment]
 # Comment starting "arm" = ARM code, "data" = data symbol, "local" = label inside a function.
-03000044 gLastLevelRoom                  ; data. compared with the current room on level entry (tentative)
+03000044 gLastLevelRoom                  ; data. compared with the current room on level entry
 03000054 gActorCapacity                  ; data. s16
 03000064 gVBlankFlag                     ; data. set by AckVBlank
 03000078 gRoomToEnter                    ; data. s16 room index for the next mode
@@ -25,7 +25,7 @@
 03001370 gPartnerActorIndex              ; data.
 03001404 gFrontend                       ; data. pointer to the frontend work area
 080000C0 crt0_Start                      ; arm. IRQ/system stacks, IRQ vector, calls GameMain
-0800023C CrtReturn_GameMain               ; tentative. calls GameMain, never reached in practice
+0800023C CrtReturn_GameMain              ; calls GameMain, never reached in practice
 08000248 GameMain                        ; WAITCNT = 0x4014, init, RNG seed 0x3407C7A5, then GameLoop
 08000298 InitInterrupts                  ; IRQ table 0x03000E20, dispatcher copied to IWRAM 0x03000210
 08000364 IrqVBlank                       ; IRQ table slot 0
@@ -67,17 +67,17 @@
 08000B24 Cos                             ; same code as DKC3
 08000B68 InitKeys
 08000B8C UpdateKeys                      ; held/new keys; A+B+Start+Select soft-resets
-08000BD0 SoundPlayer_CountNewNotes        ; tentative. (track set) true when more channels just started a note than last time
+08000BD0 SoundPlayer_CountNewNotes       ; (track set) true when more channels just started a note than last time
 08000C40 InitStackGuard                  ; same code as DKC3
 08000C5C StackGuard_Check                 ; tentative. empty, every mode calls it
 08000C60 AdvanceFrame
 08000C84 Abs                             ; same code as DKC3
-08000C90 Background_InitScrollLimits      ; tentative. per room, lowers the map height at background +0xA
+08000C90 Background_SetHeightLimit       ; by room, lowers the usable map height
 08000FEC Background_Free                 
 080010F4 LoadBackground                  ; (room) builds gBackground from gRoomTable
 080013F0 BgLayer_Enable                   ; (layer) writes BGxCNT and streams the first screen
 0800142C BgLayers_EnableAll               ; unused. nothing calls it
-08001530 BgLayers_Flush                   ; tentative
+08001530 BgLayers_Flush
 08001554 BgLayers_Update                  ; picks a scheme on the background type
 08001580 BgLayers_InitMetatiles
 080016E4 BgLayers_UpdateMaps              ; scroll registers, then new columns and rows
@@ -157,12 +157,12 @@
 080044B8 RoomFxCroctopusChase_VBlank
 08004504 RoomFxPoisonPond_VBlank
 08004558 RoomFxEnguardeBonus_VBlank
-080045A4 AnimBank_GetFrameData            ; tentative
+080045A4 AnimBank_GetFrameGfx            ; (bank, animation, frame)
 080045D0 ObjSprites_Init
 080046B0 ObjPalette_ResetAll             ; same code as DKC3
 080046F0 ObjSprite_Create                ; (anim bank)
-08004704 ObjSprite_CreateShared           ; tentative
-0800482C ObjSprite_SetBank                ; tentative. binds sprite, graphics and palette of an animation bank
+08004704 ObjSprite_CreateShared          ; from a frame header in memory, for text
+0800482C ObjSprite_SetBank               ; binds sprite, graphics and palette of an animation bank
 080049F4 AnimBank_GetFrameCount
 08004A0C AnimBank_GetAnimCount
 08004A18 AnimBank_GetData
@@ -177,11 +177,11 @@
 080051E4 ObjSprite_BuildRotated           ; scaling and rotation
 0800545C ObjSprite_UpdatePalette
 080054C0 ObjSprites_SortByPriority
-08005540 ObjSprites_BuildOam              ; tentative
-0800578C ObjVram_Alloc                    ; tentative
+08005540 ObjSprites_BuildOam
+0800578C ObjVram_Alloc
 08005828 ObjVram_Compact                  ; frees and allocates everything again
 080058D0 ObjVram_Free
-080058DC ObjVram_FreeEx                   ; tentative
+080058DC ObjVram_MarkBlocks              ; (first, count, used)
 08005954 ObjSprites_DestroyAll
 08005994 ObjSprite_Release
 080059C0 ObjSprite_Destroy
@@ -197,7 +197,7 @@
 08005E4C SharedGfx_IsLoaded
 08005E78 SharedGfx_GetTile                ; -1 if not loaded
 08005EA8 AnimBanks_Init                  ; DKC3 match 0.96
-08005EE8 AnimBank_IsCompressed            ; unused. nothing calls it. tentative
+08005EE8 AnimBank_IsCompressed           ; unused. nothing calls it.
 08005F28 AnimBank_IsLoaded                ; unused. nothing calls it
 08005F68 AnimBank_Load                   ; DKC3 match 0.96
 08005FCC AnimBanks_UnloadAll
@@ -231,7 +231,7 @@
 080069E8 PaletteFade_Update
 08006B24 PaletteFade_Step                 ; (amount) blends two palettes, frees them at 0x10000
 08006C5C Color_Pack                      ; same code as DKC3
-08006C78 ObjPalettes_MarkFollowFade       ; tentative
+08006C78 ObjPalettes_MarkFollowFade
 08006CB4 ObjPalettes_RefreshFollowFade    ; unused. nothing calls it
 08006CE4 ObjPalettes_SetTint             ; DKC3 match 0.96
 08006D54 ObjPalettes_SetBrightness       ; DKC3 match 0.96
@@ -249,10 +249,10 @@
 08007194 ObjPalette_ReleaseId             ; unused. nothing calls it
 080071C0 ObjPalette_Release              ; DKC3 match 0.91
 080071F0 Camera_SetTarget                ; same code as DKC3
-080071FC Camera_SetFocusActor             ; tentative
-08007208 Camera_SetLimitsEnabled          ; tentative
-08007214 Camera_SnapToTarget              ; tentative
-08007230 Camera_SetFollowMode             ; tentative
+080071FC Camera_SetFocusActor            ; actor followed in mode 2
+08007208 Camera_SetMotion                ; how the camera eases: 0 = jump there, 1 = normal, 4 = stand still, 7 = aim point of a barrel; set by each player state
+08007214 Camera_SnapToTarget             ; (follow mode) moves there at once
+08007230 Camera_SetFollowMode            ; 1 = fixed point, 2 = focus actor, 3 = player with look-ahead, 4 = world map
 0800723C Camera_SetOffset                ; same code as DKC3
 08007248 CameraLimits_ClipStep
 08007278 Camera_ApplyLimits
@@ -317,7 +317,7 @@
 080098A0 Actors_GetPlatformY              ; (x, y) nearest solid actor below, -1 if none
 0800991C Actor_IsTouchingType            ; compares +0x54 of the other actor
 08009948 Actor_IsTouchingIndex
-08009980 Actor_IsTouchingAbove            ; tentative. contact with the given actor index on the top side
+08009980 Actor_IsTouchingAbove           ; contact with the given actor index on the top side
 080099B8 Actor_IsStoodOnBy                ; (actor, other)
 080099EC Actor_IsTouchingActor
 08009A38 Motion_Create
@@ -335,7 +335,7 @@
 0800A53C TerrainFollower_Reset
 0800A560 Terrain_GetGroundY
 0800A580 Terrain_FindGround               ; (x, y)
-0800A718 Terrain_FindSurface              ; tentative
+0800A718 Terrain_FindSurface             ; (x, y) distance down to the nearest zone edge, 0 = inside a zone, -1 = none
 0800A8A4 Terrain_FindSurfaceB             ; unused. nothing calls it, near copy of Terrain_FindSurface
 0800AA2C TerrainFollower_Step
 0800AE3C TerrainFollower_Advance          ; moves along the current line
@@ -347,7 +347,7 @@
 0800B36C TerrainZone_IntersectMove
 0800B540 Terrain_SetZoneFlagsMasked       ; (mask, zone type, flags)
 0800B59C Terrain_SetZoneFlags             ; (zone type, flags)
-0800B5E0 Terrain_FindTrack                ; tentative. rails, flag 0x80
+0800B5E0 Terrain_FindTrack               ; rails, flag 0x80
 0800B758 Segments_BoundsOverlap
 0800B7BC GameLoop                        ; 16-way game mode dispatch on gNextGameMode
 0800B8E4 GameState_ResetTransient        ; cleared before every mode
@@ -361,15 +361,15 @@
 0800D720 Frontend_Update_Far1             ; local. far jump target
 0800D724 Frontend_Update_Far2             ; local. far jump target
 0800DFDE Frontend_Update_Exit             ; local. far jump target
-0800DFF4 Frontend_UpdateLogoScene         ; tentative
+0800DFF4 Frontend_UpdateShake            ; shakes all layers, sideways by +0x20 and up and down by +0x24
 0800E138 Frontend_LoadLeavesBackground    ; room 187
 0800E164 Frontend_ScrollBgLayer
 0800E194 Frontend_LoadTitleBackground     ; room 179
 0800E208 Frontend_LoadExtrasBackground    ; room 177
 0800E27C TitleScene_Create
 0800E324 TitleScene_Update
-0800E4DC TitleScene_UpdateFlyby           ; tentative. a sprite crosses the sky now and then
-0800E618 TitleScene_UpdateCreature        ; tentative. one of two sprites appears at random
+0800E4DC TitleScene_UpdateRambi          ; a sprite crosses the sky now and then
+0800E618 TitleScene_UpdateParrot         ; one of two sprites appears at random
 0800E868 TitleScene_Destroy
 0800E8BC GameTypeSelect_Init              ; 1 Player, 2 Player Team, Hero
 0800E968 GameTypeSelect_Highlight
@@ -438,7 +438,7 @@
 08012AB8 ExtrasMenu_Draw
 08012B24 DKAttackSelect_CountLevels       ; reached in this world, over all saves
 08012C24 DKAttackSelect_CountWorlds
-08012CDC Save_HasLevelBeaten              ; tentative
+08012CDC Save_AnyLevelBeaten             ; in any slot
 08012D9C DKAttackSelect_StoreLevelIndex
 08012DF4 DKAttackSelect_Init
 08012F30 DKAttackSelect_Update
@@ -470,7 +470,7 @@
 080163A0 StartDKAttack
 080163EC StartDance
 08016464 StartDanceVersus
-080164DC StartFishingRandom               ; tentative
+080164DC StartFishingRandom
 0801651C StartFishing
 08016580 StartSavedGame
 0801660C StartNewGame
@@ -489,23 +489,23 @@
 080172B8 Save_GetBestCompletion
 0801730C Save_HasHeroGame
 08017370 HeroMode_IsUnlocked              ; 90% or more, or a hero save
-08017394 DKAttack_AreAllTargetsMet        ; tentative
-080173D0 Mode11_BackdropScene            ; tentative: main-menu backdrop only when forced
-08017470 BackdropScene_Empty1             ; tentative. does nothing
-08017474 BackdropScene_Empty2             ; tentative. does nothing
+08017394 DKAttack_AreAllTargetsMet
+080173D0 Mode11_BackdropScene            ; main-menu backdrop only when forced
+08017470 BackdropScene_Empty1            ; does nothing
+08017474 BackdropScene_Empty2            ; does nothing
 08017478 Mode12_TreehouseIntro           ; opening scene in DK's treehouse
-080175B4 TreehouseScene_Init              ; tentative
-080176A0 TreehouseScene_Update            ; tentative
-08017868 EndingScene_Init                 ; tentative
-08017940 EndingScene_Update               ; tentative
-080187C8 EndingScene_Update_Exit          ; local. far jump target
+080175B4 HeroIntroScene_Init             ; used when game flag 0x10 (Hero Mode) is set
+080176A0 HeroIntroScene_Update           ; Cranky's talk at the start of Hero Mode
+08017868 IntroScene_Init
+08017940 IntroScene_Update               ; opening story, 27 steps
+080187C8 IntroScene_Update_Exit          ; local. far jump target
 080187D8 Transition_Start                 ; (kind, opening)
 080189E8 Transition_Update                ; nonzero when done
 08018BAC Transition_SetWindow
 08018C4C Transition_IsActive
 08018C68 Mode01_Level                    ; runs gRoomToEnter
-08019358 AnimalBuddy_ClearCarried         ; tentative
-0801939C AnimalBuddy_StoreCarried         ; tentative. carried into the next room
+08019358 AnimalBuddy_ClearCarried        ; forgets the animal, or stores the one being ridden
+0801939C AnimalBuddy_StoreCarried        ; the animal being ridden and its state
 080193E0 RoomFade_Update                  ; fades in, runs, fades out, then sets the next game mode
 080194F4 ExtraLife_Update
 08019554 Score_Add                       ; capped at 500000
@@ -523,24 +523,24 @@
 0801AEF8 Lives_Remove
 0801AF08 Room_IsBonusCheat                ; room 190
 0801AF18 Room_IsAnimalBonus               ; rooms 40-43
-0801AF2C Room_IsSlippery                  ; tentative
-0801AF60 Room_IsUnderwater               ; tentative
+0801AF2C Room_IsSlippery
+0801AF60 Room_IsUnderwater               ; rooms 3, 15, 19, 25, 42
 0801B030 Room_IsMainLevel                ; rooms 0-39 plus test maps 139 and 141
 0801B054 Room_IsBoss                     ; rooms 33-39
 0801B068 Room_IsMineCart                 ; current room is 6 or 26
 0801B08C Room_PlayMusic
 0801B3FC Room_InitEffects
-0801B780 Camera_UpdateShake               ; tentative
-0801B8F4 Room_StopAmbientSfx              ; tentative
+0801B780 Camera_UpdateShake
+0801B8F4 Room_StopAmbientSfx
 0801B92C Room_UpdateEffects               ; one case per room
 0801C088 Camera_Shake                    ; (frames)
 0801C094 Pause_Update
 0801C108 Pause_IsActive
-0801C128 BonusReturn_Clear                ; tentative
-0801C164 PauseMenu_RequestQuit            ; tentative
-0801C17C PauseMenu_Update                 ; tentative
-0801C414 PauseMenu_Create                 ; tentative
-0801C688 Room_ReleaseAmbientSfx           ; tentative
+0801C128 BonusReturn_Clear
+0801C164 PauseMenu_RequestQuit
+0801C17C PauseMenu_Update
+0801C414 PauseMenu_Create
+0801C688 Room_ReleaseAmbientSfx
 0801C6C0 GameTime_Tick
 0801C6E4 LevelBonus_Find                  ; table 0x0853DD6C
 0801C70C LevelBonus_GetRoom
@@ -548,8 +548,8 @@
 0801C74C LevelBonus_AreAllFound
 0801C784 LevelBonus_GetCount
 0801C794 LevelBonus_GetFoundCount
-0801C7D0 KongLetters_ResetCheckpoint      ; tentative
-0801C80C KongLetters_ResetSaved           ; tentative
+0801C7D0 KongLetters_ResetCheckpoint
+0801C80C KongLetters_ResetSaved
 0801C848 KongLetters_SnapshotCheckpoint   ; DKC3 match 0.95
 0801C874 KongLetters_SnapshotSaved        ; DKC3 match 0.95
 0801C8A0 KongLetters_RestoreCheckpoint    ; DKC3 match 0.78
@@ -557,15 +557,15 @@
 0801C948 KongLetters_IsLevelDone
 0801C988 KongLetters_SetLevelDone
 0801C9C8 KongLetters_AreAllDone
-0801C9FC Checkpoint_IsAhead               ; tentative. compares places in the room order
-0801CA3C Checkpoint_IsBehindReached       ; unused. nothing calls it. tentative
-0801CA7C Checkpoint_IsBeyondSaved         ; unused. nothing calls it. tentative
+0801C9FC Checkpoint_IsAhead              ; compares places in the room order
+0801CA3C Checkpoint_IsBehindReached      ; unused. nothing calls it.
+0801CA7C Checkpoint_IsBeyondSaved        ; unused. nothing calls it.
 0801CABC Checkpoint_IsSavedStale          ; DKC3 match 0.85
 0801CAF8 RoomOrder_Find                   ; table 0x0853DC9C
 0801CB24 Text_GetAlignOffset
 0801CB5C TextBox_LoadFrame
 0801CB98 TextBox_LoadTiles                ; recolours the frame to a free palette line
-0801CD80 Dialogue_Layout                  ; tentative
+0801CD80 Dialogue_Layout
 0801CF2C TextBox_Create                   ; (x0, y0, x1, y1)
 0801D2A0 TextBox_Destroy
 0801D33C Dialogue_Create
@@ -573,7 +573,7 @@
 0801D438 Dialogue_Update
 0801D790 Text_Copy
 0801D7EC Text_CopyLine                    ; (dst, id, line)
-0801D870 Text_CountLines                  ; tentative
+0801D870 Text_CountLines
 0801D8CC IntToStr                        ; same code as DKC3
 0801D9D8 TextSprite_Wave
 0801DA50 TextSprite_StopWave
@@ -586,16 +586,16 @@
 0801DE98 Text_Measure
 0801DF58 TextSprite_Measure               ; unused. nothing calls it
 0801DF68 TextSprite_PickSize             ; DKC3 match 0.94
-0801DFAC Text_DrawGlyphA                  ; tentative. font in resource 4:0, widths at 0x0853E278
-0801E104 Text_CopyGlyphB                  ; tentative. font in resource 4:2
-0801E150 Text_DrawGlyphB                  ; tentative. font in resource 4:2, widths at 0x0853DEF8
+0801DFAC Text_DrawGlyphA                 ; font in resource 4:0, widths at 0x0853E278
+0801E104 Text_CopyGlyphB                 ; font in resource 4:2
+0801E150 Text_DrawGlyphB                 ; font in resource 4:2, widths at 0x0853DEF8
 0801E2A8 DefeatChain_Init
 0801E2E4 DefeatChain_Reset
 0801E2F4 DefeatChain_ResetAll
 0801E310 DefeatChain_AddPopup
 0801E3AC DefeatChain_Record
 0801E524 DefeatChain_GetCount
-0801E548 Picture_CheckGroundSlap          ; tentative
+0801E548 Picture_CheckGroundSlap
 0801E5DC DefeatChain_GetMultiplier
 0801E608 DefeatChain_UpdatePopups
 0801E69C Bananas_LoadRoom
@@ -620,23 +620,23 @@
 0801FC44 Path_Load
 0801FD30 MapWalker_Create
 0801FD94 MapWalker_Update
-0801FE00 MapWalker_NextNode               ; tentative
+0801FE00 MapWalker_NextNode
 0801FE4C MapPath_FindNode
 0801FE88 MapPath_FindLink
 0801FF38 MapWalker_Reverse
 0801FF74 PathFollower_Create
 0801FFD0 PathFollower_Update
 08020044 Path_GetNextNode
-08020070 Path_FindNode                   ; tentative
-080200AC TextFrame_Create                ; same code as DKC3
+08020070 Path_FindNode
+080200AC LineStep_Create                 ; same code as DKC3
 080200E4 LineStep_Init                   ; same code as DKC3
 08020180 LineStep_Advance                ; DKC3 match 0.92
 080202AC LoopSfx_Init                    ; DKC3 match 0.95
 08020300 LoopSfx_UpdateAll               ; DKC3 match 0.98
 080203BC LoopSfx_Acquire
-08020418 LoopSfx_ResetPitch               ; unused. nothing calls it. tentative
+08020418 LoopSfx_ResetPitch              ; unused. nothing calls it.
 08020440 LoopSfx_WobblePitch              ; unused. nothing calls it
-08020484 LoopSfx_ReleaseStop              ; tentative
+08020484 LoopSfx_ReleaseStop
 080204C4 LoopSfx_Release
 08020504 LoopSfx_RequestVolume           ; DKC3 match 0.94
 08020528 LoopSfx_RequestPitch
@@ -674,19 +674,19 @@
 0802257C WorldMap_GetNodeRoom
 0802259C World_GetLevelCount
 080225D0 World_GetLevelRoom
-08022618 WorldMap_RevealFrom              ; tentative. recursive
-080227B8 TeamTally_CountLevelsA           ; tentative. levels with state 2
-08022838 TeamTally_CountLevelsB           ; tentative. levels with state 3
-080228B8 TeamTally_Init                   ; tentative
-08022964 TeamTally_Update                 ; tentative
-08022AF4 MapMenu_StartDarken              ; tentative
+08022618 WorldMap_RevealFrom             ; recursive
+080227B8 TeamTally_CountState2           ; levels with state 2
+08022838 TeamTally_CountState3           ; levels with state 3
+080228B8 TeamTally_Init                  ; game flag 0x40; one Kong's face and number of levels each
+08022964 TeamTally_Update
+08022AF4 MapMenu_StartDarken
 08022BF0 MapMenu_SetWindowHeight
 08022C08 QuitPrompt_Init
 08022D54 QuitPrompt_Update
 080231B4 QuitPrompt_Destroy
 080231F8 MapMenu_Init
 08023354 MapMenu_Update                   ; save, call Funky, scrapbook, stats
-08023D14 MapMenu_RunAction                ; tentative
+08023D14 MapMenu_RunAction
 08023DB0 MapMenu_DestroySprites
 08023E0C MapMenu_Free
 08023E28 MapKong_Create                   ; (x, y)
@@ -694,21 +694,21 @@
 08023F18 MapKongs_Update
 08023F70 MapKongs_UpdateLeader
 08024284 MapKongs_UpdateFollower
-080244E8 MapKongs_RecordLeader            ; tentative
+080244E8 MapKongs_RecordLeader
 080247AC Sprites_Init
-08024814 Sprites_ForgetGfx                ; unused. nothing calls it. tentative
+08024814 Sprites_ForgetGfx               ; unused. nothing calls it.
 0802483C Sprites_Update
 08024BC0 Sprites_Free                     ; unused. nothing calls it
 08024BEC Sprite_Create
 08024CA0 Sprite_Destroy
 08024D0C Effects_DestroyAll              ; DKC3 match 0.94
-08024D30 DanceCombo_Show                  ; tentative
+08024D30 DanceCombo_Show
 08024EE4 DanceCombo_Alloc
 08024EFC DanceCombo_Update
-08025050 Dance_RemoveWord                 ; tentative
-08025088 Dance_ShowWordA                  ; tentative. frame 8
-080250D4 Dance_ShowWordB                  ; tentative. frame 6
-08025120 Dance_ShowWordC                  ; tentative. frame 7
+08025050 Dance_RemoveWord
+08025088 Dance_ShowPerfect               ; bank 0xD8 animation 8
+080250D4 Dance_ShowHit                   ; bank 0xD8 animation 6
+08025120 Dance_ShowMiss                  ; bank 0xD8 animation 7
 0802516C Dance_StartSong
 080251CC Dance_SyncKeys                   ; link and own keys
 0802544C Room_IsDance                     ; rooms 132-137
@@ -716,28 +716,28 @@
 08025494 Mode10_LinkDance                 ; two-player dance, over the link cable
 0802578C Mode06_CandyDance               
 080258C0 Dance_Init
-08025B7C Dance_PlayDelayedSfx             ; tentative
+08025B7C Dance_PlayDelayedSfx
 08025BCC Dance_Update
 080262A4 Dance_CheckSteps
-08026458 Dance_DrawOpponentScore          ; tentative
+08026458 Dance_DrawOpponentScore
 08026618 Dance_StartStepList              ; lists at 0x087EF6A4
 08026650 Dance_CountSteps
 08026684 Dance_UpdateSteps
 08026968 Dance_RandomStep
 08026998 Dance_FreeSteps
-080269D0 Dance_ChangeMood                 ; tentative
+080269D0 Dance_ChangeMood
 08026A74 Dance_AddScore
 08026E08 Dance_ScoreToString
 08026EB8 Dance_AddOpponentScore
 080272D8 Dance_CreateStepSprites
-08027498 Dance_GetCurrentStep             ; tentative
-080274C0 DanceQueue_Push                  ; tentative
-080274EC DanceQueue_PopOwn                ; tentative
-0802750C DanceQueue_Fill                  ; tentative. from the link cable
-08027624 DanceQueue_Pop                   ; tentative
-08027660 DanceQueue_Clear                 ; tentative
-08027668 DanceQueue_HasInput              ; tentative
-08027678 Dancer_HasReleasedKey            ; tentative
+08027498 Dance_GetCurrentStep
+080274C0 DanceQueue_Push
+080274EC DanceRing_PushKeys              ; link: event 5 for this side, the pressed keys for the other
+0802750C Dancer_ApplyKeys                ; sets the state that belongs to each pressed key
+08027624 DanceQueue_Pop
+08027660 DanceQueue_Clear
+08027668 DanceQueue_HasInput
+08027678 Dancer_MatchesStep              ; the dancer is in the state that the current step asks for
 0802771C Dancer_Update
 08027864 Dancer_StateIdle
 080278A8 Dancer_StopLeft
@@ -754,8 +754,8 @@
 08027CAC Dancer_StopUp
 08027CBC Dancer_StateUp
 08027D20 Dancer_StateMiss                 ; key word 0xFFFF
-08027D70 Dance_InitLanes                  ; tentative
-08027D98 Dance_DrawMood                   ; tentative
+08027D70 Dance_InitGfxOrder
+08027D98 Dance_LimitGfxLoads             ; lets few of the 3 sprites change frame at once; the ones put back go first next time
 08027F34 DanceRing_PushOwn
 08027F60 DanceRing_PushOther
 08027F8C DanceRing_PopOwn                 ; 1 = empty
@@ -790,34 +790,34 @@
 0802BC58 HutPrizes_Alloc
 0802BC88 HutPrizes_Add                    ; (sprite, x, y, ...)
 0802BCDC HutPrizes_Update
-0802BF90 LinkSio_DetectRole               ; tentative
+0802BF90 LinkSio_DetectRole
 0802C000 LinkSio_Init                     ; magic 0xC0DEF00D
 0802C1C8 LinkSio_SetIrqHandler            ; (irq, handler) returns the old handler
-0802C1E4 LinkSio_IsAllocated              ; tentative. no caller found
-0802C200 LinkSio_Connect                  ; tentative
-0802C324 LinkSio_IsConnected              ; tentative
+0802C1E4 LinkSio_IsAllocated             ; no caller found
+0802C200 LinkSio_Connect
+0802C324 LinkSio_IsConnected
 0802C348 LinkSio_RestoreIrq
 0802C37C LinkSio_Free
 0802C450 LinkSio_VBlank
 0802C724 LinkSio_Receive
 0802C77C LinkSio_Send
-0802C7B8 LinkSio_IsParent                 ; tentative
-0802C7C8 LinkSio_GetPlayerId              ; tentative
-0802C7D8 LinkSio_GetStatus                ; tentative
-0802C7E8 LinkSio_ClearError               ; tentative
-0802C7F8 LinkSio_ClearFrameReady          ; tentative
-0802C80C LinkSio_StartExchange            ; tentative. clears the flag at +0xDE and sets +0xD8
-0802C824 LinkSio_StopExchange             ; tentative. no caller found
+0802C7B8 LinkSio_IsParent
+0802C7C8 LinkSio_GetPlayerId
+0802C7D8 LinkSio_GetStatus
+0802C7E8 LinkSio_ClearSavedStatus
+0802C7F8 LinkSio_ClearFrameReady
+0802C80C LinkSio_StartExchange           ; clears the flag at +0xDE and sets +0xD8
+0802C824 LinkSio_StopExchange            ; no caller found
 0802C834 LinkSio_CheckEcho                ; unused. nothing calls it. tentative
-0802C838 LinkSio_CompareValue             ; tentative. sends a word and compares both players' copies. no caller found
+0802C838 LinkSio_CompareValue            ; sends a word and compares both players' copies. no caller found
 0802C87C LinkSio_ExchangeString
 0802C918 LinkSio_Handshake                ; by string
-0802CA04 LinkSio_IsIdOk                   ; tentative. player id bits of the saved SIOCNT are 0
+0802CA04 LinkSio_IsIdOk                  ; player id bits of the saved SIOCNT are 0
 0802CA24 LinkSio_StopIrq
 0802CA74 LinkSio_Nop                      ; empty
 0802CA78 LinkSio_VerifyChecksum
 0802CA98 HBlankDma_Reset
-0802CAD0 HBlankDma_ResetAll               ; tentative
+0802CAD0 HBlankDma_ResetAll
 0802CAE4 HBlankDma_Alloc
 0802CB08 HBlankDma_Free
 0802CB20 HBlankDma_SetCount
@@ -829,7 +829,7 @@
 0802CCC4 HBlankDma_Pause
 0802CCD0 HBlankDma_Resume
 0802CCDC HBlankDma_FillParallax           ; layer speed changes evenly from the top line to the bottom one
-0802CD3C HBlankDma_FillWave               ; tentative
+0802CD3C HBlankDma_FillWave
 0802CE00 HBlankDma_FillRipple             ; one layer, every 8th pair of lines is moved by a pixel
 0802CE80 HBlankDma_FillRipple2            ; two layers
 0802CF1C HBlankDma_FillLight              ; round light, by scrolling a mask layer line by line
@@ -838,13 +838,13 @@
 0802D17C HBlankDma_FillBeam               ; beam of light: a mask layer scrolled line by line between two edges
 0802D228 HBlankDma_InitWater              ; fishing: BG0, two registers
 0802D240 HBlankDma_CancelTransfer
-0802D278 Mode15_ShipScene                ; tentative: scene on the galleon
+0802D278 Mode15_ShipScene                ; scene on the galleon
 0802D3E0 ShipScene_Init
 0802D544 ShipScene_VBlankIrq
 0802D560 ShipScene_Free
 0802D5B8 ShipScene_SetScroll
 0802D5E8 ShipScene_UpdateRocking
-0802D698 ShipScene_SpawnObject            ; tentative
+0802D698 ShipScene_SpawnObject
 0802D858 ShipScene_LinkObject
 0802D888 ShipScene_UnlinkObject
 0802D8C8 ShipScene_ObjReachedFrame
@@ -861,12 +861,12 @@
 0802ECEA ShipScene_UpdateObjects_Far9     ; local. far jump target
 0802ECEE ShipScene_UpdateObjects_Next     ; local. far jump target
 0802EE1A ShipScene_UpdateObjects_Exit     ; local. far jump target
-0802EE2C ShipScene_SpawnCloud             ; tentative
-0802EF60 Room_UpdateThunder               ; tentative
-0802F00C Sprite_ReachedFrame              ; tentative
+0802EE2C ShipScene_SpawnFirework         ; one of 8 colours at a random place, with a whistle
+0802EF60 Room_UpdateRandomSfx            ; plays one of 5 sounds every 3 to 8 seconds; Gangplank Galleon and the ending
+0802F00C Sprite_ReachedFrame
 0802F038 ShipScene_Update
-0802F422 ShipScene_UpdateScript           ; tentative
-08030C08 ShipScene_UpdateActorsAndText    ; tentative
+0802F422 ShipScene_UpdateScript
+08030C08 ShipScene_UpdateActorsAndText
 08030CE0 ShipScene_MosaicOff
 08030D20 ShipScene_MosaicIn               ; (speed) returns 1 when at its strongest
 08030D8C ShipScene_MosaicOut              ; (speed) returns 1 when gone
@@ -876,11 +876,11 @@
 080311A4 gSndArmCodeSize                 ; data. size=0x4 bytes copied to IWRAM 0x03002B40 by Snd_Init
 080311A8 SndArm_StartChannel             ; arm. same code as DKC3
 080311EC SndArm_Mix                      ; arm. DKC3 relative
-08031310 SndArm_MixOneChannel             ; arm. tentative. callback of SndArm_Mix
+08031310 SndArm_MixOneChannel            ; arm. callback of SndArm_Mix
 08031344 SndArm_AdvanceSfxChannels       ; arm. DKC3 relative; twin of the next loop
 0803135C SndArm_AdvanceChannel           ; arm. DKC3 relative
 08031394 SndArm_AdvanceOneChannel         ; arm. callback: position += step, loops or stops at the end
-08031464 SndArm_AdvanceChannels2         ; arm. tentative; same shape as SndArm_AdvanceSfxChannels
+08031464 SndArm_UpdateSfxEnvelopes       ; arm. twin of SndArm_UpdateEnvelopes for the sound effect channels
 0803147C SndArm_UpdateEnvelopes          ; arm. walks 0x28-byte channels in state 0x11/0x12, dispatches on envelope phase +4
 080314B4 SndArm_UpdateOneEnvelope         ; arm. callback: jumps through gSndEnvPhaseTable
 080314C8 gSndEnvPhaseTable               ; data. size=0x18 6 offsets relative to the table
@@ -891,7 +891,7 @@
 0803160C SndArm_EnvPhase4                ; local. arm. envelope phase 4
 0803161C SndArm_EnvPhase5                ; local. arm. envelope phase 5
 08031684 SndArm_SongEvTempo              ; local. arm. sequencer event 0 (name from the DKC3 driver)
-080316AC SndArm_NoteOn                   ; arm. tentative
+080316AC SndArm_SetTempo                 ; arm. microseconds per quarter note
 080316EC SndArm_SongEvWait8              ; local. arm. sequencer event 1 (name from the DKC3 driver)
 08031748 SndArm_SongEvWait16             ; local. arm. sequencer event 2 (name from the DKC3 driver)
 080317AC SndArm_SongEvWait24             ; local. arm. sequencer event 3 (name from the DKC3 driver)
@@ -918,7 +918,7 @@
 08032538 Snd_UpdateVibratoPhases         ; same code as DKC3
 0803256A Snd_UpdateTimedSfx              ; same code as DKC3
 08032594 Snd_AllocSfxChannel             ; same code as DKC3
-08032612 Sfx_IsPlaying                    ; tentative
+08032612 Sfx_IsPlaying
 08032636 Snd_FindSfxChannel              ; same code as DKC3
 0803265E Sfx_SetPitch                    ; same code as DKC3
 0803268A Sfx_SetVolume                   ; same code as DKC3
@@ -927,12 +927,12 @@
 08032708 Snd_StopSong                    ; same code as DKC3
 08032734 Snd_SetSongVolume                ; (volume)
 0803273A Snd_SetTempo                     ; DKC3 match 0.88
-08032746 Snd_SetTempoB                    ; unused. nothing calls it. tentative
+08032746 Snd_SetTempoB                   ; unused. nothing calls it.
 08032772 Snd_PauseMusic                  ; same code as DKC3
 0803277A Snd_ResumeMusic                 ; same code as DKC3
 08032782 Sfx_Release                     ; same code as DKC3
 080327B6 Sfx_Play                        ; (id, volume, pitch 16.16)
-08032834 Sfx_PlayB                        ; unused. nothing calls it. tentative
+08032834 Sfx_PlayB                       ; unused. nothing calls it.
 08032868 Snd_HaltDma
 08032876 Snd_SetMixRate                  ; same code as DKC3
 080328F0 Snd_GetCurrentSong              ; same code as DKC3
@@ -944,10 +944,12 @@
 0803299C Snd_ResetMusicChannels          ; same code as DKC3
 080329C4 Snd_ResetSfxChannels            ; same code as DKC3
 080329DC Snd_ResetTrackVolumes           ; same code as DKC3
-080329EA Snd_ClearTrackBytes              ; tentative. 16 bytes at 0x03001610
-08032A94 gSndPitchTable                  ; data. size=0x668 tentative: 16.16 frequency ratios
+080329EA Snd_ResetTrackMono              ; 16 flags at 0x03001610, set by control 126 and cleared by 127
+08032A94 gSndPitchTable                  ; data. size=0x200 128 playback ratios, 16.16, one per note
+08032C94 gSndEnvelopeTimeTable           ; data. size=0x64 indexed by a value from the instrument, used by the envelope phases
+08032CF8 gSndSineTable                   ; data. size=0x404 one sine wave, 257 steps
 080330FC gSndErrorStrings                ; data. size=0xB1A 32 leftover audio assert messages
-08033C20 gTileAnimData                   ; data. size=0x1B770 tentative: count, pointer lists and 4bpp graphics for animated tiles
+08033C20 gTileAnimData                   ; data. size=0x1B770 animated background tiles: frame count, pointers, 4bpp graphics
 0804F390 RandomBelowFar                   ; Random() * n >> 32
 0804F39C RandomBelowFar_Mul               ; local. arm.
 0804F3AC RandomBelowFar_Exit              ; local. thumb.
@@ -957,7 +959,7 @@
 0804F410 FixMul16                         ; a * b >> 16, 64-bit product
 0804F414 FixMul16_Mul                     ; local. arm.
 0804F428 FixMul16_Exit                    ; local. thumb.
-0804F440 gTimelineData                   ; data. size=0x8B74 tentative: packed {value, count} scripts behind pointer lists
+0804F440 gBananaLayouts                  ; data. size=0x8B74 one banana layout per room, see docs/actors.md
 08057FB4 Squawks_Init                    ; class 216
 08058018 Squawks_Update                  ; class 216
 0805804C Squawks_FollowPlayer
@@ -1011,7 +1013,7 @@
 08059870 BonusCountdown_Update           ; class 223
 0805989C BonusCountdown_Destroy          ; class 223
 080598A8 BonusCountdown_StateCount
-08059974 BonusCountdown_StateWon          ; tentative. extra life
+08059974 BonusCountdown_StateWon         ; extra life
 08059A14 BonusCountdown_StateLeave
 08059A6C BonusCountdown_Draw
 08059B4C Animal_IsNearScreen
@@ -1022,9 +1024,9 @@
 08059D50 Army_Update                     ; class 87
 08059DC4 Army_Destroy                    ; class 87
 08059E04 Army_StateDefeated
-08059EF4 Army_StateLand                   ; tentative. idles after a set time
+08059EF4 Army_StateLand                  ; idles after a set time
 08059F5C Army_StateIdle
-0805A008 Army_StateStomped                ; tentative. hops back, then idles
+0805A008 Army_StateStomped               ; hops back, then idles
 0805A0A8 Army_StateCurlUp
 0805A14C Army_StateUncurl
 0805A19C Army_StateRoll
@@ -1058,14 +1060,14 @@
 0805B12C Barrel_StateDropped
 0805B214 Barrel_Break
 0805B268 Barrel_SpawnDebris
-0805B418 BonusReturnShot_Init            ; tentative. class 240
-0805B470 BonusReturnShot_Update          ; tentative. class 240
-0805B4FC BonusReturnShot_Destroy         ; tentative. class 240
+0805B418 BonusReturnShot_Init            ; class 240
+0805B470 BonusReturnShot_Update          ; class 240
+0805B4FC BonusReturnShot_Destroy         ; class 240
 0805B500 BonusReturnShot_OpenWall        ; the wall depends on the room pair
-0805B614 BonusReturnShot_DebrisRight      ; tentative
-0805B620 BonusReturnShot_DebrisLeft       ; tentative
+0805B614 BonusReturnShot_DebrisRight
+0805B620 BonusReturnShot_DebrisLeft
 0805B630 BonusReturnShot_SpawnDebris      ; (position, direction)
-0805B7A8 Actor_RemoveWall                ; tentative
+0805B7A8 Actor_RemoveWall
 0805B80C BonusReturnShot_ReadPlacement
 0805B850 BonusReturnShot_CheckTimer
 0805B890 BonusReturnShot_ClearEvent
@@ -1135,7 +1137,7 @@
 0805DA54 SteelKeg_UpdateRollSound
 0805DADC SteelKeg_StateDropped
 0805DBB4 Barrel_AnimRoll                  ; also the Kong who rides on it
-0805DC0C SteelKeg_StateRebound            ; tentative
+0805DC0C SteelKeg_StateRebound
 0805DCD0 TntBarrel_Init                  ; class 60
 0805DD74 TntBarrel_Update                ; class 60
 0805DED8 TntBarrel_Destroy               ; class 60
@@ -1151,7 +1153,7 @@
 0805E63C DKBarrel_DrawSign
 0805E744 DKBarrel_Destroy                ; class 65
 0805E768 DKBarrel_ResolveContacts
-0805E940 Barrel_IsFixedSpot               ; tentative. entry 0x2E of room 1, entry 0x33 of room 4
+0805E940 Barrel_IsFixedSpot              ; tentative. two placements, in rooms 1 and 4, that some contacts do not break
 0805E974 DKBarrel_StateIdle
 0805E99C DKBarrel_StateHeld
 0805E9B8 DKBarrel_StateThrown
@@ -1175,27 +1177,27 @@
 0805F24C CritterGround_Update            ; class 52, 53, 54, 55, 56
 0805F258 CritterGround_Destroy           ; class 52, 53, 54, 55, 56
 0805F270 CritterGround_StateMove
-0805F3BC CritterGround_StateAnim2         ; tentative
-0805F40C CritterGround_StateIdle          ; tentative
-0805F468 CritterGround_StateAnim1         ; tentative
+0805F3BC CritterGround_StateLookAround   ; class 52, at random: animation 2 forwards and backwards
+0805F40C CritterGround_StateIdle         ; first frames of animation 2 only
+0805F468 CritterGround_StateTurn         ; plays animation 1, then faces the other way
 0805F4C4 SmallFish_Init                  ; class 34, 35, 36
 0805F52C SmallFish_Update                ; class 34, 35, 36
 0805F5A0 SmallFish_Destroy               ; class 34, 35, 36
-0805F5B8 Cover_Init                      ; tentative. class 144, 145, 149, 150, 151, 152, 153, 154, 155, 209, 261
-0805F624 Cover_Update                    ; tentative. class 144, 145, 149, 150, 151, 152, 153, 154, 155, 209, 261
-0805F628 Cover_Destroy                   ; tentative. class 144, 145, 149, 150, 151, 152, 153, 154, 155, 209, 261
+0805F5B8 Cover_Init                      ; class 144, 145, 149, 150, 151, 152, 153, 154, 155, 209, 261
+0805F624 Cover_Update                    ; class 144, 145, 149, 150, 151, 152, 153, 154, 155, 209, 261
+0805F628 Cover_Destroy                   ; class 144, 145, 149, 150, 151, 152, 153, 154, 155, 209, 261
 0805F62C Cover_FindNearest                ; (x, y)
 0805F6D4 Cover_ShowNearest                ; (x, y), returns the actor
 0805F6F0 Cover_Hide
-0805F704 Strip_Init                      ; tentative. class 263, 264, 265, 266
-0805F790 Strip_Update                    ; tentative. class 263, 264, 265, 266
-0805F794 Strip_Destroy                   ; tentative. class 263, 264, 265, 266
-0805F798 ForegroundRockA_Init            ; tentative. class 267
-0805F7EC ForegroundRockA_Update          ; tentative. class 267
-0805F7F0 ForegroundRockA_Destroy         ; tentative. class 267
-0805F7F4 ForegroundRockB_Init            ; tentative. class 268
-0805F850 ForegroundRockB_Update          ; tentative. class 268
-0805F854 ForegroundRockB_Destroy         ; tentative. class 268
+0805F704 Strip_Init                      ; class 263, 264, 265, 266
+0805F790 Strip_Update                    ; class 263, 264, 265, 266
+0805F794 Strip_Destroy                   ; class 263, 264, 265, 266
+0805F798 ForegroundRockA_Init            ; class 267
+0805F7EC ForegroundRockA_Update          ; class 267
+0805F7F0 ForegroundRockA_Destroy         ; class 267
+0805F7F4 ForegroundRockB_Init            ; class 268
+0805F850 ForegroundRockB_Update          ; class 268
+0805F854 ForegroundRockB_Destroy         ; class 268
 0805F858 StripD_SetAnim                   ; (animation, value of +0x2E)
 0805F89C GiantBanana_Init                ; class 221
 0805F8F8 GiantBanana_Update              ; class 221
@@ -1217,7 +1219,7 @@
 080601D8 DumbDrum_StateBob               ; bobs before each pair of enemies
 08060234 DumbDrum_StateLeaveMiddle
 0806027C DumbDrum_StateWaitForEnemies    ; until the enemies it dropped are gone
-080602FC DumbDrum_StateHitLow            ; tentative
+080602FC DumbDrum_StateHitLow
 08060360 DumbDrum_StateHit
 080603EC DumbDrum_StateStop              ; the Kong is dying
 08060400 DumbDrum_StateRiseHit
@@ -1226,8 +1228,8 @@
 08060574 DumbDrum_StateSpawnKlapTraps
 08060600 DumbDrum_StateSpawnKlumps
 0806068C DumbDrum_StateSpawnArmies
-08060718 DumbDrum_StateDefeated          ; tentative. falls down for the last time
-08060780 DumbDrum_StateExplode           ; tentative
+08060718 DumbDrum_StateDefeated          ; falls down for the last time
+08060780 DumbDrum_StateExplode           ; last entry of his script
 080607FC GnawtyBoss_CheckHit
 0806083C VeryGnawty_Init                 ; class 156
 080608D4 VeryGnawty_Update               ; class 156
@@ -1236,7 +1238,7 @@
 08060A1C ReallyGnawty_Update             ; class 222
 08060A34 ReallyGnawty_Destroy            ; class 222
 08060A4C GnawtyBoss_StateNextJump        ; next jump of the current round
-08060A88 GnawtyBoss_StateStartRound      ; tentative. jumps to the far side after a hit
+08060A88 GnawtyBoss_StateStartRound      ; jumps to the far side after a hit
 08060AF0 GnawtyBoss_StateCrouch
 08060B2C GnawtyBoss_StateJump
 08060B9C GnawtyBoss_StateLand
@@ -1247,14 +1249,14 @@
 08060FE0 GnawtyBoss_StateDizzy           ; stars, then the level ends
 08061100 GnawtyStalactite_Spawn
 08061130 GnawtyStalactite_Drop
-08061178 GnawtyStalactite_Init           ; tentative. class 160
-080611BC GnawtyStalactite_Update         ; tentative. class 160
-080611C8 GnawtyStalactite_Destroy        ; tentative. class 160
+08061178 GnawtyStalactite_Init           ; class 160
+080611BC GnawtyStalactite_Update         ; class 160
+080611C8 GnawtyStalactite_Destroy        ; class 160
 080611E4 GnawtyStalactite_StateAppear    ; comes down slowly for 0x40 frames
 08061210 GnawtyStalactite_StateFall
 08061260 GnawtyStalactite_StateBreak
 080612C4 MasterNecky_CheckHit
-08061314 MasterNecky_SpeedUpAll          ; tentative. with both on screen
+08061314 MasterNecky_SpeedUpAll          ; with both on screen
 08061374 MasterNecky_CountAlive
 080613D4 MasterNecky_CountNotDefeated
 0806141C MasterNecky_FreezeOther
@@ -1361,7 +1363,7 @@
 08064280 GnawtyTreehouse_Destroy         ; class 259
 08064298 GnawtyTreehouse_StateWait
 080642D8 GnawtyTreehouse_StateStart
-08064308 GnawtyTreehouse_StateRoar       ; tentative
+08064308 GnawtyTreehouse_StateRoar
 08064368 GnawtyTreehouse_StateCrouch
 080643B4 GnawtyTreehouse_StateJump
 080643FC GnawtyTreehouse_StateLand
@@ -1394,12 +1396,12 @@
 08064D64 CroctopusTrigger_Update         ; class 174, 175
 08064E04 CroctopusTrigger_Destroy        ; class 174, 175
 08064E08 Player_Init                     ; class 0, 254
-08064ED8 Player_PickFirstState               ; tentative
-08064EF4 Player_SetFirstState                ; tentative
+08064ED8 Player_PickFirstState           ; DK or Diddy version by class
+08064EF4 DK_SetFirstState
 08064F8C Player_Update                   ; class 0, 254
 080650F0 Player_Destroy                  ; class 0, 254
 08065100 DK_UpdateMain                   ; reads the keys and runs the state
-080652E8 DK_UpdateScripted               ; tentative
+080652E8 DK_UpdateScripted
 08065460 DK_UpdateNormal                 ; state, terrain and contacts
 08065954 Player_ApplySlopeSlide
 080659F4 Partner_UpdateSlopeSlide
@@ -1452,18 +1454,18 @@
 08069174 DK_StateRopeDrop                    ; let go of a rope, action 8
 080691CC DK_StateDismountJump                ; jump off an animal
 080691EC DK_StateRopeJump                    ; jump off a rope
-0806920C DK_StateSwingJump                   ; tentative. jump out of StateGrab
+0806920C DK_StateSwingJump               ; jump out of StateGrab
 0806922C DK_StateJump                        ; actions 2-5
-080694F8 DK_AnimJump                         ; tentative
+080694F8 DK_AnimJump
 08069590 DK_StateBounceBack                  ; thrown back by something hard, actions 0x10/0x11
 080696A0 DK_StateStompBounce                 ; bounce off a stomped enemy, actions 0xE/0xF
 080697F4 Player_DropHeldObject
-08069868 DK_AnimLanding                      ; tentative
+08069868 DK_AnimLanding
 08069A38 DK_AnimBall
 08069A54 Player_UpdateJumpBuffer
 08069AB8 DK_StateRollRestart                 ; roll continues after a hit
 08069B58 DK_StateRoll                        ; actions 9/0xA
-08069E44 Player_BufferRollJump               ; tentative
+08069E44 Player_BufferRoll               ; B or R shortly before landing starts a roll on touchdown
 08069E90 DK_StateCrouch                      ; actions 0xC/0xD
 08069FA0 DK_AnimCrouch
 08069FE4 DK_StateGroundSlap                  ; DOWN+B while crouching, spawns class 236
@@ -1472,7 +1474,7 @@
 0806A128 GroundSlap_Destroy              ; class 236
 0806A12C GroundSlap_ResolveContacts
 0806A210 DK_StateDie
-0806A514 DK_StateRevive                      ; tentative. blinks for 0xA0 frames, then idle or swim
+0806A514 DK_StateRevive                  ; blinks for 0xA0 frames, then idle or swim
 0806A5A8 DK_StateDieSwim
 0806A818 DK_StateBonusWallLeft               ; walks left into an opened bonus wall, actions 0x40/0x41
 0806AA08 DK_AnimWalkOut                      ; walk, ride or swim animation, by animal
@@ -1485,21 +1487,21 @@
 0806B374 DK_StateInBlastBarrel               ; contact type 0x20, action 0x28
 0806B5D8 DK_StateInReturnShot                ; leaving a bonus room, contact type 0x39, action 0x29
 0806B8C4 DK_StateInBarrelCannon              ; contact type 0x1F, action 0x27
-0806BAD4 Player_FixBarrelFacing              ; tentative. only does something in room 4
+0806BAD4 Player_FixBarrelFacing          ; only does something in room 4
 0806BB0C DK_StateBlasted                     ; shot out of a barrel, action 0x2A
 0806BDB4 DK_StateMineCart                    ; riding a mine cart
-0806BE24 DK_StateGrab                        ; tentative. holds an object of contact type 0x23, action 0x26
+0806BE24 DK_StateRopeGrab                ; holds an object of contact type 0x23, action 0x26
 0806BF28 DK_StateRope                        ; climbs or slides on a rope, action 0x25
 0806C220 DK_StateFallInPit                   ; action 0x38
 0806C300 DK_StateWalkTo                      ; walks to a set x position, actions 0x3C/0x3D
 0806C460 DK_StateWin                         ; bonus or boss won
-0806C554 DK_StateWinAlone                    ; tentative
+0806C554 DK_StateWinAlone
 0806C5DC DK_StateLose
 0806C71C DK_StateWatchBonus                  ; stands and waits in a bonus room
 0806C830 DK_StateFallInPitCart               ; same in a mine cart, action 0x39
 0806C8D0 DK_StateSlip                        ; on ground with terrain flag 8, actions 0x12/0x13
-0806C9EC DK_AnimSlip                         ; tentative
-0806CA18 DK_SlipAccelX                       ; tentative
+0806C9EC DK_AnimSlip
+0806CA18 DK_SlipAccelX
 0806CA70 Player_LeaveAnimal                  ; hit while riding
 0806CA7C Player_DismountAnimal               ; SELECT while riding
 0806CA88 Player_LeaveAnimalMain
@@ -1510,7 +1512,7 @@
 0806D248 DK_StateRambiRun                    ; action 0x17
 0806D458 DK_RambiRunAccelX
 0806D4A8 DK_AnimRambiRun
-0806D510 DK_AnimRambiAirborne                ; tentative
+0806D510 DK_AnimRambiAirborne
 0806D5B4 DK_RambiWalkAccelX
 0806D630 Player_AnimRambiTurn
 0806D6B0 DK_StateRambiJump
@@ -1522,7 +1524,7 @@
 0806DFA8 DK_StateExpressoRun                 ; action 0x1D
 0806E14C DK_ExpressoRunAccelX
 0806E19C DK_AnimExpressoWalk
-0806E234 DK_AnimExpressoAirborne             ; tentative
+0806E234 DK_AnimExpressoAirborne
 0806E2D8 DK_ExpressoWalkAccelX
 0806E35C DK_StateExpressoJump
 0806E60C DK_StateExpressoGlide               ; flaps and falls slowly, action 0x1C
@@ -1544,7 +1546,7 @@
 0806F4F0 DK_StateWinkyRun
 0806F790 DK_WinkyRunAccelX
 0806F7E0 DK_AnimWinkyWalkOut
-0806F864 DK_AnimWinkyAirborne                ; tentative
+0806F864 DK_AnimWinkyAirborne
 0806F90C DK_WinkyWalkAccelX
 0806F990 DK_StateWinkyJump
 0806FC28 DK_StateScripted                    ; does nothing, a cutscene moves the Kong
@@ -1561,7 +1563,7 @@
 08070AA0 DK_StateBarrelThrowGround
 08070ABC DK_StateBarrelThrow                 ; actions 0x31/0x32
 08070C88 DK_CheckBarrelPickUp                ; B held next to a barrel
-08070CC4 DK_StateInTire                      ; tentative. contact type 0x3C
+08070CC4 DK_StateStandOnObject           ; UNUSED: entered by landing on contact type 0x3C, which no object has; A jumps off
 08070D8C DK_StateRoomEntry                   ; walks, rides or swims in, action 0x34
 08071078 Player_PromptStartToContinue        ; blinking START text in team games
 08071150 Player_MountAnimal
@@ -1575,7 +1577,7 @@
 08071658 Player_IsSwitchingSwim
 08071694 Player_IsSwimming
 080716D0 Player_IsScripted
-0807170C Player_IsInTire                  ; unused. nothing calls it
+0807170C Player_IsStandingOnObject       ; unused. nothing calls it
 08071748 Player_IsRolling
 08071798 Player_IsBlasted
 080717D4 Player_IsSlipping
@@ -1593,35 +1595,35 @@
 08071C34 Player_IsDying
 08071CAC Player_IsRidingAnimal
 08071CDC Player_IsHurt
-08071D40 Player_SetWalkTo                    ; tentative
-08071D7C Player_SetWalkToAlt                 ; tentative
-08071DB8 Player_LockControls                 ; tentative. 6 frames
-08071DE0 Kongs_LockControlsTeam
-08071E08 Player_RequestWinAlone
-08071E40 Kongs_RequestWinAloneTeam
-08071E78 Player_SetDKIdle                 ; tentative
-08071E98 Kongs_RequestLoseAloneTeam       ; tentative
-08071EB8 Player_RequestWin
-08071EF0 Kongs_RequestWinTeam
-08071F28 Player_RequestLose
-08071F50 Kongs_RequestLoseTeam            ; tentative
-08071F78 Player_SetState                     ; (DK state, Diddy state)
+08071D40 DK_SetWalkTo
+08071D7C Diddy_SetWalkTo
+08071DB8 DK_LockControls                 ; 6 frames
+08071DE0 Diddy_LockControls
+08071E08 DK_RequestWinAlone
+08071E40 Diddy_RequestWinAlone
+08071E78 DK_SetIdle
+08071E98 Diddy_SetIdle
+08071EB8 DK_RequestWin
+08071EF0 Diddy_RequestWin
+08071F28 DK_RequestLose
+08071F50 Diddy_RequestLose
+08071F78 Kongs_SetWalkTo                 ; (x for DK, x for Diddy); like every Kongs_* call here it picks the leading Kong, gGameState+0x58: 1 = DK, 2 = Diddy
 08071FA4 Kongs_RequestWin
 08071FC0 Kongs_RequestWinAlone
 08071FDC Kongs_RequestLose
-08071FF8 Kongs_RequestLoseAlone           ; tentative. King K. Rool's fake credits
+08071FF8 Kongs_SetIdle                   ; King K. Rool's fake credits
 08072014 Kongs_LockControls
 08072030 Player_OverrideKeys                 ; next update uses these keys
-0807204C Player_SetCollisionMask          ; tentative
+0807204C Player_SetCollisionMask
 08072060 Player_ForgetCart
 080720A4 Player_UpdateHitTimers              ; blinks after a hit
 0807210C Player_UpdatePlatformCamera      ; rooms 0x17, 0x1C and 0x5B
-080721FC PartnerKong_Init                ; tentative. class 250
-08072348 PartnerKong_Update              ; tentative. class 250
-08072404 PartnerKong_Destroy             ; tentative. class 250
+080721FC PartnerKong_Init                ; class 250
+08072348 PartnerKong_Update              ; class 250
+08072404 PartnerKong_Destroy             ; class 250
 08072408 Partner_UpdateMotion
 080724F0 PlayerHistory_ApplyDelta
-08072514 Partner_FollowRecorded           ; tentative
+08072514 Partner_FollowRecorded
 08072718 Partner_Follow
 0807313C Partner_Follow_Far1              ; local. far jump target
 08073530 Partner_Follow_Far2              ; local. far jump target
@@ -1633,13 +1635,13 @@
 08073F34 DKPartner_StateStop                 ; clears its speed while the lead is hit
 08073F40 DKPartner_StateLost                 ; knocked off the screen after a hit
 08073FB4 DKPartner_StateAppear               ; jumps out of a DK barrel to the lead
-080740F8 DKPartner_StateHidden            ; tentative. action 0x49
+080740F8 DKPartner_StateHidden           ; action 0x49
 08074104 DKPartner_StateCatchUp              ; flies to the next recorded position
-08074214 DKPartner_StateHaltA             ; tentative. set when the Kongs switch
-08074220 DKPartner_StateHaltB             ; tentative. set when the Kongs switch
+08074214 DKPartner_StateHaltA            ; while the Kongs switch
+08074220 DKPartner_StateHaltB            ; while the Kongs switch in water
 0807422C DKPartner_StateSwim                 ; actions 0x35/0x36
 08074318 DKPartner_StateIdle
-080744D4 DKPartner_MatchIdleAnim             ; tentative
+080744D4 DKPartner_MatchIdleAnim
 08074558 DKPartner_StateWalk
 080746A8 DKPartner_StateJumpB             ; unused. nothing calls it, same as StateJump
 080746B4 DKPartner_StateJumpC             ; unused. nothing calls it, same as StateJump
@@ -1647,14 +1649,14 @@
 080746CC DKPartner_StateJumpE             ; unused. nothing calls it, same as StateJump
 080746D8 DKPartner_StateJumpF             ; unused. nothing calls it, same as StateJump
 080746E4 DKPartner_StateJump                 ; actions 2-8, 0x2F
-080748C8 DKPartner_MatchDismountAnim         ; tentative
-080749E0 DKPartner_MatchFallAnim             ; tentative
+080748C8 DKPartner_MatchDismountAnim
+080749E0 DKPartner_MatchFallAnim
 08074AA0 DKPartner_StateRoll                 ; actions 9/0xA
 08074AE4 DKPartner_StateRun
 08074C04 DKPartner_StateStompBounce          ; actions 0xE/0xF
 08074C48 DKPartner_StateBounceBack           ; actions 0x10/0x11
 08074CA0 DKPartner_StateCrouch               ; actions 0xC/0xD
-08074DA8 DKPartner_StateSlip                 ; tentative. actions 0x12/0x13
+08074DA8 DKPartner_StateSlip             ; actions 0x12/0x13
 08074E14 DKPartner_StateRideRambi            ; actions 0x14-0x18
 08074E4C DKPartner_MatchRambiAnim
 08074F50 DKPartner_StateRideExpresso         ; actions 0x19-0x1D
@@ -1665,8 +1667,8 @@
 0807519C DKPartner_MatchWinkyAnim
 080752B4 DKPartner_StateRope                 ; action 0x25
 080752C8 DKPartner_MatchRopeAnim
-0807532C DKPartner_StateGrab                 ; tentative. action 0x26
-08075338 DKPartner_MatchGrabAnim             ; tentative
+0807532C DKPartner_StateRopeGrab         ; action 0x26
+08075338 DKPartner_MatchGrabAnim
 08075378 DKPartner_StateInBarrelCannon    ; hidden. action 0x27
 08075384 DKPartner_StateInBlastBarrel     ; hidden. action 0x28
 08075390 DKPartner_StateInReturnShot      ; hidden. action 0x29
@@ -1678,7 +1680,7 @@
 08075810 DKPartner_StateBarrelFall           ; action 0x33
 08075844 DKPartner_StateBarrelJump           ; action 0x30
 08075AB8 DKPartner_StateRoomEntry
-08075C14 DKPartner_StateWait                 ; tentative
+08075C14 DKPartner_StateWait
 08075C6C DKPartner_StateRejoin               ; reappears at the lead with a matching animation, action 0x37
 08075F18 DKPartner_StateLeaderFellInCart  ; stays put. action 0x39
 08075F24 DKPartner_StateWalkTo               ; action 0x3C
@@ -1726,9 +1728,9 @@
 08076B24 PlayerHistory_ReadNext
 08076B64 PlayerHistory_ReadPrev
 08076B8C PlayerHistory_Resync
-08076BA0 Player_SetEntryState
+08076BA0 Diddy_SetFirstState
 08076C38 Diddy_UpdateMain                 ; reads the keys and runs the state
-08076E0C Diddy_UpdateScripted             ; tentative
+08076E0C Diddy_UpdateScripted
 08076F84 Diddy_UpdateNormal               ; state, terrain and contacts
 08077474 Diddy_StateTakeOverSwim             ; new lead moves in after the other was hit under water
 08077588 Diddy_StateTakeOver                 ; new lead moves in after the other was hit
@@ -1756,21 +1758,21 @@
 08078950 Diddy_StateRopeDrop                 ; let go of a rope, action 8
 080789A8 Diddy_StateDismountJump             ; jump off an animal
 080789C8 Diddy_StateRopeJump                 ; jump off a rope
-080789E8 Diddy_StateSwingJump                ; tentative. jump out of StateGrab
+080789E8 Diddy_StateSwingJump            ; jump out of StateGrab
 08078A08 Diddy_StateJump                     ; actions 2-5
-08078CD4 Diddy_AnimJump                      ; tentative
+08078CD4 Diddy_AnimJump
 08078D78 Diddy_StateBounceBack               ; thrown back by something hard, actions 0x10/0x11
 08078E58 Diddy_StateStompBounce              ; bounce off a stomped enemy, actions 0xE/0xF
-08078FAC Diddy_AnimLanding                   ; tentative
+08078FAC Diddy_AnimLanding
 0807917C Diddy_AnimBall
 08079198 Diddy_StateRollRestart              ; roll continues after a hit
 08079238 Diddy_StateRoll                     ; actions 9/0xA
 08079534 Diddy_StateCrouch                   ; actions 0xC/0xD
 08079624 Diddy_AnimCrouch
 08079668 Diddy_StateDie
-080799A4 Diddy_SpawnDizzyStars               ; tentative. sprite 0x79
-08079A00 Diddy_StateIntroFall                ; tentative. set by a cutscene
-08079B78 Diddy_StateRevive                   ; tentative. blinks for 0xA0 frames, then idle or swim
+080799A4 Diddy_SpawnDizzyStars           ; sprite 0x79
+08079A00 Diddy_StateIntroFall            ; set by a cutscene
+08079B78 Diddy_StateRevive               ; blinks for 0xA0 frames, then idle or swim
 08079C1C Diddy_StateDieSwim
 08079EC4 Diddy_StateBonusWallLeft            ; walks left into an opened bonus wall, actions 0x40/0x41
 0807A0B4 Diddy_AnimWalkOut                   ; walk, ride or swim animation, by animal
@@ -1785,18 +1787,18 @@
 0807AF38 Diddy_StateInBarrelCannon           ; contact type 0x1F, action 0x27
 0807B148 Diddy_StateBlasted                  ; shot out of a barrel, action 0x2A
 0807B3F0 Diddy_StateMineCart                 ; riding a mine cart
-0807B460 Diddy_StateGrab                     ; tentative. holds an object of contact type 0x23, action 0x26
+0807B460 Diddy_StateRopeGrab             ; holds an object of contact type 0x23, action 0x26
 0807B564 Diddy_StateRope                     ; climbs or slides on a rope, action 0x25
 0807B870 Diddy_StateFallInPit                ; action 0x38
 0807B950 Diddy_StateWalkTo                   ; walks to a set x position, actions 0x3C/0x3D
 0807BAA0 Diddy_StateWin                      ; bonus or boss won
-0807BC54 Diddy_StateWinAlone                 ; tentative
+0807BC54 Diddy_StateWinAlone
 0807BD78 Diddy_StateLose
 0807BFA8 Diddy_StateWatchBonus               ; stands and waits in a bonus room
 0807C0A8 Diddy_StateFallInPitCart            ; same in a mine cart, action 0x39
 0807C148 Diddy_StateSlip                     ; on ground with terrain flag 8, actions 0x12/0x13
-0807C260 Diddy_AnimSlip                      ; tentative
-0807C28C Diddy_SlipAccelX                    ; tentative
+0807C260 Diddy_AnimSlip
+0807C28C Diddy_SlipAccelX
 0807C2E4 Diddy_StateRambiIdle                ; action 0x14
 0807C500 Diddy_RambiDecelX
 0807C524 Diddy_StateRambiWalk                ; action 0x16
@@ -1804,7 +1806,7 @@
 0807C7AC Diddy_StateRambiRun                 ; action 0x17
 0807C9BC Diddy_RambiRunAccelX
 0807CA0C Diddy_AnimRambiRun
-0807CA74 Diddy_AnimRambiAirborne             ; tentative
+0807CA74 Diddy_AnimRambiAirborne
 0807CB18 Diddy_RambiWalkAccelX
 0807CB94 Diddy_StateRambiJump
 0807CE44 Diddy_StateRambiCharge              ; B while riding, action 0x18
@@ -1814,7 +1816,7 @@
 0807D420 Diddy_StateExpressoRun              ; action 0x1D
 0807D5C4 Diddy_ExpressoRunAccelX
 0807D614 Diddy_AnimExpressoWalk
-0807D6AC Diddy_AnimExpressoAirborne          ; tentative
+0807D6AC Diddy_AnimExpressoAirborne
 0807D750 Diddy_ExpressoWalkAccelX
 0807D7D4 Diddy_StateExpressoJump
 0807DA84 Diddy_StateExpressoGlide            ; flaps and falls slowly, action 0x1C
@@ -1835,7 +1837,7 @@
 0807E8F8 Diddy_StateWinkyRun
 0807EB98 Diddy_WinkyRunAccelX
 0807EBE8 Diddy_AnimWinkyWalkOut
-0807EC6C Diddy_AnimWinkyAirborne             ; tentative
+0807EC6C Diddy_AnimWinkyAirborne
 0807ED14 Diddy_WinkyWalkAccelX
 0807ED98 Diddy_StateWinkyJump
 0807F030 Diddy_StateScripted                 ; does nothing, a cutscene moves the Kong
@@ -1852,20 +1854,20 @@
 0807FE8C Diddy_StateBarrelThrowGround
 0807FEA8 Diddy_StateBarrelThrow              ; actions 0x31/0x32
 08080084 Diddy_CheckBarrelPickUp             ; B held next to a barrel
-080800C0 Diddy_StateInTire                   ; tentative. contact type 0x3C
+080800C0 Diddy_StateStandOnObject        ; UNUSED: entered by landing on contact type 0x3C, which no object has; A jumps off
 08080188 Diddy_StateRoomEntry                ; walks, rides or swims in, action 0x34
 08080474 DiddyPartner_MoveSwimming
 08080518 DiddyPartner_MoveOnLand
 080805EC DiddyPartner_StateLost              ; knocked off the screen after a hit
 08080660 DiddyPartner_StateStop              ; clears its speed while the lead is hit
 0808066C DiddyPartner_StateAppear            ; jumps out of a DK barrel to the lead
-080807B0 DiddyPartner_StateHidden         ; tentative. action 0x49
+080807B0 DiddyPartner_StateHidden        ; action 0x49
 080807BC DiddyPartner_StateCatchUp           ; flies to the next recorded position
-080808CC DiddyPartner_StateHaltA          ; tentative. set when the Kongs switch
-080808D8 DiddyPartner_StateHaltB          ; tentative. set when the Kongs switch
+080808CC DiddyPartner_StateHaltA         ; while the Kongs switch
+080808D8 DiddyPartner_StateHaltB         ; while the Kongs switch in water
 080808E4 DiddyPartner_StateSwim              ; actions 0x35/0x36
 080809D0 DiddyPartner_StateIdle
-08080B8C DiddyPartner_MatchIdleAnim          ; tentative
+08080B8C DiddyPartner_MatchIdleAnim
 08080C10 DiddyPartner_StateWalk
 08080D60 DiddyPartner_StateJumpB          ; unused. nothing calls it, same as StateJump
 08080D6C DiddyPartner_StateJumpC          ; unused. nothing calls it, same as StateJump
@@ -1873,14 +1875,14 @@
 08080D84 DiddyPartner_StateJumpE          ; unused. nothing calls it, same as StateJump
 08080D90 DiddyPartner_StateJumpF          ; unused. nothing calls it, same as StateJump
 08080D9C DiddyPartner_StateJump              ; actions 2-8, 0x2F
-08080F80 DiddyPartner_MatchDismountAnim      ; tentative
-08081098 DiddyPartner_MatchFallAnim          ; tentative
+08080F80 DiddyPartner_MatchDismountAnim
+08081098 DiddyPartner_MatchFallAnim
 08081158 DiddyPartner_StateRoll              ; actions 9/0xA
 0808119C DiddyPartner_StateRun
 080812BC DiddyPartner_StateStompBounce       ; actions 0xE/0xF
 08081300 DiddyPartner_StateBounceBack        ; actions 0x10/0x11
 08081358 DiddyPartner_StateCrouch            ; actions 0xC/0xD
-08081460 DiddyPartner_StateSlip              ; tentative. actions 0x12/0x13
+08081460 DiddyPartner_StateSlip          ; actions 0x12/0x13
 080814CC DiddyPartner_StateRideRambi         ; actions 0x14-0x18
 08081504 DiddyPartner_MatchRambiAnim
 08081608 DiddyPartner_StateRideExpresso      ; actions 0x19-0x1D
@@ -1891,8 +1893,8 @@
 08081854 DiddyPartner_MatchWinkyAnim
 0808196C DiddyPartner_StateRope              ; action 0x25
 08081980 DiddyPartner_MatchRopeAnim
-080819E4 DiddyPartner_StateGrab              ; tentative. action 0x26
-080819F0 DiddyPartner_MatchGrabAnim          ; tentative
+080819E4 DiddyPartner_StateRopeGrab      ; action 0x26
+080819F0 DiddyPartner_MatchGrabAnim
 08081A30 DiddyPartner_StateInBarrelCannon ; hidden. action 0x27
 08081A3C DiddyPartner_StateInBlastBarrel  ; hidden. action 0x28
 08081A48 DiddyPartner_StateInReturnShot   ; hidden. action 0x29
@@ -1904,7 +1906,7 @@
 08081EC8 DiddyPartner_StateBarrelFall        ; action 0x33
 08081EFC DiddyPartner_StateBarrelJump        ; action 0x30
 08082170 DiddyPartner_StateRoomEntry
-080822CC DiddyPartner_StateWait              ; tentative
+080822CC DiddyPartner_StateWait
 08082324 DiddyPartner_StateRejoin            ; reappears at the lead with a matching animation, action 0x37
 08082604 DiddyPartner_StateLeaderFellInCart ; stays put. action 0x39
 08082610 DiddyPartner_StateWalkTo            ; action 0x3C
@@ -1913,7 +1915,7 @@
 08082804 DiddyPartner_StateLevelExit         ; actions 0x42/0x43
 08082890 DiddyPartner_StateRoomExitRight     ; actions 0x44/0x45
 080828F4 DiddyPartner_StateRoomExitLeft      ; actions 0x46/0x47
-08082958 Drum_CheckGroundSlap                ; tentative
+08082958 Drum_CheckGroundSlap
 080829C0 OilDrum_Init                    ; class 78
 08082A78 OilDrum_Update                  ; class 78
 08082A90 OilDrum_Destroy                 ; class 78
@@ -1961,12 +1963,12 @@
 08083C88 BonusGroundStraw_Init           ; class 103
 08083C94 BonusGroundStraw_Update         ; class 103
 08083CA0 BonusGroundStraw_Destroy        ; class 103
-08083CA4 BonusGroundMetal_Init           ; tentative. class 106
-08083CB0 BonusGroundMetal_Update         ; tentative. class 106
-08083CBC BonusGroundMetal_Destroy        ; tentative. class 106
-08083CC0 BonusGroundStone_Init           ; tentative. class 107
-08083CCC BonusGroundStone_Update         ; tentative. class 107
-08083CD8 BonusGroundStone_Destroy        ; tentative. class 107
+08083CA4 BonusGroundMetal_Init           ; class 106
+08083CB0 BonusGroundMetal_Update         ; class 106
+08083CBC BonusGroundMetal_Destroy        ; class 106
+08083CC0 BonusGroundStone_Init           ; class 107
+08083CCC BonusGroundStone_Update         ; class 107
+08083CD8 BonusGroundStone_Destroy        ; class 107
 08083CDC BonusWallCliffL_Init            ; class 104
 08083D5C BonusWall_SetupAnim
 08084018 BonusWallCliffL_Update          ; class 104
@@ -2018,7 +2020,7 @@
 080847D4 LevelExit_Destroy               ; class 146
 080847D8 BonusWall_StateIdleL             ; does nothing
 080847DC BonusWall_StateBreakL
-08084834 BonusWall_SetOpenHitbox         ; tentative
+08084834 BonusWall_SetOpenHitbox
 08084B1C BonusWall_StateIdleR             ; does nothing
 08084B20 BonusWall_StateBreakR
 08084B7C BonusWall_UpdateDebris
@@ -2084,7 +2086,7 @@
 0808657C Kritter_StateDefeated
 08086644 Kritter_StateWalk
 080866AC Kritter_StateTurn
-08086708 Kritter_StateEnding              ; tentative. set by EndingScene_Update
+08086708 Kritter_StateIntro              ; opening story only
 08086758 KritterHopping_Init             ; class 126
 0808683C KritterHopping_Update           ; class 126
 08086854 KritterHopping_Destroy          ; class 126
@@ -2094,7 +2096,7 @@
 0808697C Kritter_StateJump
 08086A00 Kritter_StateLand
 08086A44 Kritter_StateWait
-08086A90 Kritter_StateHop                 ; tentative
+08086A90 Kritter_StateHop
 08086B04 KingKRool_CheckHit
 08086B40 KingKRool_Init                  ; class 247
 08086C70 KingKRool_Update                ; class 247
@@ -2160,7 +2162,7 @@
 08088D40 MankyBarrel_Init                ; class 183
 08088DC0 MankyBarrel_Update              ; class 183
 08088DF0 MankyBarrel_Destroy             ; class 183
-08088E14 MankyBarrel_StateWait            ; tentative. does nothing
+08088E14 MankyBarrel_StateWait           ; does nothing
 08088E18 MankyBarrel_StateRoll
 08088F10 MankyBarrel_Break
 08088F64 Millstone_CreateSprites
@@ -2219,9 +2221,9 @@
 0808A51C MineCart_SpawnSparks
 0808A59C MineCart_DestroySparks
 0808A5D0 MineCart_UpdateSparks
-0808A648 MineCartWreck_Init              ; tentative. class 89
-0808A68C MineCartWreck_Update            ; tentative. class 89
-0808A6C0 MineCartWreck_Destroy           ; tentative. class 89
+0808A648 MineCartWreck_Init              ; class 89
+0808A68C MineCartWreck_Update            ; class 89
+0808A6C0 MineCartWreck_Destroy           ; class 89
 0808A6C4 Gnawty_CheckHit
 0808A6E4 Gnawty_Init                     ; class 27
 0808A7A0 Gnawty_Update                   ; class 27
@@ -2231,7 +2233,7 @@
 0808A8E0 GnawtySpawned_Init              ; class 119
 0808A9EC GnawtySpawned_Update            ; class 119, 178
 0808AA04 GnawtySpawned_Destroy           ; class 119, 178
-0808AA30 GnawtySpawned_StateFall          ; tentative
+0808AA30 GnawtySpawned_StateFall
 0808AA8C Gnawty_StateDefeated
 0808AB64 GnawtyB_StateWait
 0808ABBC Gnawty_StateWalk
@@ -2261,9 +2263,9 @@
 0808B1B8 MiniNeckyStill_Init             ; class 42
 0808B244 MiniNeckyStill_Update           ; class 42
 0808B2A4 MiniNeckyStill_Destroy          ; class 42
-0808B2BC MiniNecky_FacePlayer            ; tentative
-0808B33C MiniNecky_StateSpitAim          ; tentative
-0808B3E0 MiniNecky_StateSpit
+0808B2BC MiniNecky_Bob                   ; moves back and forth along one axis
+0808B33C MiniNecky_StateSpit             ; shoots a nut on frame 10
+0808B3E0 MiniNecky_StateAim              ; 20 frames, then spits
 0808B4A8 MiniNecky_StateHover
 0808B558 Necky_StateDefeated
 0808B6A8 NeckyThrower_StateWait
@@ -2298,10 +2300,10 @@
 0808C094 ArrowPlatform_Update            ; class 168, 169
 0808C0BC ArrowPlatform_Destroy           ; class 168, 169
 0808C0D4 ArrowPlatform_StateWait
-0808C15C ArrowPlatform_StateStart         ; tentative
+0808C15C ArrowPlatform_StateStart
 0808C1CC ArrowPlatform_StateMove
-0808C240 ArrowPlatform_StateEnd           ; tentative. removed for good
-0808C298 ElevatorShaft_AddCar            ; tentative
+0808C240 ArrowPlatform_StateEnd          ; removed for good
+0808C298 ElevatorShaft_AddCar
 0808C2C4 ElevatorShaft_RemoveCars
 0808C308 ElevatorShaftUp_Init            ; class 136
 0808C38C ElevatorShaftDown_Init          ; class 137
@@ -2375,12 +2377,12 @@
 0808DEC4 RopeSwinging_UpdatePath
 0808DF14 RopeSwinging_MovePathX
 0808DFBC RopeSwinging_HandleGrab          ; may start a linked rope
-0808E07C Rope_Init                       ; tentative. class 57
-0808E160 Rope_Update                     ; tentative. class 57
+0808E07C Rope_Init                       ; class 57
+0808E160 Rope_Update                     ; class 57
 0808E410 Rope_GetFrame
 0808E440 Rope_AddBoxes
 0808E49C Rope_ClearEvent
-0808E4A4 Rope_Destroy                    ; tentative. class 57
+0808E4A4 Rope_Destroy                    ; class 57
 0808E4A8 Camera_Init                     ; class 90
 0808E53C Camera_Update                   ; class 90
 0808E5AC Camera_Destroy                  ; class 90
@@ -2393,32 +2395,32 @@
 0808E768 SlippaSpawned_Init              ; class 120
 0808E858 SlippaSpawned_Update            ; class 120
 0808E870 SlippaSpawned_Destroy           ; class 120
-0808E89C SlippaSpawned_StateFall          ; tentative
+0808E89C SlippaSpawned_StateFall
 0808E90C Slippa_StateDefeated
 0808E9EC Slippa_StateWalk
 0808EA5C Slippa_StateTurn
 0808EAA0 Squidge_CheckHit
-0808EAC0 SquidgeA_Init                   ; tentative. class 44
-0808EB5C SquidgeA_Update                 ; tentative. class 44
-0808EB74 SquidgeA_Destroy                ; tentative. class 44
-0808EB8C SquidgeB_Init                   ; tentative. class 218
-0808EC20 SquidgeB_Update                 ; tentative. class 218
-0808EC38 SquidgeB_Destroy                ; tentative. class 218
-0808EC50 SquidgeC_Init                   ; tentative. class 219
-0808ECE0 SquidgeC_Update                 ; tentative. class 219
-0808ECF8 SquidgeC_Destroy                ; tentative. class 219
+0808EAC0 Squidge_Init                    ; class 44
+0808EB5C Squidge_Update                  ; class 44
+0808EB74 Squidge_Destroy                 ; class 44
+0808EB8C SquidgeZigzagY_Init             ; class 218
+0808EC20 SquidgeZigzagY_Update           ; class 218
+0808EC38 SquidgeZigzagY_Destroy          ; class 218
+0808EC50 SquidgeZigzagX_Init             ; class 219
+0808ECE0 SquidgeZigzagX_Update           ; class 219
+0808ECF8 SquidgeZigzagX_Destroy          ; class 219
 0808ED10 Squidge_StateDefeated
-0808EDA0 SquidgeA_StateSwim
-0808EDF0 SquidgeC_StateSwim
-0808EE54 SquidgeB_StateSwim
+0808EDA0 Squidge_StateSwim
+0808EDF0 SquidgeZigzagX_StateSwim
+0808EE54 SquidgeZigzagY_StateSwim
 0808EEB0 Token_Init                      ; class 15, 16, 17, 18
 0808EF94 Token_Update                    ; class 15, 16, 17, 18
 0808EFEC Token_Destroy                   ; class 15, 16, 17, 18
 0808EFF0 Token_CheckTouch
 0808F020 Token_StateCollected
-0808F238 Hud_ShowsTokens                  ; tentative
+0808F238 Hud_ShowsTokens
 0808F288 Token_StateIdle                  ; does nothing
-0808F28C Token_StateFall                  ; tentative
+0808F28C Token_StateFall
 0808F2EC Token_StateRest                  ; does nothing
 0808F2F0 Token_SpawnSparkle
 0808F34C GameState_HasThreeTokens         ; of any one kind
@@ -2439,7 +2441,7 @@
 0808FC2C TireFixed_Init                  ; class 217
 0808FCB0 TireFixed_Update                ; class 217
 0808FD3C TireFixed_Destroy               ; class 217
-0808FD40 TireFixed_CheckHit               ; tentative
+0808FD40 TireFixed_CheckHit
 0808FE3C Zinger_CheckHit
 0808FE70 ZingerStill_Init                ; class 3
 0808FEF4 ZingerCircle_Init               ; class 4
@@ -2542,8 +2544,8 @@
 08093694 LinkFishing_AddPower             ; (combo) power 0-6
 080936CC Fishing_Init                     ; (is link game, player)
 08093C40 Fishing_SpawnFirstFish           ; 10 of them
-08093C80 Fishing_CreateIsland             ; tentative
-08093D48 Fishing_UpdateScenery            ; tentative
+08093C80 Fishing_CreateIsland
+08093D48 Fishing_UpdateScenery
 08093DDC Fishing_Update                   ; states 0-11: intro, countdown, play, time up, pause, link error
 080943E8 Fishing_StartRaster
 08094420 LinkFishing_StartRaster
@@ -2556,9 +2558,9 @@
 08094A54 Fishing_LoadHud
 08094BC4 LinkFishing_DrawPower
 08094CEC Fishing_DrawHud                  ; score, level and the other player's score
-08095368 Fishing_UpdateTimeChallenge      ; tentative. time bar of Funky's challenges
-08095498 LinkFishing_ScaleTimeBar         ; tentative
-080954FC LinkFishing_UpdateTimeEndurance  ; tentative
+08095368 Fishing_UpdateTimeChallenge     ; time bar of Funky's challenges
+08095498 LinkFishing_ScaleTimeBar
+080954FC LinkFishing_UpdateTimeEndurance
 08095634 Fishing_UpdateClock              ; 3 and 5 minute games
 08095880 Fishing_NumberToText             ; (buffer, value) 7 digits
 08095930 Fishing_CreateLevelUpBanner
@@ -2574,14 +2576,14 @@
 0809606C Fishing_UpdateTimeUpBanner
 080961C4 Fishing_Finish                   ; stores the result and leaves for Funky's hut or the menu
 08096290 Fishing_StoreResult              ; compares the score with the challenge's reward table
-08096374 Fishing_UpdateJingle             ; tentative. fades the song around a jingle
-08096484 Fishing_PauseJingle              ; tentative
+08096374 Fishing_UpdateJingle            ; fades the song around a jingle
+08096484 Fishing_PauseJingle
 08096504 Fishing_UpdateDelayedSfx
 08096558 LinkFishing_DecideWinner
 08096740 Fishing_UpdateSmallFish          ; tiny fish passing in the distance, up to 4
-0809687C BonusReward_Init                ; tentative. class 195, 196, 197, 198, 199
-08096924 BonusReward_Update              ; tentative. class 195, 196, 197, 198, 199
-08096930 BonusReward_Destroy             ; tentative. class 195, 196, 197, 198, 199
+0809687C BonusReward_Init                ; class 195, 196, 197, 198, 199
+08096924 BonusReward_Update              ; class 195, 196, 197, 198, 199
+08096930 BonusReward_Destroy             ; class 195, 196, 197, 198, 199
 08096948 BonusReward_StateWait
 08096968 BonusReward_StateSpawnPrize      ; clears the enemies first
 08096A4C BonusReward_StateWaitForPrize    ; until everything is collected, then the bonus is won
@@ -2591,14 +2593,14 @@
 08096B44 TossedBunch_Init                ; class 203
 08096BC0 TossedBunch_Update              ; class 203
 08096BEC TossedBunch_Destroy             ; class 203
-08096C04 BonusToss_StateRise              ; tentative. bananas thrown when an enemy is hit
-08096C40 BonusToss_StateFall              ; tentative
+08096C04 BonusToss_StateFly              ; until it lands
+08096C40 BonusToss_StateLanded           ; can be collected, blinks and vanishes after 180 frames
 08096CE4 TossedBunch_Spawn
 08096D6C Mode08_RoomScene                ; bonus room, after its goal screen
 080971B8 RoomScene_Init                   ; bonus rooms. picks the song
 08097688 BonusRoom_SpawnController
 08097BC4 Room_IsBonus
-08097BF8 BonusRoom_PlayMusic              ; tentative
+08097BF8 BonusRoom_PlayMusic
 08097C3C BonusRoom_GetIndex               ; room -> bit number, -1 = not counted
 08097FCC BonusRoom_MarkFound
 08097FF0 BonusRoom_IsFound
@@ -2617,7 +2619,7 @@
 08098A98 PrizeBunch_Init                 ; class 194
 08098B08 PrizeBunch_Update               ; class 194
 08098B68 PrizeBunch_Destroy              ; class 194
-08098B80 RoulettePrize_StateFall          ; tentative
+08098B80 RoulettePrize_StateFall
 08098BD4 SpellSlot_Spawn
 08098C80 SpellSlot_LetterTouched
 08098CF4 SpellSlot_Find
@@ -2625,9 +2627,9 @@
 08098DAC SpellSlot_SpeedUp
 08098DEC SpellSlot_Win
 08098E4C SpellSlot_Lose
-08098E8C SpellSlot_Init                  ; tentative. class 206
-08098EE8 SpellSlot_Update                ; tentative. class 206
-08098EF4 SpellSlot_Destroy               ; tentative. class 206
+08098E8C SpellSlot_Init                  ; class 206
+08098EE8 SpellSlot_Update                ; class 206
+08098EF4 SpellSlot_Destroy               ; class 206
 08098F18 SpellSlot_StateIdle              ; does nothing
 08098F1C SpellSlot_StateLose
 08098FB4 SpellSlot_StateLoseWait

@@ -53,7 +53,8 @@ Room 54, a Bouncy Bonanza bonus room, has no goal screen. It only holds a Winky 
 
 `STOP THE BARREL!` covers both the roulette and the shuffle rooms.
 
-In a team game the `Kongs_Request*` functions call a separate version for two players.
+The `Kongs_Request*` functions act on the leading Kong. They call a `DK_` or `Diddy_` version, chosen by `gGameState + 0x58`:
+1 = DK leads, 2 = Diddy leads.
 
 Seen running: the roulette spin, both ways `PickBarrels` starts and a win, a lost spelling game, and the thrown bananas.
 The roulette win and loss, the spelling win and the lost shuffle come from the code only.

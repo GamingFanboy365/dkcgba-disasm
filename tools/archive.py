@@ -13,7 +13,7 @@ import sys
 from common import ROM_BASE, VERSIONS, load, u32
 
 KIND = {0: "palettes", 1: "animation banks", 2: "background blocks", 3: "background maps", 4: "background tiles", 5: "room object lists",
-        6: "room placement lists", 7: "type 7", 8: "text"}
+        6: "room placement lists", 7: "paths", 8: "text"}
 
 
 def archive(d):

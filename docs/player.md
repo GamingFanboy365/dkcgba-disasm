@@ -1,7 +1,7 @@
 # The Kongs
 
 Addresses are for the US version. State names come from reading the code; many were also seen running in an emulator, but
-rare ones (bonus walls, level exits, some falls) were not. Names marked `tentative` in `symbols/us.sym` are guesses.
+rare ones (bonus walls, level exits, some falls) were not; those names come from the code only.
 
 ## Four copies of the code
 
@@ -104,4 +104,5 @@ leader with a matching animation.
 | `0x2C`, `0x2D` | animal crates, animals |
 | `0x30`-`0x33` | the Kong while riding Rambi, Expresso, Enguarde, Winky |
 | `0x39` | class 240 |
+| `0x3C` | something to stand on. No object has it, see [unused.md](unused.md#standing-on-an-object) |
 | `0x3F`, `0x40` | Krusha and bosses |

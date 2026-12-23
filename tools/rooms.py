@@ -25,7 +25,7 @@ def main():
         o = base + i * SIZE
         pal, objs, place, t7 = struct.unpack_from("<4H", d, o + 4)
         chars = [struct.unpack_from("<3H", d, o + 0x10 + 0x14 * k) for k in range(4)]
-        print("%3d 0x%02X  pal %04X  objects %04X  placements %04X  type7 %04X  mode %d  layers %s  %s" % (
+        print("%3d 0x%02X  pal %04X  objects %04X  placements %04X  paths %04X  mode %d  layers %s  %s" % (
             i, i, pal, objs, place, t7, d[o + 0xC], " ".join("/".join("%X" % x for x in c) if c[0] != 0xFFFF else "-" for c in chars),
             cstr(d, u32(d, o) - ROM_BASE)))
 
