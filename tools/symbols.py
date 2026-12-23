@@ -257,6 +257,11 @@ def literal_lists(ver):
     return out
 
 
+def same_area(a, b):
+    """Both in ROM, both in IWRAM, ... Constants that happen to pair with an address do not count."""
+    return (a >> 24 & ~1) == (b >> 24 & ~1) if a >= ROM_BASE else a >> 24 == b >> 24
+
+
 def port_data(src, dst):
     """Port data symbols: for every function named in both versions with literal lists of equal length,
     pair the literals; a src data symbol used there gets the dst literal at the same position."""
@@ -271,7 +276,7 @@ def port_data(src, dst):
         if fn.startswith(("sub_", "arm_")) or fn not in ld or len(ld[fn]) != len(lits):
             continue
         for a, b in zip(lits, ld[fn]):
-            if a in s_data and b.startswith("0x"):
+            if a in s_data and b.startswith("0x") and same_area(s_data[a][0], int(b, 16)):
                 votes.setdefault(a, {}).setdefault(int(b, 16), 0)
                 votes[a][int(b, 16)] += 1
             elif a in s_data and b == a:        # dst already uses the name
@@ -322,14 +327,15 @@ def progress():
     and jump tables (asm/<ver>/stats.json). Code area identified: that plus the bytes covered by ROM data symbols
     (tables and graphics kept as .incbin so the source holds no ROM data).
     RAM addresses named: distinct RAM addresses in literal pools that a data symbol covers.
+    ROM addresses named: distinct ROM addresses in literal pools written as a function, code label or data symbol.
     Functions named: symbols/<ver>.sym out of all functions gen_asm found (local labels and data excluded)."""
     import json
     rows = []
     print = rows.append  # noqa: A001 - collect the rows so they can also go into README.md
     print("| Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named "
-          "| RAM addresses named | Progress (named) |")
+          "| RAM addresses named | ROM addresses named | Progress (named) |")
     print("|---------|-----------------------|---------------------------|----------------------|-----------------"
-          "|---------------------|------------------|")
+          "|---------------------|---------------------|------------------|")
     for v in VERSIONS:
         syms = read_syms(v)
         named = {a for a, _, c in syms if not c.startswith(("data", "local"))}
@@ -345,14 +351,15 @@ def progress():
             explained = "%.1f%%" % (100.0 * (st["decoded_bytes"] + classified_bytes(v, syms)) / st["code_area"])
             match = "yes" if st["match"] else "NO"
             ram = "%d / %d" % (st["ram_named"], st["ram_refs"])
+            rom = "%d / %d" % (st["rom_named"], st["rom_refs"])
         else:
             try:
                 d = load(v)
             except OSError:
                 continue
             total = len({ROM_BASE + t for t in bl_targets(d)} | named)
-            decoded = explained = match = ram = "-"
-        print("| %s | %s | %s | %s | %d / %d | %s | %.2f%% |" % (LABELS[v], match, decoded, explained, len(named), total, ram,
+            decoded = explained = match = ram = rom = "-"
+        print("| %s | %s | %s | %s | %d / %d | %s | %s | %.2f%% |" % (LABELS[v], match, decoded, explained, len(named), total, ram, rom,
                                                           100.0 * len(named) / total))
     return "\n".join(rows)
 

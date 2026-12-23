@@ -37,12 +37,12 @@ function. She starts the fight without any.
 ## Dumb Drum
 
 Each round it comes down in the middle and drops two pairs of enemies, then waits above the screen until they are gone. After
-that it drops a TNT barrel and keeps slamming down until it is hit. The state table at `0x087F0274` gives the order of the
+that it drops a TNT barrel and keeps slamming down until it is hit. The state table `gDumbDrumStates` (`0x087F0274`) gives the order of the
 rounds: Kritters, Slippas, Klap Traps, Klumps, Armies.
 
 ## King K. Rool
 
-He follows a list of states at `0x087F13EC`, and each hit moves to the next part.
+He follows the list `gKingKRoolStates` (`0x087F13EC`), and each hit moves to the next part.
 
 1. Throws his crown and catches it. He can be hit while it is away.
 2. After the first three hits he runs across the deck: once, then twice, then three times, each run faster.

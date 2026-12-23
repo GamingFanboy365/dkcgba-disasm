@@ -13,7 +13,7 @@ Addresses are for the US version.
 | 246, 260 | `MineCartB`, `MineCartC` | 26 | appear, wait, ride, fall, fall off |
 
 * The cart in Mine Cart Carnage has a jump state of its own. The ones in Mine Cart Madness do not.
-* `MineCart_FollowSlope` reads the tilt of the rail. The slope tables are at `0x087F1618` and `0x087F162A`.
+* `MineCart_FollowSlope` reads the tilt of the rail. The slope tables are `gMineCartSlopeAccel` and `gMineCartSlopeSpeed`.
 * `MineCart_CarryKongs` moves the Kongs with the cart, and `MineCart_ThrowKongs` throws them out in a crash.
 * `MineCart_SpawnSparks` keeps up to ten spark sprites per cart.
 

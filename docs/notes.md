@@ -11,7 +11,7 @@ confirmed. Everything else was read from the code or seen in an emulator.
 | `EEPROM_V122` string | `0x0809B944` | `0x0809C66C` | `0x0809C3BC` |
 | Resource archive directory | `0x0809BAC8` | `0x0809C7F0` | `0x0809C540` |
 | Room table | `0x08536D0C` | `0x0855A560` | `0x08539EEC` |
-| First song header | `0x0853EEC0` | `0x0856272C` | `0x08542180` |
+| Song table | `0x0853EDFC` | `0x08562668` | `0x085420BC` |
 
 All three are 8 MiB, software version 0. The code is almost all Thumb. ARM is used for startup, the interrupt dispatcher,
 three small math helpers near `0x0804F39C` and the sound engine.
@@ -48,7 +48,7 @@ three small math helpers near `0x0804F39C` and the sound engine.
 Identified by writing each number to `gNextGameMode` in an emulator. Modes 4 and 10 show nothing when forced this way
 because they wait for a second machine. See [menus.md](menus.md) and [bonus.md](bonus.md).
 
-The variables and structures in RAM are described in [ram.md](ram.md).
+The variables and structures in RAM are described in [ram.md](ram.md), the tables in ROM in [data.md](data.md).
 
 ## Resource archive
 

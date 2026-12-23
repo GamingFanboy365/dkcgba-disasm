@@ -50,7 +50,7 @@ The backdrops are ordinary rooms: 179 (title), 177 (Extras) and 187 (leaves).
 
 ### Button codes
 
-`CheatCode_Update` reads the D-pad, A and B while SELECT is held on the file select screen. The table is at `0x0853DC00`.
+`CheatCode_Update` reads the D-pad, A and B while SELECT is held on the file select screen. The table is `gCheatCodes` (`0x0853DC00`).
 All three codes were entered in US, EU and JP.
 
 | Code | Flag | Effect |
@@ -80,7 +80,7 @@ shared by all slots. `gSaveSlotStatus` holds one status word per slot, 0 when it
 ## World map (game mode 2)
 
 * `WorldMap_Init` and `WorldMap_Update` run rooms 114 and 116-121.
-* The world table at `0x087EED04` has seven entries: `{node list, node count, path entry}`. A node is `0x1C` bytes, with
+* The world table `gWorlds` (`0x087EED04`) has seven entries: `{node list, node count, path entry}`. A node is `0x1C` bytes, with
   its room at `+0x04`. The path entry (archive type 7) holds the roads the Kongs walk, see [assets.md](assets.md#paths).
 * `LevelState_Get` returns two bits per level: 1 = reached, 2 or 3 = beaten.
 * `WorldMap_StartReveal` draws the way to a newly opened level.
@@ -94,7 +94,7 @@ shared by all slots. `gSaveSlotStatus` holds one status word per slot, 0 when it
 |---|---|---|
 | 3, 4 | `Fishing_*`, `LinkFishing_*` | see [fishing.md](fishing.md) |
 | 5 | `Mode05_Empty` | the handler does nothing. Name entry is part of mode 0 |
-| 6 | `Dance_*`, `Dancer_*` | step lists at `0x087EF6A4`. Rooms 132-137, one per world |
+| 6 | `Dance_*`, `Dancer_*` | step lists in `gDanceStepLists`. Rooms 132-137, one per world |
 | 7 | `CrankyHut_*`, `FunkyHut_*`, `CandyHut_*` | rooms 130, 138 and 171-176 |
 | 9 | `Scrapbook_*`, `Picture_*` | 52 pictures, each with a found and a seen bit |
 | 10 | `Mode10_LinkDance` | the dance game for two players |

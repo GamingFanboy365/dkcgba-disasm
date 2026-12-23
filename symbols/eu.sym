@@ -16,33 +16,33 @@
 0300002C gEepromTimerReg                  ; data. pointer to the timer's registers
 03000030 gEepromSavedIme                  ; data. u16
 03000040 gSharedGfxCount                  ; data.
-03000044 gLastLevelRoom                  ; data. compared with the current room on level entry
+03000044 gLastLevelRoom                   ; data. compared with the current room on level entry
 03000048 gPaused                          ; data. u8. START pause. gFrameCount stops
 03000050 gSpriteListTail                  ; data. last entry of the list that starts at gSpriteListHead
-03000054 gActorCapacity                  ; data. s16
+03000054 gActorCapacity                   ; data. s16
 03000058 gFrameCount                      ; data. frames since the mode started, not counted while paused
 0300005C gSoundIrqDelay                   ; data. s16. sound runs in the interrupts only at 0; 0x7FFF while saving
 03000060 gPauseAllowed                    ; data. u8
-03000064 gVBlankFlag                     ; data. set by AckVBlank
+03000064 gVBlankFlag                      ; data. set by AckVBlank
 03000068 gObjSpriteOrder                  ; data. pointer to a byte list, sorted by priority
 0300006C gExtraLifeQueue                  ; data. pointer to 0x30 bytes: 6 x {s16 count, u32 delay}
 03000070 gBonusExitEnabled                ; data. u8. set in bonus rooms without a goal; Player_ResolveContacts lets the Kongs walk out only then
 03000074 gTextHeight                      ; data. of the text measured last
-03000078 gRoomToEnter                    ; data. s16 room index for the next mode
+03000078 gRoomToEnter                     ; data. s16 room index for the next mode
 0300007C gVBlankCallback                  ; data. function run in the VBlank interrupt
 03000080 gObjVramUsed                     ; data. size=0x10 one bit per 8 tiles of sprite VRAM
-03000090 gVBlankCount                    ; data. 
+03000090 gVBlankCount                     ; data.
 030000A0 gObjPaletteExempt                ; data. size=0x10 u8 per slot: does not follow fades
 030000B0 gTerrainZones                    ; data. pointer
-030000B4 gSpriteGfxUseCpu                ; data. picks SpriteGfx_FlushCpu over FlushDma
+030000B4 gSpriteGfxUseCpu                 ; data. picks SpriteGfx_FlushCpu over FlushDma
 030000B8 gSaveGlobal                      ; data. pointer to 0xF8 bytes: records shared by all save slots
 030000BC gWorldMap                        ; data. pointer to 0x64 bytes
 030000C0 gShakeX                          ; data. screen shake in pixels, applied to sprites and layers
-030000C4 gBackground                     ; data. pointer; +6 = current room
+030000C4 gBackground                      ; data. pointer; +6 = current room
 030000C8 gTextBoxFrame                    ; data. pointer to 0xC bytes
 030000CC gObjSpriteCount                  ; data. number in use
 030000D0 gTerrainZoneCount                ; data.
-030000D4 gNextGameMode                   ; data. request read by GameLoop, -1 = none
+030000D4 gNextGameMode                    ; data. request read by GameLoop, -1 = none
 030000DC gSaveGlobalStatus                ; data. 0 = read without error
 030000E0 gFreezeRequest                   ; data. u8. Pause_Update turns it into gWorldFrozen
 030000E4 gSnowNodeCount                   ; data. path kind 2, see docs/assets.md
@@ -52,21 +52,21 @@
 030000F4 gOamBufferPos                    ; data. next free entry
 030000F8 gAllFrozen                       ; data. u8. no actor updates; cleared only when the next mode starts
 030000FC gPathData                        ; data. pointer
-03000100 gActorCount                     ; data.
+03000100 gActorCount                      ; data.
 03000104 gCameraLimitEdges                ; data. pointer
 03000110 gTimePopups                      ; data. size=0x64 5 x 0x14: numbers that fly to the DK Attack timer
 03000174 gRoomScene                       ; data. pointer to 0x10 bytes
 03000180 gObjPaletteIds                   ; data. size=0x20 s16 per slot: palette loaded there
 030001A0 gCamera                          ; data. size=0x40 see docs/ram.md
 030001E0 gSaveSlotStatus                  ; data. size=0xC s32 per slot, 0 = in use
-030001EC gObjSprites                     ; data. stride 0x24
+030001EC gObjSprites                      ; data. stride 0x24
 030001F0 gKeysNew                         ; data. u16. keys pressed this frame
 030001F4 gSpriteCount                     ; data. number in use, at most 100
 03000200 gObjPaletteDirty                 ; data. size=0x10 u8 per slot
 03000210 gIrqDispatcherRam                ; data. copy of the interrupt dispatcher
 03000E10 gObjPalettes                     ; data. pointer to 0x400 bytes
 03000E14 gSprites                         ; data. pointer to 0x1770 bytes: 100 x 0x3C
-03000E18 gActors                         ; data. stride 0x9C
+03000E18 gActors                          ; data. stride 0x9C
 03000E20 gIrqTable                        ; data. size=0x38 14 handlers
 03000E58 gSharedGfx                       ; data. pointer to 0x14 bytes
 03000E60 gPicturePopupHud                 ; data. size=0x4 2 x s16: sprites of the scrapbook picture counter
@@ -120,20 +120,20 @@
 030012C4 gBgPaletteOut                    ; data. pointer to 0x200 bytes: colours after fading
 030012C8 gTextGlyphCount                  ; data. of the text measured last
 030012CC gBgTileQueueCount                ; data.
-030012D0 gSpawnPlacement                 ; data. placement of the actor being created
+030012D0 gSpawnPlacement                  ; data. placement of the actor being created
 030012E0 gSavedPlacementList              ; data. size=0x14 gPlacementList of the level, kept while the Kongs are in a bonus room
 03001300 gPlacementList                   ; data. size=0x14 the lists of the current room
 03001320 gRecordedAction                  ; data. action number for the partner, see docs/player.md
 03001324 gSnow                            ; data. pointer to 0x18 bytes, see docs/level_effects.md
 03001328 gLampPhase                       ; data. moved on by RoomFxLamp_SetLight
-0300132C gLeaderActorIndex               ; data.
+0300132C gLeaderActorIndex                ; data.
 03001330 gPlayerHistoryWrite              ; data.
 03001334 gBubbles                         ; data. pointer to 0x370 bytes
 03001338 gLampX                           ; data.
 0300133C gHurtTimer                       ; data. s16. the Kong blinks and cannot be hit
 03001340 gIceGlint                        ; data. pointer to 0x10 bytes
 03001350 gBgTileAnims                     ; data. size=0x20 4 x 8
-03001370 gPartnerActorIndex              ; data.
+03001370 gPartnerActorIndex               ; data.
 03001374 gPlayerHistory                   ; data. pointer to 0xA28 bytes: 50 x 0x34
 03001378 gBgTileAnimTimers                ; data. pointer
 0300137C gPlayerHistoryRead               ; data.
@@ -158,7 +158,7 @@
 030013F4 gTransition                      ; data. pointer to 0x20 bytes
 030013F8 gRandomSfxTimer                  ; data. frames to the next ship sound
 03001400 gBananaTile                      ; data. u16
-03001404 gFrontend                       ; data. pointer to the frontend work area: 0x344 bytes (US, EU) or 0x360 bytes (JP)
+03001404 gFrontend                        ; data. pointer to the frontend work area: 0x344 bytes (US, EU) or 0x360 bytes (JP)
 03001408 gIntroScene                      ; data. pointer to 0x48 bytes
 03001410 gSndTrackCount                   ; data.
 03001414 gSndMixLength                    ; data. samples per frame
@@ -221,6 +221,9 @@
 03007FA0 gIrqStackTop                     ; data.
 03007FFC gIrqVector                       ; data. read by the BIOS
 080000C0 crt0_Start                       ; arm. IRQ/system stacks, IRQ vector, calls GameMain
+080000FC EnableIrq                        ; arm. unused. clears the CPSR I bit; nothing calls it
+08000114 DisableIrq                       ; arm. unused. sets the CPSR I bit; nothing calls it
+0800012C IrqDispatcher                    ; arm. runs the gIrqTable slot of the highest priority interrupt; InitInterrupts copies it to gIrqDispatcherRam
 0800023C CrtReturn_GameMain               ; calls GameMain, never reached in practice
 08000248 GameMain                         ; WAITCNT = 0x4014, init, RNG seed 0x3407C7A5, then GameLoop
 08000298 InitInterrupts                   ; IRQ table 0x03000E20, dispatcher copied to IWRAM 0x03000210
@@ -1071,9 +1074,13 @@
 080316FC ShipScene_MosaicOff
 0803173C ShipScene_MosaicIn               ; (speed) returns 1 when at its strongest
 080317A8 ShipScene_MosaicOut              ; (speed) returns 1 when gone
+08031820 LinkSio_IrqDispatcher            ; arm. replaces IrqDispatcher during the link: serial first, other interrupts may nest. LinkSio_Init copies it to RAM
+08031958 LinkSio_CopyUpTo16               ; arm. (src, dst, bytes) unrolled halfword copy, run from RAM
+0803196C LinkSio_CopyUpTo16Body           ; local. arm. target of add pc, pc, r2, lsl #3
 080319B4 LinkSio_Copy20                   ; copies 20 bytes, run from IWRAM
 080319C0 SumBytes16                       ; unrolled, at most 16 bytes
 080319CE Unrolled_SumBytesBody            ; local. thumb. target of add pc, r3
+08031A20 LinkSio_IrqHandler               ; serial interrupt of the link driver, called through gLinkSavedIrqs
 08031BC4 gSndArmCodeSize                  ; data. size=0x4 bytes copied to IWRAM by Snd_Init
 08031BC8 SndArm_StartChannel              ; arm. same code as DKC3
 08031C0C SndArm_Mix                       ; arm. DKC3 relative
@@ -1454,6 +1461,7 @@
 08061BD0 GnawtyStalactite_Update          ; class 160
 08061BDC GnawtyStalactite_Destroy         ; class 160
 08061BF8 GnawtyStalactite_StateAppear     ; comes down slowly for 0x40 frames
+08061C20 GnawtyStalactite_StateHang       ; empty, until the boss shakes it loose
 08061C24 GnawtyStalactite_StateFall
 08061C74 GnawtyStalactite_StateBreak
 08061CD8 MasterNecky_CheckHit
@@ -1880,9 +1888,11 @@
 08076138 DKPartner_StateBarrelWalk
 08076248 DKPartner_StateBarrelFall        ; action 0x33
 0807627C DKPartner_StateBarrelJump        ; action 0x30
+080764EC DKPartner_StateBarrelThrow       ; empty. action 0x32
 080764F0 DKPartner_StateRoomEntry
 0807664C DKPartner_StateWait
 080766A4 DKPartner_StateRejoin            ; reappears at the lead with a matching animation, action 0x37
+08076948 DKPartner_StateLeaderFellInPit   ; stays put. action 0x38
 08076950 DKPartner_StateLeaderFellInCart  ; stays put. action 0x39
 0807695C DKPartner_StateWalkTo            ; action 0x3C
 08076A58 DKPartner_StateBonusWallRight    ; actions 0x3E/0x3F
@@ -2106,9 +2116,11 @@
 080827F8 DiddyPartner_StateBarrelWalk
 08082908 DiddyPartner_StateBarrelFall     ; action 0x33
 0808293C DiddyPartner_StateBarrelJump     ; action 0x30
+08082BAC DiddyPartner_StateBarrelThrow    ; empty. action 0x32
 08082BB0 DiddyPartner_StateRoomEntry
 08082D0C DiddyPartner_StateWait
 08082D64 DiddyPartner_StateRejoin         ; reappears at the lead with a matching animation, action 0x37
+0808303C DiddyPartner_StateLeaderFellInPit ; stays put. action 0x38
 08083044 DiddyPartner_StateLeaderFellInCart ; stays put. action 0x39
 08083050 DiddyPartner_StateWalkTo         ; action 0x3C
 0808314C DiddyPartner_StateBonusWallRight ; actions 0x3E/0x3F
@@ -2629,6 +2641,7 @@
 0808FE24 BigToken_Update                  ; class 81, 82, 83, 84
 0808FE48 BigToken_Destroy                 ; class 81, 82, 83, 84
 0808FE4C BigToken_CheckTouch
+0808FE8C BigToken_StateIdle               ; empty
 0808FE90 BigToken_StateCollected
 0808FF20 HalfTire_Init                    ; class 70
 0808FFB8 HalfTire_Update                  ; class 70
@@ -2788,6 +2801,7 @@
 08097660 BonusReward_StateWait
 08097680 BonusReward_StateSpawnPrize      ; clears the enemies first
 08097764 BonusReward_StateWaitForPrize    ; until everything is collected, then the bonus is won
+08097790 BonusReward_StateDone            ; sets gBonusExitEnabled
 0809779C TossedBanana_Init                ; class 202
 08097818 TossedBanana_Update              ; class 202
 08097844 TossedBanana_Destroy             ; class 202
@@ -2814,6 +2828,7 @@
 08099498 RouletteBarrel_StateWin
 080995DC RouletteBarrel_StateWinWait
 08099608 RouletteBarrel_StateLose
+080996BC RouletteBarrel_StateDone         ; sets gBonusExitEnabled
 080996C8 PrizeBanana_Init                 ; class 193
 08099738 PrizeBanana_Update               ; class 193
 08099798 PrizeBanana_Destroy              ; class 193
@@ -2821,6 +2836,7 @@
 08099820 PrizeBunch_Update                ; class 194
 08099880 PrizeBunch_Destroy               ; class 194
 08099898 RoulettePrize_StateFall
+080998E8 RoulettePrize_StateIdle          ; empty
 080998EC SpellSlot_Spawn
 08099998 SpellSlot_LetterTouched
 08099A0C SpellSlot_Find
@@ -2852,6 +2868,7 @@
 0809A430 PickBarrels_StateWin
 0809A57C PickBarrels_StateWinWait
 0809A5A8 PickBarrels_StateLose
+0809A6E8 PickBarrels_StateDone            ; sets gBonusExitEnabled
 0809A6F4 BonusRoomBarrel_Init             ; class 185
 0809A740 BonusRoomBarrel_Update           ; class 185
 0809A744 BonusRoomBarrel_Destroy          ; class 185
@@ -2867,6 +2884,7 @@
 0809A770 Bios_RLUnCompWram                ; same code as DKC3
 0809A774 Bios_SoftResetWithRamReset       ; same code as DKC3
 0809A78C EEPROMConfigure                  ; (4 or 64) kilobits
+0809A7D0 EepromTimerIntr                  ; counts gEepromTimerTicks down, then sets gEepromTimedOut
 0809A7F4 SetEepromTimerIntr
 0809A82C StartEepromTimer
 0809A8B4 StopEepromTimer
@@ -2895,11 +2913,405 @@
 0809AC70 memcpy                           ; same code as DKC3
 0809ACD0 RandomFar                        ; Thumb to ARM
 0809ACD4 RandomFar_Jump                   ; local. arm.
+0809B8BC gStrSaveSlotMarker               ; data. "D117", start of a used save slot
+0809B8C4 gStrSaveGlobalMarker             ; data. "G120", start of the global save block
+0809B8CC gReciprocals                     ; data. size=0x408 u16. 0x10000 / n for scaled sprites; no entry for 0 and 1
+0809BCD4 gStrLinkFishing                  ; data. "DKC1_FISH", sent to the other machine
+0809BCE0 gStrLinkDancing                  ; data. "DKC1_DANCING"
+0809BCF0 gFmtDanceNumber                  ; data. "%d"
+0809BCF4 gStrLevelHidden                  ; data. "????????????", level select of the time attack
+0809BD04 gStrScoreZero                    ; data. "0000000"
+0809BD0C gStrMaxScore                     ; data. "MAX SCORE", only in Europe
+0809BD18 gStrTimeZero                     ; data. "0:00"
+0809BD20 gStr5000                         ; data. "5000"
+0809BD28 gStrSlotColon                    ; data. ":"
+0809BD2C gStrSlotPercent                  ; data. "%"
+0809BD30 gStrSlotNoTime                   ; data. "--:--"
+0809BD38 gStrSlotNoPercent                ; data. "---"
+0809BD3C gStrSlot1                        ; data. "1"
+0809BD40 gStrSlot2                        ; data. "2"
+0809BD44 gStrSlot3                        ; data. "3"
+0809BD48 gStrSaveGlobalNew                ; data. "G120", written by SaveGlobal_Clear
+0809BD50 gFmtPictureCount                 ; data. "%d/%d"
+0809BD5C gSndBuffersA                     ; data. 2 pointers, output buffers while gSndBufferToggle is 0
+0809BD64 gSndBuffersB                     ; data. 2 pointers, output buffers otherwise
+0809BD6C gSndMusicChannelsSize            ; data. u32, 0xF00: 16 tracks of 6 channels
+0809BD70 gSndMusicTrackSize               ; data. u32, 0xF0: 6 channels of 0x28 bytes
+0809BD74 gSndSfxChannelsSize              ; data. u32, 200: 5 channels
+0809BD78 gSndSfxChannelCount              ; data. u32, 5
+0809BD80 gSndMusicTrackChannels           ; data. u32, 6
+0809BD88 gStrLevelMark                    ; data. "!", after a level name on the map
+0809BD8C gStrTeamScoreZero                ; data. "0000000000"
+0809BD98 gStrMapColon                     ; data. ":"
+0809BD9C gStrMapPercent                   ; data. "%"
+0809BDA0 gStrMapSpace                     ; data. " "
+0809BDA4 gStrComboZero                    ; data. "X0000000"
+0809BDB0 gStrDanceGo                      ; data. "GO"
+0809BDB4 gStrDanceScoreZero               ; data. " 0000000"
+0809BDBE gDanceStepKeys                   ; data. size=0x26 u16 key masks: sets of 3, 3, 5 and 8 keys. gDanceStepSets points in here
+0809BDE4 gDanceGfxCosts                   ; data. 4 x u8, whether a dancer counts towards the 2 loads per frame
+0809BDE8 gDanceGfxNone                    ; data. 3 x s32, -1
+0809BDF4 gStrPageOf19                     ; data. "/19"
+0809BDF8 gStrBonusOf3                     ; data. "3/3", digits replaced
+0809BDFC gStrStatsNameHidden              ; data. "????????????"
+0809BE0C gStrStatsBonusHidden             ; data. "?/?"
+0809BE10 gStrStatsHidden3                 ; data. "???"
+0809BE14 gStrStatsHidden8                 ; data. "????????"
+0809BE20 gLinkIrqSlots                    ; data. 14 x s8. interrupt number to slot in gLinkSavedIrqs, whose order differs from gIrqTable
+0809BE30 gCreditsQuickLines               ; data. size=0xD4 u8 per credits line, 1 = the next line follows after a quarter of the delay
+0809BF04 gCastBadGuys                     ; data. size=0x3B8 28-byte records for the character parade
+0809C2BC gCastBadGuys2                    ; data. size=0x1DC second part
+0809C498 gCastBosses                      ; data. size=0xC4
+0809C55C gCastGoodGuys                    ; data. size=0x8C
+0809C5E8 gCastGoodGuys2                   ; data. size=0x38 second part
+0809C620 gFmtEndTimeHours                 ; data. "%d:"
+0809C624 gFmtEndNumber                    ; data. "%d"
+0809C628 gStrEndPercent                   ; data. "%"
+0809C62C gEnemySensorGroupCount           ; data. u32, 1. length of gEnemySensorGroups
+0809C630 gStrExcitement                   ; data. "!"
+0809C634 gFishSensorGroupCount            ; data. u32, 2. length of gFishSensorGroups
+0809C638 gStrFishingStart                 ; data. "START"
+0809C63E gLinkPowerTiles                  ; data. 6 x u16 map entries of the power gauge
+0809C64C gStrFishingScore                 ; data. "0000000"; the label comes from the text archive
+0809C654 gStrFishingLevel                 ; data. "00"
+0809C658 gStrFishingPoints                ; data. "000000"
+0809C660 gStrFishingRival                 ; data. newline, "0000000"
+0809C66C gStrEepromVersion                ; data. "EEPROM_V122", library marker
+0809C678 gEepromType4K                    ; data. {512 bytes, 0x40 blocks, wait state, 6 address bits}
+0809C684 gEepromType64K                   ; data. {0x2000 bytes, 0x400 blocks, wait state, 14 address bits}
+0809C690 gEepromWriteTimeout              ; data. 3 x u16: 10 ticks, timer reload 0xFFBD, control 0xC2
 0809C7F0 gResourceDir                     ; data. 9 archive type offsets
 0809C814 gResourceBase                    ; data.
+0855A32C gPowersOf10                      ; data. 5 x u32, 100000 down to 10
 0855A340 gSineTable                       ; data.
+0855A540 gBgSizes                         ; data. 4 x {width shift, height shift, map bytes, 0}
 0855A560 gRoomTable                       ; data. 195 records of 0x60 bytes
+0855EE84 gObjWidths                       ; data. 12 x s8, by shape and size
+0855EE90 gObjHeights                      ; data. 12 x u8, by shape and size
 0855EE9C gBoxShapeTests                   ; data. 16 range tests, indexed by a placement's top 5 flag bits
+0855EEDC gHopHigh                         ; data. hop type 1. {s16 y speed, s16 gravity, s32, s32}
+0855EEE8 gHopLow                          ; data. hop type 0, same layout
+0855EEF4 gHopMixed                        ; data. hop types 2 and 3: low, high, low
 0855EF18 gHitboxDefs                      ; data. 4 x s16 each
 0855F37C gActorClasses                    ; data. size=0x1938 269 records of 24 bytes
 08560EC8 gFrontendLevelList               ; data. 12-byte records
+08561054 gSoundPlayerSongs                ; data. size=0x130 38 x {s16 song, s16 title text, u32}
+08561184 gNameEntryKeys                   ; data. size=0x2E8 31 x 24 bytes: character, text, 4 neighbours, x, y
+0856146C gCheatCodes                      ; data. size=0x30 3 x 8 key masks
+0856149C gFishingDefaultScores            ; data. 5 x u32
+085614B0 gFishingDefaultNames             ; data. 5 x char[4]
+085614C4 gFishingDefaultLevels            ; data. 5 x u32
+085614D8 gDanceDefaultScores              ; data. 6 x u32, one per world
+085614F0 gDanceDefaultNames               ; data. 6 x char[4]
+08561508 gRoomOrder                       ; data. size=0xD0 104 x s16
+085615D8 gLevelBonuses                    ; data. size=0x18C 33 x {s32 level, s16 *rooms, s16 count, s16 first}
+08561764 gFontGlyphsB                     ; data. 224 x {s16 position, u8 width, pad}
+08561AE4 gFontGlyphsA                     ; data. 224 x {s16 position, u8 width, pad}
+08561E64 gTextSpriteSizes                 ; data. 28 x 16 bytes
+08562294 gSfxTable                        ; data. 245 pointers
+08562668 gSongTable                       ; data. 39 pointers to song headers
+087FB7D4 gWorlds                          ; data. size=0x54 7 x {node list, node count, map path entry}
+087FC174 gDanceStepLists                  ; data. a step list per world
+087FC18C gDanceStepSets                   ; data. per world {keys, count} in gDanceStepKeys, for the endless and two-player games
+087FC1BC gScrapbookPages                  ; data. size=0x3DC 19 pages of 0x34 bytes: room, picture count, 6 x {number, corners, flag}
+087FC598 gCrankyHints                     ; data. size=0x128 37 x {u8 world, u8, u8 level, u8, s16 text, s16}
+087FC6C0 gSquawksBobX                     ; data. 14 x s8
+087FC6CE gSquawksBobY                     ; data. 14 x s8
+087FC6DC gSquawksLanternBob               ; data. s8 per step, lantern beam height
+087FC884 gSeqRambiWait                    ; data.
+087FC88C gSeqRambiIdle                    ; data.
+087FC894 gSeqRambiWalk                    ; data.
+087FC89C gSeqRambiRun                     ; data.
+087FC8A4 gSeqRambiTurn                    ; data.
+087FC8AC gSeqRambiJump                    ; data.
+087FC8B4 gSeqRambiLand                    ; data.
+087FC8BC gSeqRambiCharge                  ; data.
+087FC8C4 gSeqRambiBlasted                 ; data.
+087FC8CC gSeqExpressoWait                 ; data.
+087FC8D4 gSeqExpressoIdle                 ; data.
+087FC8DC gSeqExpressoWalk                 ; data.
+087FC8E4 gSeqExpressoWalkStart            ; data.
+087FC8EC gSeqExpressoStop                 ; data.
+087FC8F4 gSeqExpressoJump                 ; data.
+087FC8FC gSeqExpressoLand                 ; data.
+087FC904 gSeqExpressoBlasted              ; data.
+087FC90C gSeqExpressoGlideStart           ; data.
+087FC914 gSeqExpressoGlide                ; data.
+087FC91C gSeqEnguardeSwim                 ; data.
+087FC924 gSeqEnguardeTurn                 ; data.
+087FC92C gSeqEnguardeStab                 ; data.
+087FC934 gSeqEnguardeBlasted              ; data.
+087FC93C gSeqWinkyWait                    ; data.
+087FC944 gSeqWinkyIdle                    ; data.
+087FC954 gSeqWinkyJump                    ; data.
+087FC95C gSeqWinkyLand                    ; data.
+087FC964 gSeqWinkyBlasted                 ; data.
+087FC96C gSeqWinkyHop                     ; data.
+087FC974 gSeqWinkyHopLand                 ; data.
+087FC97C gSeqWinkyWalkOut                 ; data.
+087FC984 gSeqSquawksTurn                  ; data.
+087FC98C gSeqSquawksFly                   ; data.
+087FCA8C gSeqBarrelDKPickUp               ; data. the barrel while carried
+087FCA94 gSeqBarrelDKIdle                 ; data. the barrel while carried
+087FCA9C gSeqBarrelDKWalkStart            ; data. the barrel while carried
+087FCAA4 gSeqBarrelDKWalk                 ; data. the barrel while carried; two more sequences follow that nothing uses
+087FCABC gSeqVineBarrelDKPickUp           ; data. the barrel while carried
+087FCAC4 gSeqVineBarrelDKIdle             ; data. the barrel while carried
+087FCACC gSeqVineBarrelDKWalkStart        ; data. the barrel while carried
+087FCAD4 gSeqVineBarrelDKWalk             ; data. the barrel while carried; two more sequences follow that nothing uses
+087FCAEC gSeqSteelKegDKPickUp             ; data. the barrel while carried
+087FCAF4 gSeqSteelKegDKIdle               ; data. the barrel while carried
+087FCAFC gSeqSteelKegDKWalkStart          ; data. the barrel while carried
+087FCB04 gSeqSteelKegDKWalk               ; data. the barrel while carried; two more sequences follow that nothing uses
+087FCB1C gSeqTntBarrelDKPickUp            ; data. the barrel while carried
+087FCB24 gSeqTntBarrelDKIdle              ; data. the barrel while carried
+087FCB2C gSeqTntBarrelDKWalkStart         ; data. the barrel while carried
+087FCB34 gSeqTntBarrelDKWalk              ; data. the barrel while carried; two more sequences follow that nothing uses
+087FCB4C gSeqDKBarrelDKPickUp             ; data. the barrel while carried
+087FCB54 gSeqDKBarrelDKIdle               ; data. the barrel while carried
+087FCB5C gSeqDKBarrelDKWalkStart          ; data. the barrel while carried
+087FCB64 gSeqDKBarrelDKWalk               ; data. the barrel while carried; two more sequences follow that nothing uses
+087FCC54 gSeqBarrelDiddyPickUp            ; data. the barrel while carried
+087FCC5C gSeqBarrelDiddyIdle              ; data. the barrel while carried
+087FCC64 gSeqBarrelDiddyWalkStart         ; data. the barrel while carried
+087FCC6C gSeqBarrelDiddyWalk              ; data. the barrel while carried; two more sequences follow that nothing uses
+087FCC84 gSeqVineBarrelDiddyPickUp        ; data. the barrel while carried
+087FCC8C gSeqVineBarrelDiddyIdle          ; data. the barrel while carried
+087FCC94 gSeqVineBarrelDiddyWalkStart     ; data. the barrel while carried
+087FCC9C gSeqVineBarrelDiddyWalk          ; data. the barrel while carried; two more sequences follow that nothing uses
+087FCCB4 gSeqSteelKegDiddyPickUp          ; data. the barrel while carried
+087FCCBC gSeqSteelKegDiddyIdle            ; data. the barrel while carried
+087FCCC4 gSeqSteelKegDiddyWalkStart       ; data. the barrel while carried
+087FCCCC gSeqSteelKegDiddyWalk            ; data. the barrel while carried; two more sequences follow that nothing uses
+087FCCE4 gSeqTntBarrelDiddyPickUp         ; data. the barrel while carried
+087FCCEC gSeqTntBarrelDiddyIdle           ; data. the barrel while carried
+087FCCF4 gSeqTntBarrelDiddyWalkStart      ; data. the barrel while carried
+087FCCFC gSeqTntBarrelDiddyWalk           ; data. the barrel while carried; two more sequences follow that nothing uses
+087FCD14 gSeqDKBarrelDiddyPickUp          ; data. the barrel while carried
+087FCD1C gSeqDKBarrelDiddyIdle            ; data. the barrel while carried
+087FCD24 gSeqDKBarrelDiddyWalkStart       ; data. the barrel while carried
+087FCD2C gSeqDKBarrelDiddyWalk            ; data. the barrel while carried; two more sequences follow that nothing uses
+087FCD44 gDumbDrumStates                  ; data. size=0xA8 42 state functions in order
+087FCDEC gVeryGnawtyJumps                 ; data. 5 x {s32 x speed, y speed, gravity}, one per hit
+087FCE28 gReallyGnawtyJumps               ; data. same layout
+087FCE88 gSeqCrateWinkyBreak              ; data. 12 bytes: two animations in one
+087FCE94 gSeqCrateExpressoBreak           ; data.
+087FCEA0 gSeqCrateRambiBreak              ; data.
+087FCEAC gSeqCrateEnguardeBreak           ; data.
+087FCEB8 gSeqCrateEmptyBreak              ; data. the crate no room uses
+087FCEC4 gDKPickUpBarrelX                 ; data. s8 per frame of animation 0x1B, where the carried barrel sits
+087FCED0 gDKPickUpBarrelY                 ; data.
+087FCEDC gDKCarryIdleBarrelX              ; data. animation 0x1C
+087FCEE0 gDKCarryIdleBarrelY              ; data.
+087FCEE4 gDKCarryWalkBarrelX              ; data. animation 0x1D
+087FCEFD gDKCarryWalkBarrelY              ; data.
+087FCF16 gDKThrowBarrelX                  ; data. animation 0x1E
+087FCF23 gDKThrowBarrelY                  ; data.
+087FCF30 gDiddyCarryIdleBarrelX           ; data. s8 per frame of animation 0x19
+087FCF35 gDiddyCarryIdleBarrelY           ; data.
+087FCF3A gDiddyCarryWalkBarrelX           ; data. animation 0x1A
+087FCF4D gDiddyCarryWalkBarrelY           ; data.
+087FCF60 gDiddyThrowBarrelX               ; data. animation 0x1B
+087FCF6E gDiddyThrowBarrelY               ; data.
+087FD474 gSeqDKSwitchOther                ; data. as the partner in the other Kong's switch
+087FD47C gSeqDKSwitchOtherEnd             ; data.
+087FD484 gSeqDKSwitch                     ; data. leaders change places
+087FD48C gSeqDKSwitchEnd                  ; data.
+087FD494 gSeqDKIdle                       ; data.
+087FD49C gSeqDKIdleFidget                 ; data. 12 bytes: two animations in one
+087FD4A8 gSeqDKCrouchStart                ; data.
+087FD4B0 gSeqDKCrouch                     ; data.
+087FD4B8 gSeqDKRoll                       ; data.
+087FD4C0 gSeqDKJump                       ; data.
+087FD4C8 gSeqDKRopeJump                   ; data.
+087FD4D0 gSeqDKSwingJump                  ; data.
+087FD4D8 gSeqDKRollJump                   ; data. jump out of animation 4
+087FD4E0 gSeqDKRunJump                    ; data. jump out of animation 5
+087FD4E8 gSeqDKCrouchJump                 ; data. jump out of animation 8
+087FD4F0 gSeqDKJumpLand                   ; data.
+087FD4F8 gSeqDKTeeterStart                ; data. at an edge
+087FD500 gSeqDKTeeter                     ; data.
+087FD508 gSeqDKGroundSlap                 ; data.
+087FD510 gSeqDKBall                       ; data. curled up
+087FD518 gSeqDKDie                        ; data.
+087FD520 gSeqDKDieFall                    ; data.
+087FD528 gSeqDKDieLand                    ; data.
+087FD530 gSeqDKDieLie                     ; data.
+087FD538 gSeqDKBlasted                    ; data. out of a barrel
+087FD540 gSeqDKSlipStart                  ; data. 12 bytes: two animations in one
+087FD54C gSeqDKSlip                       ; data.
+087FD554 gSeqDKBounce                     ; data. off an enemy
+087FD55C gSeqDKBounceLand                 ; data.
+087FD564 gSeqDKTireBounce                 ; data.
+087FD56C gSeqDKTireBounceLand             ; data.
+087FD574 gSeqDKTireJump                   ; data.
+087FD57C gSeqDKTireJumpLand               ; data.
+087FD584 gSeqDKRambiIdle                  ; data.
+087FD58C gSeqDKRambiWalk                  ; data.
+087FD594 gSeqDKRambiRun                   ; data.
+087FD59C gSeqDKRambiTurn                  ; data.
+087FD5A4 gSeqDKRambiJump                  ; data.
+087FD5AC gSeqDKRambiLand                  ; data.
+087FD5B4 gSeqDKRambiJumpReversed          ; data.
+087FD5BC gSeqDKRambiLandReversed          ; data.
+087FD5C4 gSeqDKRambiCharge                ; data.
+087FD5CC gSeqDKDismountJump               ; data.
+087FD5D4 gSeqDKDismountLand               ; data.
+087FD5DC gSeqDKRambiBlasted               ; data.
+087FD5E4 gSeqDKExpressoIdle               ; data.
+087FD5EC gSeqDKExpressoWalk               ; data.
+087FD5F4 gSeqDKExpressoJump               ; data.
+087FD5FC gSeqDKExpressoLand               ; data.
+087FD604 gSeqDKExpressoJumpReversed       ; data.
+087FD60C gSeqDKExpressoLandReversed       ; data.
+087FD614 gSeqDKExpressoBlasted            ; data.
+087FD61C gSeqDKExpressoGlide              ; data.
+087FD624 gSeqDKEnguardeSwim               ; data.
+087FD62C gSeqDKEnguardeTurn               ; data.
+087FD634 gSeqDKEnguardeStab               ; data.
+087FD63C gSeqDKEnguardeStabReversed       ; data.
+087FD644 gSeqDKEnguardeBlasted            ; data.
+087FD64C gSeqDKWinkyIdle                  ; data.
+087FD654 gSeqDKWinkyJump                  ; data.
+087FD65C gSeqDKWinkyLand                  ; data.
+087FD664 gSeqDKWinkyJumpReversed          ; data.
+087FD66C gSeqDKWinkyLandReversed          ; data.
+087FD674 gSeqDKWinkyBlasted               ; data.
+087FD67C gSeqDKWinkyHop                   ; data.
+087FD684 gSeqDKWinkyHopLand               ; data.
+087FD68C gSeqDKWinkyHopReversed           ; data.
+087FD694 gSeqDKWinkyHopLandReversed       ; data.
+087FD69C gSeqDKWinkyWalkOut               ; data.
+087FD6A4 gSeqDKWin                        ; data.
+087FD6AC gSeqDKLose                       ; data.
+087FD6B4 gSeqDKBarrelPickUp               ; data.
+087FD6BC gSeqDKBarrelGone                 ; data. the carried barrel broke or was put down
+087FD6C4 gSeqDKBarrelIdle                 ; data.
+087FD6CC gSeqDKBarrelWalkStart            ; data.
+087FD6D4 gSeqDKBarrelWalk                 ; data.
+087FD6DC gSeqDKBarrelJump                 ; data.
+087FD6E4 gSeqDKBarrelLand                 ; data.
+087FD6EC gSeqDKBarrelTireBounce           ; data.
+087FD6F4 gSeqDKBarrelTireBounceLand       ; data.
+087FD6FC gSeqDKBarrelTireJump             ; data.
+087FD704 gSeqDKBarrelTireJumpLand         ; data.
+087FD70C gSeqDKBarrelThrow                ; data.
+087FD714 gSeqDKStandOnObject              ; data. unused state
+087FD71C gSeqDKLost                       ; data. the last Kong in a boss or bonus loss
+087FDBD0 gSeqDiddySwitchOther             ; data. as the partner in the other Kong's switch
+087FDBD8 gSeqDiddySwitchOtherEnd          ; data.
+087FDBE0 gSeqDiddySwitch                  ; data. leaders change places
+087FDBE8 gSeqDiddySwitchEnd               ; data.
+087FDBF0 gSeqDiddyIdle                    ; data.
+087FDBF8 gSeqDiddyIdleFidget              ; data. 12 bytes: two animations in one
+087FDC04 gSeqDiddyCrouchStart             ; data.
+087FDC0C gSeqDiddyCrouch                  ; data.
+087FDC14 gSeqDiddyRoll                    ; data.
+087FDC1C gSeqDiddyJump                    ; data.
+087FDC24 gSeqDiddyRopeJump                ; data.
+087FDC2C gSeqDiddySwingJump               ; data.
+087FDC34 gSeqDiddyRollJump                ; data. jump out of animation 4
+087FDC3C gSeqDiddyRunJump                 ; data. jump out of animation 5
+087FDC44 gSeqDiddyCrouchJump              ; data. jump out of animation 8
+087FDC4C gSeqDiddyJumpLand                ; data.
+087FDC54 gSeqDiddyTeeterStart             ; data. at an edge
+087FDC5C gSeqDiddyTeeter                  ; data.
+087FDC64 gSeqDiddyBall                    ; data. curled up
+087FDC6C gSeqDiddyDie                     ; data.
+087FDC74 gSeqDiddyDieFall                 ; data.
+087FDC7C gSeqDiddyDieLand                 ; data.
+087FDC84 gSeqDiddyDieLie                  ; data.
+087FDC8C gSeqDiddyBlasted                 ; data. out of a barrel
+087FDC94 gSeqDiddySlipStart               ; data. 12 bytes: two animations in one
+087FDCA0 gSeqDiddySlip                    ; data.
+087FDCA8 gSeqDiddyBounce                  ; data. off an enemy
+087FDCB0 gSeqDiddyBounceLand              ; data.
+087FDCB8 gSeqDiddyTireBounce              ; data.
+087FDCC0 gSeqDiddyTireBounceLand          ; data.
+087FDCC8 gSeqDiddyTireJump                ; data.
+087FDCD0 gSeqDiddyTireJumpLand            ; data.
+087FDCD8 gSeqDiddyRambiIdle               ; data.
+087FDCE0 gSeqDiddyRambiWalk               ; data.
+087FDCE8 gSeqDiddyRambiRun                ; data.
+087FDCF0 gSeqDiddyRambiTurn               ; data.
+087FDCF8 gSeqDiddyRambiJump               ; data.
+087FDD00 gSeqDiddyRambiLand               ; data.
+087FDD08 gSeqDiddyRambiJumpReversed       ; data.
+087FDD10 gSeqDiddyRambiLandReversed       ; data.
+087FDD18 gSeqDiddyRambiCharge             ; data.
+087FDD20 gSeqDiddyDismountJump            ; data.
+087FDD28 gSeqDiddyDismountLand            ; data.
+087FDD30 gSeqDiddyRambiBlasted            ; data.
+087FDD38 gSeqDiddyExpressoIdle            ; data.
+087FDD40 gSeqDiddyExpressoWalk            ; data.
+087FDD48 gSeqDiddyExpressoJump            ; data.
+087FDD50 gSeqDiddyExpressoLand            ; data.
+087FDD58 gSeqDiddyExpressoJumpReversed    ; data.
+087FDD60 gSeqDiddyExpressoLandReversed    ; data.
+087FDD68 gSeqDiddyExpressoBlasted         ; data.
+087FDD70 gSeqDiddyExpressoGlide           ; data.
+087FDD78 gSeqDiddyEnguardeSwim            ; data.
+087FDD80 gSeqDiddyEnguardeTurn            ; data.
+087FDD88 gSeqDiddyEnguardeStab            ; data.
+087FDD90 gSeqDiddyEnguardeStabReversed    ; data.
+087FDD98 gSeqDiddyEnguardeBlasted         ; data.
+087FDDA0 gSeqDiddyWinkyIdle               ; data.
+087FDDA8 gSeqDiddyWinkyJump               ; data.
+087FDDB0 gSeqDiddyWinkyLand               ; data.
+087FDDB8 gSeqDiddyWinkyJumpReversed       ; data.
+087FDDC0 gSeqDiddyWinkyLandReversed       ; data.
+087FDDC8 gSeqDiddyWinkyBlasted            ; data.
+087FDDD0 gSeqDiddyWinkyHop                ; data.
+087FDDD8 gSeqDiddyWinkyHopLand            ; data.
+087FDDE0 gSeqDiddyWinkyHopReversed        ; data.
+087FDDE8 gSeqDiddyWinkyHopLandReversed    ; data.
+087FDDF0 gSeqDiddyWinkyWalkOut            ; data.
+087FDDF8 gSeqDiddyWin                     ; data.
+087FDE00 gSeqDiddyLose                    ; data.
+087FDE08 gSeqDiddyBarrelPickUp            ; data.
+087FDE10 gSeqDiddyBarrelGone              ; data. the carried barrel broke or was put down
+087FDE18 gSeqDiddyBarrelIdle              ; data.
+087FDE20 gSeqDiddyBarrelWalkStart         ; data.
+087FDE28 gSeqDiddyBarrelWalk              ; data.
+087FDE30 gSeqDiddyBarrelJump              ; data.
+087FDE38 gSeqDiddyBarrelLand              ; data.
+087FDE40 gSeqDiddyBarrelTireBounce        ; data.
+087FDE48 gSeqDiddyBarrelTireBounceLand    ; data.
+087FDE50 gSeqDiddyBarrelTireJump          ; data.
+087FDE58 gSeqDiddyBarrelTireJumpLand      ; data.
+087FDE60 gSeqDiddyBarrelThrow             ; data.
+087FDE68 gSeqDiddyStandOnObject           ; data. unused state
+087FDE70 gSeqDiddyLost                    ; data. the last Kong in a boss or bonus loss
+087FDE78 gOilDrumStatesBurn               ; data. state functions, 0 ends the list: always burning
+087FDE80 gOilDrumStatesFlicker            ; data. ignite, burn, go out, off
+087FDE94 gOilDrumStatesPulse              ; data. ignite, shrink and grow twice, burn, go out, off
+087FDEB8 gEnemySensorGroups               ; data. {1}
+087FDEBC gKingKRoolStates                 ; data. size=0x11C 71 state functions in order
+087FDFD8 gCannonballColumnsA              ; data. 9 x s32, left to right
+087FDFFC gCannonballColumnsB              ; data. 17 x s32, right to left and back
+087FE040 gCannonballColumnsC              ; data. 25 x s32, left to right, back and again
+087FE0A4 gMankyKongThrowOffsets           ; data. {s16 x, s16 y} of the barrel per frame
+087FE0E8 gMineCartSlopeAccel              ; data. 18 x s8, by tilt
+087FE0FA gMineCartSlopeSpeed              ; data. s16 speed limit, by tilt
+087FE11C gRopeBoxes                       ; data. 31 frames of 0x34 bytes: {s16 count, s16, 4 x s16 per box}
+087FE76C gRopeEndOffsets0                 ; data. 31 x {s16 x, s16 y}, rope type 0
+087FE7E8 gRopeEndOffsetsFE                ; data. {s16 x, s16 y} per frame, rope type 0xFE
+087FE8B4 gSeqHalfTireBounce               ; data.
+087FE8BC gSeqTireBounce                   ; data. 12 bytes: two parts
+087FE8C8 gFishSensorGroups                ; data. {0x45, 0x46}
+087FE8D0 gFishComboTimeFactors            ; data. 10 x u32 in 8.8, by number of one kind
+087FE8F8 gFishComboPointFactors           ; data. 10 x u32 in 8.8
+087FE920 gFishingLevelGoals               ; data. 30 x u32, points for the next level
+087FE998 gFishingLevelBonusTime           ; data. 30 x u32 frames, added on a new level
+087FEF3C gFishingLevelFish                ; data. 30 pointers to 11 x s32, the chance of each kind
+087FEFB4 gFishValues                      ; data. size=0x60 12 x {s32 points, s32 time}, see docs/fishing.md
+087FF1C4 gTimeChallengeRewards            ; data. reward list, gGameState+0x68 points here
+087FF1E4 gFishingKomboPoints              ; data. 5 x u32
+087FF1F8 gFishingChallenges               ; data. size=0x360 6 records of 0x90 bytes
+087FF558 gRouletteBarrelAPrizes           ; data. 4 x {u16 bank, u16 animation, s16 -1 or palette, s16 x, s16 y, u16 prize class}
+087FF588 gRouletteBarrelBPrizes           ; data.
+087FF5B8 gRouletteBarrelCPrizes           ; data.
+087FF5E8 gRouletteBarrelDPrizes           ; data.
+087FF618 gRouletteBarrelEPrizes           ; data. 5 prizes
+087FF654 gRouletteBarrelFPrizes           ; data.
+087FF750 gSpellWords                      ; data. size=0x54 7 x {letters, count, prize class}

@@ -36,7 +36,7 @@ bytes later).
 
 ## Points
 
-Values per catch in the free games, from the table at `0x087F24E4`. It is the same in all three versions.
+Values per catch in the free games, from `gFishValues` (`0x087F24E4`). It is the same in all three versions.
 
 | Catch | Points | Time in frames |
 |---|---|---|
@@ -56,7 +56,7 @@ the first other small fish of the throw and makes its combo longer.
 
 The point rules were tested in the US version by writing catches into memory and letting the hook land: 1, 2, 3 and 9
 Chomps gave 2000, 12000, 24000 and 288000. The time values come from the table only. The six challenges use their own
-values, in records of `0x90` bytes at `0x087F2728`.
+values, in records of `0x90` bytes in `gFishingChallenges` (`0x087F2728`).
 
 ## The two-player game
 

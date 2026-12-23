@@ -71,7 +71,7 @@ and jumps off. The state does not move the Kong along with the object.
 
 ## Functions nothing uses
 
-44 functions are never called in any version, and no pointer to them was found. Their comment in `symbols/<ver>.sym` starts
+46 functions are never called in any version, and no pointer to them was found. Their comment in `symbols/<ver>.sym` starts
 with `unused.`. Two of them are helpers that only another unused function calls.
 
 | Group | Functions |
@@ -83,10 +83,17 @@ with `unused.`. Two of them are helpers that only another unused function calls.
 | Kongs | `Player_IsStandingOnObject`, `Partner_IsCrouching`, `Partner_IsJumping`, `PlayerHistory_StepBack`, and five spare copies of `StateJump` for each partner |
 | Checkpoints and bonus counters | `LevelBonus_FindRoom`, `Checkpoint_IsBehindReached`, `Checkpoint_IsBeyondSaved` |
 | Sound | `LoopSfx_ResetPitch`, `LoopSfx_WobblePitch`, `LoopSfx_Clear`, `Snd_SetTempo`, `Sfx_PlayB` |
+| Interrupts | `EnableIrq`, `DisableIrq` |
 | Text and link cable | `TextSprite_Measure`, `LinkSio_CheckEcho` |
 
 Three more functions run but do nothing: `Heap_Check`, `Heap_CheckBlock` and `StackGuard_Check`. Their bodies are empty, so
 they look like debug checks that were compiled out.
+
+## Animation data nothing uses
+
+After each walking sequence for a carried barrel (`gSeqBarrelDKWalk` and the nine others) come two more sequences of four or five
+steps that no code refers to. The Kongs' barrel jump and landing have about as many steps, so they may be meant for those, but
+that is a guess. One more sequence without a user, 12 steps long, follows `gSeqWinkyIdle`.
 
 ## Variables nothing reads
 

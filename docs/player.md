@@ -32,13 +32,15 @@ terrain, and calls `Player_ResolveContacts`. That function is one large switch o
 | `+0x18`, `+0x1C`, `+0x20` | x speed, y speed, gravity |
 | `+0x30`, `+0x32` | keys held, keys newly pressed |
 | `+0x38` | under water |
-| `+0x3C` | animation sequence |
+| `+0x3C` | animation sequence, see [data.md](data.md#animation-sequences) |
 | `+0x54` | jump buffer |
 | `+0x60` | last barrel entered |
 | `+0x70` | rope |
 | `+0x88` | mine cart |
 | `+0xA0`, `+0xA4` | barrel in reach, barrel carried |
 | `+0xF8`, `+0xFC`, `+0x100` | ridden animal: actor, serial, class |
+| `+0xEC`, `+0xEE` | on a tire: low bounce, high bounce |
+| `+0x104` | the Kong faces the other way than the ridden animal |
 | `+0x138` | keys are overridden for one update (`Player_OverrideKeys`) |
 
 Ridden animals are classes `0xD4` Rambi, `0xD5` Winky, `0xD6` Expresso and `0xD7` Enguarde. Each has its own set of player
@@ -48,7 +50,8 @@ states. `gGameState + 0x34` remembers the animal between rooms.
 
 The leader records its position and an action number into a history buffer (`Player_RecordAction`, `PlayerHistory_Push`).
 The partner reads the same buffer a little later, and `Partner_ReplaySnapshot` turns the action into one of his own states
-through a jump table at `0x080736BC`.
+through a jump table at `0x080736BC`. For action `0x32` (throwing a barrel) the partner state is
+empty, and for `0x38` (fell into a pit) it only sets his x speed to 0.
 
 | Action | Leader is doing |
 |---|---|

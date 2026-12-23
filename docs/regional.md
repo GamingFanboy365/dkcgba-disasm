@@ -57,15 +57,21 @@ Found by comparing the sizes of named functions, then reading the ones below.
 | File select commands | drawn once by `FileSelect_Init` | own function, `FileSelect_CreateCommandText`, because a language change redraws them | same as US |
 | 16-bit text | none | none | `Text_DrawGlyphWideA`, `Text_DrawGlyphWideB`, `Text_CopyGlyphWide`, and lookup tables from bytes and back |
 | Save slot | layout in [ram.md](ram.md#save-data) | fields in another order | same as EU |
+| Save markers | `D117`, `G120` | `D118`, `G121` | same as EU |
 | Score numbers for enemies defeated in a row | 13 at once | 20 | 20 |
 | `memset` | not linked in | not linked in | linked in |
 | Thrown junk in two-player fishing | lands after 82 frames, hits within 25 pixels | 55 frames, 40 pixels | 55 frames, 40 pixels |
+| Zero score of the fishing game | `Score 0000000`, `Level 00`, `YOU` built into the code | only the digits; the words come from the text archive | same as US |
+| Font tables | font A has no Á, Í, Ñ, Ó or Ú | added | same as US |
 | Banners in the fishing game | one set | chosen by language | one set |
 
 `FileSelect_Update`, `PauseMenu_Update`, `StatsPage_Update` and the DK Attack screens also differ in size. Those were not read
 line by line.
 
 The three button codes are the same everywhere, and so is the score table of the fishing game.
+
+The tables for enemies, bosses, fish, bonus games and animations hold the same values everywhere (pointers aside). Cranky's hints use text numbers
+that are one lower in Europe.
 
 All variables have the same addresses in the three versions. Three work areas differ in size: `gDefeatChain`, `gFrontend` (larger in
 Japan) and `gFishing` (4 bytes more in Japan).
