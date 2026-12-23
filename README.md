@@ -17,9 +17,9 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 <!-- progress:start -->
 | Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | RAM addresses named | ROM addresses named | Structure offsets named | Progress (named) |
 |---------|-----------------------|---------------------------|----------------------|-----------------|---------------------|---------------------|-------------------------|------------------|
-| USA (A5NE) | yes | 75.7% | 99.9% | 2617 / 2617 | 256 / 256 | 1264 / 1264 | 98.9% | 100.00% |
-| Europe (A5NP) | yes | 75.8% | 99.9% | 2620 / 2620 | 256 / 256 | 1289 / 1289 | 98.9% | 100.00% |
-| Japan (A5NJ) | yes | 75.8% | 99.9% | 2626 / 2626 | 256 / 256 | 1269 / 1269 | 98.8% | 100.00% |
+| USA (A5NE) | yes | 75.7% | 99.9% | 2617 / 2617 | 256 / 256 | 1264 / 1264 | 99.2% | 100.00% |
+| Europe (A5NP) | yes | 75.8% | 99.9% | 2620 / 2620 | 256 / 256 | 1289 / 1289 | 99.2% | 100.00% |
+| Japan (A5NJ) | yes | 75.8% | 99.9% | 2626 / 2626 | 256 / 256 | 1269 / 1269 | 99.2% | 100.00% |
 <!-- progress:end -->
 
 * **Builds byte-identical**: the generated `asm/<ver>/` reassembles to the original ROM.
@@ -28,8 +28,7 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 * **Code area identified**: the above plus bytes covered by a named data symbol.
 * **RAM / ROM addresses named**: distinct addresses in the code's literal pools that the source writes as a name.
 * **Structure offsets named**: loads and stores with an offset that the source writes as a field, for example
-  `Actor_stateTimer`. Most of the rest are text, tile data, link cable packets and the ARM part of the
-  sound driver.
+  `Actor_stateTimer`. Most of the rest are text, tile data and link cable packets.
 * **Progress (named)**: functions with a real name, out of every function found. This is the headline figure. Named does not mean
   certain: 9 names are still marked `tentative` in each symbol file, and rare states are named from the code only.
 
@@ -56,7 +55,7 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 | Funky's Fishing | named, one-player game seen in an emulator |
 | Link cable | named; never run with two machines |
 | Text encoding | decoded in all versions; a few Japanese letters that share a shape are guessed from context |
-| Structures | 259 described in `symbols/structs.txt`; fields that nothing reads are called `unused` |
+| Structures | 262 described in `symbols/structs.txt`; fields that nothing reads are called `unused` |
 | Data tables | every table the code refers to is named, and the fields of its entries are described (`docs/data.md`) |
 | Asset extractor | sprites with metasprite layouts, backgrounds, levels, music, sound, text, palettes |
 
@@ -104,9 +103,10 @@ The generator, symbol and matching tools and the audio extractor are adapted fro
 
 ## Documentation
 
-* [`docs/notes.md`](docs/notes.md): memory layout, main loop, archive, room table, sound driver
+* [`docs/notes.md`](docs/notes.md): memory layout, main loop, archive, room table
 * [`docs/ram.md`](docs/ram.md): RAM map, heap, the main structures, save data
 * [`docs/structs.md`](docs/structs.md): how structure fields get their names, and how to add one
+* [`docs/sound.md`](docs/sound.md): sound driver, channels, envelopes, song events, controllers
 * [`docs/data.md`](docs/data.md): tables in ROM, animation sequences
 * [`docs/actors.md`](docs/actors.md): actor structure, class table, placement lists, bananas
 * [`docs/background_animals.md`](docs/background_animals.md): the harmless animals and fish that decorate the levels

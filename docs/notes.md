@@ -117,24 +117,7 @@ tiles need. Reading such a frame as plain pixels gives a scrambled picture. 427 
 
 ## Sound
 
-`Snd_Init` (`0x08032294`) copies the ARM engine from `0x080311A8` to IWRAM (`gSndArmRam`). The size is the word before it.
-
-There are 39 songs and 379 tracks. A song header is `{track count, ticks per quarter note, track list, program map,
-instrument table}`. Most songs have 480 ticks per quarter note; the dance songs, Simian Segue and Funky's Fugue have 384.
-`SndArm_UpdateSong` reads one event at a time and jumps through `gSndSongEventTable`:
-
-| Event | Operand bytes | Meaning |
-|---|---|---|
-| 0 | 3 | tempo |
-| 1, 2, 3 | 1, 2, 3 | wait |
-| 5, 6 | 2 | note on, note off |
-| 7 | 2 | controller |
-| 8 | 1 | program change |
-| 10 | 2 | pitch bend |
-| 11 | 0 | end of track |
-
-Events 4, 9 and 12 exist in the driver, but no song uses them. How the MIDI channel is stored depends on the
-version: see [regional.md](regional.md). `tools/songs.py` parses every track to its end event in all three versions.
+See [sound.md](sound.md) for the driver, the song format and the instruments.
 
 ## Relation to Donkey Kong Country 3
 

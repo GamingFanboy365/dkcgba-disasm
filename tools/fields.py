@@ -501,8 +501,8 @@ class Fields:
         if not is_ptr(a) and is_ptr(b) and sign > 0:
             a, b = b, a
         if is_ptr(a):
-            if b is None:
-                return ("p", a[1], a[2], a[3], 1)
+            if b is None or b[0] == "k" and b[2] == 1 and self.arm:
+                return a if self.arm else ("p", a[1], a[2], a[3], 1)     # the sound driver only steps by whole channels
             if b[0] == "i":
                 return ("p", "Actor", 0, b[1], 0) if a[1] == "Actor" and a[2] == 0 else None
             if b[0] == "o":
@@ -579,8 +579,120 @@ class Fields:
         self.cache[off] = r
         return r
 
+    def arm_ops(self, off):
+        """an ARM instruction as a list of the forms of ops(), and whether it is conditional; cached"""
+        r = self.cache.get(off)
+        if r is not None:
+            return r
+        size, mode, mn, ops = self.g.insn[off]
+        m = re.match(r"(ldrs[bh]|ldr[bh]?|str[bh]?|bl|b|bx|adds?|subs?|rsbs?|mvns?|movs?|mla|mul|lsls?|lsrs?|asrs?|orrs?|ands?|bics?|"
+                     r"ldm|stm|push|pop|stmdb|cmp|cmn|tst)(%s)?$" % "|".join(CONDS), mn)
+        base, cond = m.groups() if m else (mn, None)
+        p = [x.strip() for x in re.split(r",(?![^\[{]*[\]}])", ops)]
+        num = lambda x: int(x[1:], 0)
+        out = []
+        if base[:3] in ("ldr", "str"):
+            w = 1 if base[-1] == "b" else 2 if base[-1] == "h" else 4
+            kind = "ld" if base[0] == "l" else "st"
+            a = [x.strip() for x in p[1].strip("[]!").split(",")]
+            if a[0] == "pc":
+                out = [("lit", p[0], u32(self.d, off + 8 + num(a[1])))]
+            else:
+                imm, rx = 0, None
+                if len(a) > 1 and a[1][0] == "#":
+                    imm = num(a[1])
+                elif len(a) > 1:
+                    rx = a[1].lstrip("-")
+                    if len(a) > 2:                                 # [rb, rx, lsl #n]
+                        out.append(("shift", "lsls", "index", rx, num(a[2].split()[1])))
+                        rx = "index"
+                out.append((kind, p[0], a[0], imm, rx, w))
+                if len(p) > 2:                                     # [rb], #n
+                    out.append(("add", a[0], a[0], num(p[2]), 1))
+        elif base == "bl":
+            out = [("bl", self.g.target(ops))]
+        elif base in ("add", "adds", "sub", "subs") and len(p) in (3, 4):
+            b = num(p[2]) if p[2][0] == "#" else p[2]
+            if len(p) == 4 and p[3].startswith("lsl #"):
+                out.append(("shift", "lsls", "index", b, num(p[3].split()[1])))
+                b = "index"
+            out.append(("add", p[0], p[1], b, 1 if base[0] == "a" else -1) if len(p) == 3 or b == "index" else ("kill", (p[0],)))
+        elif base in ("mov", "movs") and len(p) == 2:
+            out = [("mov", p[0], num(p[1]) if p[1][0] == "#" else p[1])]
+        elif base in ("lsl", "lsls", "lsr", "lsrs") and p[2][0] == "#":
+            out = [("shift", base[:3] + "s", p[0], p[1], num(p[2]))]
+        elif base == "mul":
+            out = [("mul", p[0], p[1], p[2])]
+        elif base == "mla":
+            out = [("mul", "index", p[1], p[2]), ("add", p[0], p[3], "index", 1)]
+        elif base in ("push", "stmdb"):
+            out = [("save", tuple(x.strip() for x in re.search(r"\{(.*)\}", ops).group(1).split(",")))]
+        elif base in ("cmp", "cmn", "tst", "b", "bx", "msr"):
+            pass
+        elif base in ("ldm", "stm", "pop"):
+            regs = [x.strip() for x in re.search(r"\{(.*)\}", ops).group(1).split(",")]
+            if base == "ldm" and not p[0].startswith("sp"):
+                out = [("ld", x, p[0], 4 * i, None, 4) for i, x in enumerate(regs)]
+            elif base != "stm":
+                out = [("restore", tuple(regs))]
+        elif base in ("umull", "smull", "umlal"):
+            out = [("kill", (p[0], p[1]))]
+        else:
+            out = [("kill", (p[0],))]
+        r = self.cache[off] = (out, bool(cond))
+        return r
+
+    def written(self, fn):
+        """registers an ARM function changes, with those of the functions it calls; without those it saves and restores"""
+        if fn not in self.clobbers:
+            self.clobbers[fn] = out = {"lr"}
+            seen, work, saved, back = set(), [fn], set(), set()
+            while work:
+                off = work.pop()
+                if off in seen or off not in self.g.insn:
+                    continue
+                seen.add(off)
+                for op in self.arm_ops(off)[0]:
+                    if op[0] in ("save", "st") and op[2:3] in ((), ("sp",)):
+                        saved.add(op[1:4])
+                    elif op[0] in ("restore", "ld") and op[2:3] in ((), ("sp",)):
+                        back.add(op[1:4])
+                    if op[0] == "bl":
+                        out |= self.written(op[1])
+                    elif op[0] == "kill":
+                        out |= set(op[1])
+                    elif op[0] not in ("st", "save", "restore"):
+                        out.add(op[1] if op[0] != "shift" else op[2])
+                if off not in self.arm_jumps:                      # a jump back into the caller's loop does not return
+                    work += [n for n in self.succ(off) if n == fn or n not in self.g.funcs]
+            for op in saved & back:
+                out -= set(op[0]) if isinstance(op[0], tuple) else {op[0]}
+        return self.clobbers[fn]
+
     def step(self, off, st, fn, final):
-        op = self.ops(off)
+        if self.g.insn[off][1] == "t":
+            return self.execute(off, self.ops(off), st, fn, final)
+        ops, cond = self.arm_ops(off)
+        old = dict(st) if cond else None
+        for op in ops:
+            if op[0] == "bl" and op[1] is not None:                # hand-written: any register can be an argument or survive
+                for r, v in list(st.items()):
+                    v = self.as_ptr(v)
+                    if is_ptr(v) and r != "index" and r not in self.fixed[op[1]]:
+                        self.vote(op[1], r, v)
+                for r in self.written(op[1]):
+                    st[r] = None
+            elif op[0] == "save":
+                st.update({("push", r): st.get(r) for r in op[1]})
+            elif op[0] == "restore":
+                st.update({r: st.get(("push", r)) for r in op[1]})
+            else:
+                self.execute(off, op, st, fn, final)
+        if cond:
+            for r in set(st) | set(old):
+                st[r] = self.join(old.get(r), st.get(r))
+
+    def execute(self, off, op, st, fn, final):
         k = op[0]
         if k == "lit":
             st[op[1]] = ("c", op[2])
@@ -716,6 +828,10 @@ class Fields:
 
     def succ(self, off):
         size, mode, mn, ops = self.g.insn[off]
+        if mode == "a" and ops.startswith("pc,") and off in self.arm_jumps:
+            return self.arm_jumps[off]
+        if mode == "a" and (mn in ("pop", "ldm", "ldr", "mov") and re.search(r"\bpc\b", ops.split(",")[0] if mn in ("ldr", "mov") else ops)):
+            return []
         if mn == "b" or (mn[0] == "b" and mn[1:] in CONDS):
             t = self.g.target(ops)
             return ([t] if t is not None else []) + ([off + size] if mn != "b" else [])
@@ -729,7 +845,7 @@ class Fields:
 
     def run_function(self, fn, final=False):
         """block-level fixed point; registers that differ between paths lose their type"""
-        self.cur_fn = fn
+        self.cur_fn, self.arm = fn, self.g.insn[fn][1] == "a"
         self.casts = [c for c in self.decls.casts if fnmatch.fnmatchcase(self.name_of.get(fn, ""), c[0])]
         entry = {r: t for r, t in self.args[fn].items() if t}
         entry.update({r: t for r, t in self.fixed[fn].items() if t})
@@ -743,7 +859,7 @@ class Fields:
             st = dict(states[b])
             off = b
             while True:
-                if off not in insn or insn[off][1] != "t":
+                if off not in insn or (insn[off][1] == "a") != self.arm:
                     nxt = []
                     break
                 self.step(off, st, fn, False)
@@ -776,7 +892,7 @@ class Fields:
         for b, s in states.items():
             st = dict(s)
             off = b
-            while off in insn and insn[off][1] == "t":
+            while off in insn and (insn[off][1] == "a") == self.arm:
                 if insn[off][2] == "bx":                       # "pop {r0}; bx r0" returns nothing, "pop {r1}; bx r1" returns r0
                     ret.append(st.get("r0"))
                     break
@@ -800,11 +916,14 @@ class Fields:
 
     def analyse(self):
         g = self.g
-        self.cache, self.leaders, self.tables = {}, set(), {}
+        self.cache, self.leaders, self.tables, self.clobbers = {}, set(), {}, {}
+        self.arm_jumps = g.arm_jumps
+        for targets in g.arm_jumps.values():
+            self.leaders.update(targets)
         self.callers = defaultdict(set)
         for off, (size, mode, mn, ops) in g.insn.items():
-            if mode == "t" and mn[0] == "b" and (mn == "b" or mn[1:] in CONDS or
-                                                 mn == "bl" and g.target(ops) in g.local_syms):
+            if mn[0] == "b" and (mn == "b" or mn[1:] in CONDS or
+                                 mn == "bl" and mode == "t" and g.target(ops) in g.local_syms):
                 t = g.target(ops)
                 if t is not None:
                     self.leaders.add(t)
@@ -812,20 +931,20 @@ class Fields:
         for off, words in g.jump_tables.items():
             self.tables[off] = words
             self.leaders.update(words)
-        thumb = [f for f in g.funcs if f in g.insn and g.insn[f][1] == "t"]
-        self.dirty = set(thumb)
+        code = [f for f in g.funcs if f in g.insn]
+        self.dirty = set(code)
         self.runs = 0
         for rnd in range(14):
             todo, self.dirty = self.dirty, set()
             if not todo:
                 break
             for fn in sorted(todo):
-                if fn in g.insn and g.insn[fn][1] == "t":
+                if fn in g.insn:
                     self.run_function(fn)
                     self.runs += 1
         self.dirty = set()
         self.note = {}
-        for fn in thumb:
+        for fn in code:
             self.run_function(fn, True)
         # sizes of blocks whose structure was not declared
         for site, t in self.sites.items():
@@ -843,6 +962,8 @@ class Fields:
 
     def is_partial_sum(self, off):
         """adds r0, #0xFF ; adds r0, #0x21: only the sum is a field"""
+        if self.g.insn[off][1] == "a":
+            return False
         a, nxt = self.ops(off), off + self.g.insn[off][0]
         b = self.ops(nxt) if nxt in self.g.insn and self.g.insn[nxt][1] == "t" else None
         return a[0] == "add" and b is not None and b[0] == "add" and b[1] == b[2] == a[1] and isinstance(b[3], int)

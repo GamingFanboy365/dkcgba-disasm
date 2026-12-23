@@ -106,7 +106,9 @@ the last two words of each rope entry (classes that swing or slide) are copied i
 
 ## Sequencer events
 
-The music driver implements events 4, 9 and 12, but none of the 379 tracks uses them.
+The music driver implements events 4, 9 and 12, but none of the 379 tracks uses them. No song uses the
+controllers for one or several notes at a time (126 and 127) either. The output buffers have room for a second speaker that is
+never filled; see [sound.md](sound.md).
 
 ## Japanese fonts in the US version
 

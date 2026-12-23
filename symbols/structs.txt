@@ -1090,7 +1090,7 @@ c u32 received[4] ; packets with something new, per player
 38 ptr receiveQueues ; one ring per player
 3c LinkPacket* sendPacket
 40 s32 sendPos
-44 ptr receivePackets ; one pointer per player
+44 LinkPacketList* receivePackets
 48 s32 receivePos
 4c u32 packetsReceived
 50 s32 frameMissing ; the other machine is behind
@@ -1227,10 +1227,10 @@ struct SndChannel 0x28
 0 u8 state ; 10 = free, 11 = playing, 12 = released
 1 u8 loopType
 2 u8 key
-3 u8 volume
-4 u8 envPhase
-5 u8 track
-6 u8 unused6 ; set to -1, never read
+3 u8 volume ; of a note: velocity + 1
+4 u8 envPhase ; see gSndEnvPhaseTable
+5 u8 note ; that sets the pitch; for a drum, that of the drum
+6 s8 track ; -1 = sound effect
 8 s32 step ; 0 = work it out again
 c s32 position
 10 u32 fraction
@@ -2815,6 +2815,19 @@ struct CheatCode 0x10
 0 u16 keys[7] ; ends with 0
 e s16 flag ; see Frontend_cheat
 
+struct TrackVibrato 0x8
+0 s32 depth ; set by control 1
+4 u32 phase ; 16.8 fixed point, 256 steps for a wave
+
+struct LinkPacketList 0x10
+0 LinkPacket* packets[4] ; one per player
+
+struct IrqRegs 0xA
+0 u16 enable
+2 u16 flags
+4 u16 waitControl
+8 u16 master
+
 struct IrqTable 0x38
 0 ptr handlers[14]
 
@@ -2997,8 +3010,10 @@ global gSaveSlotStatus SaveSlotStatus
 global gSndSongTable SndSongTable*
 global gSndSfxTable SndInstruments*
 global gSndSongInstruments SndInstruments*
+global gSndTrackVibrato TrackVibrato[16]
 global gSndTrackProgram SndInstrument*[16]
 register 02000000 HeapBlock
+register 04000200 IrqRegs
 register 040000B0 Dma[4]
 register 04000010 BgScroll[4]
 

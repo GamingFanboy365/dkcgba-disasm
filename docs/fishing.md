@@ -100,5 +100,9 @@ driver serves the two-player dance (game mode 10).
 | `LinkSio_VBlank` | swaps the buffers |
 | `LinkSio_SetIrqHandler` | replaces one interrupt handler and returns the old one |
 
+The checksum of a message has a mistake: `SumBytes16` adds the third of its 16 bytes twice and leaves out the fourth, so an error in
+the fourth byte goes unnoticed. Changing one byte at a time in the emulator confirmed it, and the code is the same in all three
+versions.
+
 None of this has been run with two linked machines, so the names come from the code only.
 `LinkSio_IsAllocated`, `LinkSio_StopExchange` and `LinkSio_CompareValue` have no caller that was found.

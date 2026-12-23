@@ -173,7 +173,7 @@
 03001540 gSndSongDivision                 ; data. ticks per quarter note
 03001544 gSndSfxVolume                    ; data. used by the mixer for channels without a track
 03001548 gSndMusicPaused                  ; data.
-03001550 gSndTrackPan                     ; data. size=0x10 u8 per track
+03001550 gSndTrackPan                     ; data. size=0x10 u8 per track, set by control 100. The mixer ignores it; the dance game uses entry 15 as its beat signal
 03001560 gSndTrackVolume                  ; data. size=0x10 u8 per track
 03001570 gSndMaxChannels                  ; data.
 03001580 gSndTrackPitchBend               ; data. size=0x40 per track, 0x2000 = centre
@@ -185,7 +185,7 @@
 03002520 gSndSongVolume                   ; data.
 03002530 gSndSfxIds                       ; data. size=0x14 per sound effect channel
 03002550 gSndSfxTimers                    ; data. size=0x14 per sound effect channel
-03002570 gSndOutBuffers                   ; data. size=0x380 4 x 0xE0: two halves, left and right
+03002570 gSndOutBuffers                   ; data. size=0x380 4 x 0xE0: two frames, each with room for a second channel that is never filled
 030028F0 gSndTrackWait                    ; data. size=0x80 16 x u64
 03002970 gSndMixBuffer                    ; data. size=0x1C0
 03002B30 gSndSongInstruments              ; data. pointer to the song's instrument table
@@ -1085,25 +1085,26 @@
 08031BC8 SndArm_StartChannel              ; arm. same code as DKC3
 08031C0C SndArm_Mix                       ; arm. DKC3 relative
 08031D30 SndArm_MixOneChannel             ; arm. callback of SndArm_Mix
-08031D64 SndArm_AdvanceSfxChannels        ; arm. DKC3 relative; twin of the next loop
-08031D7C SndArm_AdvanceChannel            ; arm. DKC3 relative
+08031D64 SndArm_AdvanceSfxChannels        ; arm. the same for the sound effect channels
+08031D7C SndArm_AdvanceChannel            ; arm. moves every music channel on by one frame
 08031DB4 SndArm_AdvanceOneChannel         ; arm. callback: position += step, loops or stops at the end
 08031E84 SndArm_UpdateSfxEnvelopes        ; arm. twin of SndArm_UpdateEnvelopes for the sound effect channels
 08031E9C SndArm_UpdateEnvelopes           ; arm. walks 0x28-byte channels in state 0x11/0x12, dispatches on envelope phase +4
 08031ED4 SndArm_UpdateOneEnvelope         ; arm. callback: jumps through gSndEnvPhaseTable
-08031EE8 gSndEnvPhaseTable                ; data. size=0x18 6 offsets relative to the table
-08031F04 SndArm_EnvPhase0                 ; local. arm. envelope phase 0
-08031F4C SndArm_EnvPhase1                 ; local. arm. envelope phase 1
-08031F80 SndArm_EnvPhase2                 ; local. arm. envelope phase 2
-08031FEC SndArm_EnvPhase3                 ; local. arm. envelope phase 3
-0803202C SndArm_EnvPhase4                 ; local. arm. envelope phase 4
-0803203C SndArm_EnvPhase5                 ; local. arm. envelope phase 5
+08031EE8 gSndEnvPhaseTable                ; data. size=0x1C 7 offsets relative to the table
+08031F04 SndArm_EnvStartAttack            ; local. arm. envelope phase 0: work out the attack step
+08031F4C SndArm_EnvAttack                 ; local. arm. envelope phase 1: level rises to 0x80000
+08031F80 SndArm_EnvStartDecay             ; local. arm. envelope phase 2: work out the sustain level and the decay step
+08031FEC SndArm_EnvDecay                  ; local. arm. envelope phase 3: level falls to the sustain level
+0803202C SndArm_EnvSustain                ; local. arm. envelope phase 4: until the note is released
+0803203C SndArm_EnvStartRelease           ; local. arm. envelope phase 5: work out the release step
+08032084 SndArm_EnvRelease                ; local. arm. envelope phase 6: level falls to 0, then the channel is free
 080320A4 SndArm_SongEvTempo               ; local. arm. sequencer event 0
 080320CC SndArm_SetTempo                  ; arm. microseconds per quarter note
 0803210C SndArm_SongEvWait8               ; local. arm. sequencer event 1
 08032168 SndArm_SongEvWait16              ; local. arm. sequencer event 2
 080321CC SndArm_SongEvWait24              ; local. arm. sequencer event 3
-08032248 SndArm_SongEvNoteOn              ; local. arm. sequencer event 5
+08032248 SndArm_SongEvNoteOn              ; local. arm. sequencer events 4 and 5
 08032334 SndArm_UpdateSong                ; arm. DKC3 relative; event loop
 08032404 gSndSongEventTable               ; data. size=0x34 13 signed offsets relative to the table
 0803250C SndArm_SongEvNoteOff             ; local. arm. sequencer event 6
@@ -2933,8 +2934,8 @@
 0809BD44 gStrSlot3                        ; data. "3"
 0809BD48 gStrSaveGlobalNew                ; data. "G120", written by SaveGlobal_Clear
 0809BD50 gFmtPictureCount                 ; data. "%d/%d"
-0809BD5C gSndBuffersA                     ; data. 2 pointers, output buffers while gSndBufferToggle is 0
-0809BD64 gSndBuffersB                     ; data. 2 pointers, output buffers otherwise
+0809BD5C gSndBuffersA                     ; data. 2 pointers, output buffers while gSndBufferToggle is 0; only the first is used
+0809BD64 gSndBuffersB                     ; data. 2 pointers, output buffers otherwise; only the first is used
 0809BD6C gSndMusicChannelsSize            ; data. u32, 0xF00: 16 tracks of 6 channels
 0809BD70 gSndMusicTrackSize               ; data. u32, 0xF0: 6 channels of 0x28 bytes
 0809BD74 gSndSfxChannelsSize              ; data. u32, 200: 5 channels

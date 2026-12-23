@@ -66,6 +66,8 @@ class Disasm:
         self.funcs = set()      # offsets of function entries
         self.lit_labels = set() # literal words referenced by PC-relative loads
         self.forced_raw = set() # offsets that must be emitted raw
+        self.arm_jumps = {}     # ARM instruction that writes pc -> targets
+        self.pending_tables = {}
         self.fields = None      # structure fields used by each instruction (tools/fields.py)
         self.jump_tables = {}   # offset of a 'mov pc, rN' -> offsets it can go to
         self.thumb_traps = set() # offsets of Thumb 0xEFFF assert traps
@@ -327,9 +329,35 @@ class Disasm:
             if m and base in ("add", "sub"):                          # add/sub pc, pc, #n: a plain jump
                 t = off + 8 + (1 if base == "add" else -1) * int(m.group(1), 0)
                 self.labels.setdefault(t, None)
+                self.arm_jumps[off] = [t]
                 work.append((t, "a"))
+            m = re.match(r"pc, \w+, (\w+)$", ops)
+            if m and base == "add":                                   # add pc, offset, table: a jump table of offsets
+                self.offset_table(off, m.group(1), work)
             return True
         return False
+
+    def offset_table(self, off, reg, work):
+        """offsets from the start of the table itself; the first target or the next literal ends it"""
+        for back in range(off - 4, off - 28, -4):
+            p = self.insn.get(back)
+            m = re.match(r"%s, #(\w+)$" % reg, p[3]) if p and p[2] == "adr" else p and re.match(r"%s, pc, #(\w+)$" % reg, p[3])
+            if m:
+                break
+        else:
+            self.pending_tables[off] = reg                        # the start of the table is not decoded yet
+            return
+        self.pending_tables.pop(off, None)
+        table = back + 8 + int(m.group(1), 0)
+        end = next((e - ROM_BASE for a, e, n in self.sized if a - ROM_BASE == table), table)
+        targets = [table + u32(self.d, a) - (u32(self.d, a) >> 31 << 32) for a in range(table, end, 4)]
+        for i, t in enumerate(targets):
+            self.words[table + 4 * i] = ("offset", t, table)
+            self.labels.setdefault(t, None)
+            work.append((t, "a"))
+        if targets:
+            self.labels.setdefault(table, None)
+            self.arm_jumps[off] = targets
 
     def run(self):
         d = self.d
@@ -363,12 +391,16 @@ class Disasm:
         entries[:0] = [(off, "a" if off in self.local_arm else "t") for off in sorted(self.local_syms)
                        if off < CODE_LIMIT]
         self.explore(entries)
+        for off, reg in list(self.pending_tables.items()):
+            entries = []
+            self.offset_table(off, reg, entries)
+            self.explore(entries)
         self.funcs -= set(self.local_syms)
         for off, name in self.local_syms.items():
             self.labels[off] = name
         # a literal with the plain (even) address of a Thumb function, such as the end of a copied block: it needs the
         # alias label without the Thumb bit
-        for kind, v in list(self.words.values()):
+        for kind, v, *_ in list(self.words.values()):
             t = v - ROM_BASE
             if kind == "lit" and not v & 1 and t in self.funcs and t not in self.arm_syms:
                 self.labels.setdefault(t, None)
@@ -480,11 +512,16 @@ class Disasm:
 
     def fmt_insn(self, off, size, mode, mn, ops):
         text = self.plain_insn(off, size, mode, mn, ops)
-        name, comment = self.fields.shown(off) if text and self.fields and mode == "t" else (None, None)
+        name, comment = self.fields.shown(off) if text and self.fields else (None, None)
         if name:
             new = re.sub(r"#(0x[0-9a-f]+|\d+)(\]?)$", lambda m: "#%s%s" % (name, m.group(2)), text)
             if new != text:
                 return new
+        m = re.match(r"(add|sub) \w+, pc, #(\w+)$", text or "") if mode == "a" else None
+        if m:
+            t = off + 8 + (1 if m.group(1) == "add" else -1) * int(m.group(2), 0)
+            if t in self.boundaries:
+                comment = ("to %s" if ops.startswith("pc,") else "=%s") % (self.data_syms.get(ROM_BASE + t) or self.label_name(t))
         if name or comment:
             text += " @ " + (name or comment)
         return text
@@ -578,7 +615,9 @@ class Disasm:
             if kind == "word":
                 v = payload[1]
                 t = (v & ~1) - ROM_BASE
-                if payload[0] == "trap":
+                if payload[0] == "offset":
+                    lines.append("\t.word %s - _%08X" % (self.label_name(v), ROM_BASE + payload[2]))
+                elif payload[0] == "trap":
                     lines.append("\t.word 0x%08X @ undefined instruction (assert trap)" % v)
                 elif payload[0] == "table" and 0 <= t < CODE_LIMIT and t in self.boundaries and not v & 1:
                     lines.append("\t.word _%08X" % (ROM_BASE + t))

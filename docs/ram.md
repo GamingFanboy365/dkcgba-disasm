@@ -272,14 +272,15 @@ One pointer each, allocated when the screen or effect starts. Sizes are for the 
 | `gSndSong`, `gSndRequestedSong` | song playing and song asked for, -1 = none |
 | `gSndTempo`, `gSndSongDivision`, `gSndTicksPerFrame` | microseconds per quarter note, ticks per quarter note, time per frame |
 | `gSndTrackPos`, `gSndTrackLoopPos`, `gSndTrackWait`, `gSndTrackProgram` | per track, 16 entries: read position, loop point, time to the next event, instrument |
-| `gSndTrackVolume`, `gSndTrackPan`, `gSndTrackMono`, `gSndTrackPitchBend`, `gSndTrackVibrato` | per track, 16 entries |
+| `gSndTrackVolume`, `gSndTrackPan`, `gSndTrackMono`, `gSndTrackPitchBend`, `gSndTrackVibrato` | per track, 16 entries. The pan is only the beat signal of the dance game |
 | `gSndMusicChannels` | 96 × `0x28` |
 | `gSndSfxChannels`, `gSndSfxIds`, `gSndSfxTimers` | 5 sound effects at once: channel (`SndChannel`, `0x28`), id, frames left |
 | `gSndSongVolume`, `gSndSfxVolume` | master volumes, `0x80` at the start |
 | `gSndMixRate`, `gSndMixLength` | 13,379 Hz, `0xE0` samples per frame |
-| `gSndMixBuffer`, `gSndOutBuffers` | 16-bit mix, then two 8-bit halves for left and right |
+| `gSndMixBuffer`, `gSndOutBuffers` | 16-bit mix, then two 8-bit output buffers in turn. Each has a second half that stays empty |
 | `gLoopSfx`, `gDelayedSfx` | → 5 looping sounds, 5 sounds that start later |
 
-In a channel, `+0x00` is the state (`0x10` free, `0x11` playing, `0x12` released) and `+0x06` the track, -1 for a sound effect.
+The fields of a channel and the way the driver works are in [sound.md](sound.md).
+
 `Sfx_Play` clears the vibrato by counting down from the end, so the source shows `gSndTrackLoopPos+0x38` where the entry before
 `gSndTrackVibrato` is meant.

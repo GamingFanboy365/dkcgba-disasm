@@ -1,6 +1,6 @@
 # Structures
 
-`symbols/structs.txt` describes 259 structures: the actors and the data of each actor class, level data entries, menus,
+`symbols/structs.txt` describes 262 structures: the actors and the data of each actor class, level data entries, menus,
 minigames, the camera, the records of the ROM tables and so on. `tools/fields.py` uses it to show field names in the generated source:
 
 ```
@@ -24,9 +24,10 @@ The tool follows the registers of every function and works out which structure e
 * heap blocks that a function sets up, and hardware registers
 
 Types then spread through calls. If two callers disagree, or a value comes from somewhere unknown, the number stays as it is.
-About 1% of the offsets do. Most of them are characters of a text being put together, tile data, link cable packets
-and the ARM part of the sound driver, which the tool does not follow. Its channels are described by `SndChannel` and
-`SndInstrument`, whose offsets can be looked up by hand.
+About 1% of the offsets do. Most of them are characters of a text being put together, tile data and link cable packets.
+
+The ARM code of the sound driver is followed too, with one simplification: adding an unknown number to a channel pointer counts
+as moving to another channel, because the driver does nothing else.
 
 A few forms need explaining:
 
