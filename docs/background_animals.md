@@ -17,7 +17,7 @@ Numbers in brackets count the placements in a level.
 | Green and blue bird | 51 `CritterBird` | `0x86` | 42 | Tree Top Town (13), Orang-Utan Gang (7), Rope Bridge Rumble (7), Barrel Cannon Canyon (4), Ropey Rampage (4), Vulture Culture (4), Jungle Hijinxs (3) |
 | Rat | 52 `CritterRat` | `0x85` | 9 | Oil Drum Alley (4), Slipslide Ride (2), Stop & Go Station (2), Elevator Antics (1) |
 | Frog | 53 `CritterFrog` | `0x89` | 4 | Forest Frenzy (3), Ropey Rampage (1) |
-| Lizard | 54 `CritterLizardA` | `0x8A` | 2 | Jungle Hijinxs (1), Orang-Utan Gang (1) |
+| Lizard | 54 `CritterLizard` | `0x8A` | 2 | Jungle Hijinxs (1), Orang-Utan Gang (1) |
 | Spider | 55 `CritterSpider` | `0x8C` | 4 | Bouncy Bonanza (2), Orang-Utan Gang (1), Tree Top Town (1) |
 | Snake | 56 `CritterSnake` | `0x8B` | 2 | Vulture Culture (2) |
 | Orange fish | 34 `SmallFishA` | `0x80` | 29 | Clam City (9), Croctopus Chase (9), Poison Pond (8), Coral Capers (3) |

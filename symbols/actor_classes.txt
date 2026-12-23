@@ -54,7 +54,7 @@
 51 CritterBird ; scenery
 52 CritterRat ; scenery
 53 CritterFrog ; scenery
-54 CritterLizardA ; scenery
+54 CritterLizard ; scenery
 55 CritterSpider ; scenery
 56 CritterSnake ; scenery
 57 Rope ; held at one point
