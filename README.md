@@ -1,0 +1,79 @@
+# dkcgba-disasm
+
+A disassembly of the Game Boy Advance version of **Donkey Kong Country** (Rare / Nintendo, 2003), covering all three
+regional releases.
+
+| id | Title | Game code | SHA-1 |
+|----|-------|-----------|-------|
+| `us` | Donkey Kong Country (USA) | `A5NE` | `fcc62356a3b7157ca7dda1398c9bf1af1dd31265` |
+| `eu` | Donkey Kong Country (Europe, En/Fr/De/Es/It) | `A5NP` | `8995f0be99a9cff66474a8975b8499bd69fb4c45` |
+| `jp` | Super Donkey Kong (Japan) | `A5NJ` | `fca4288a99046dfd7dd193ee9f4f8114e3758fcd` |
+
+**This repository contains no game data.** It holds tools, symbol names and research notes. The assembly source is
+generated on your machine from your own ROM dumps, and ROMs, generated assembly and extracted assets are git-ignored.
+
+## Progress
+
+<!-- progress:start -->
+| Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | Progress (named) |
+|---------|-----------------------|---------------------------|----------------------|-----------------|------------------|
+| USA (A5NE) | yes | 75.0% | 99.2% | 166 / 2473 | 6.71% |
+| Europe (A5NP) | yes | 74.8% | 99.3% | 166 / 2477 | 6.70% |
+| Japan (A5NJ) | yes | 75.1% | 99.3% | 164 / 2482 | 6.61% |
+<!-- progress:end -->
+
+* **Builds byte-identical**: the generated `asm/<ver>/` reassembles to the original ROM.
+* **Code area as instructions**: share of the code area decoded as instructions, literal pools and jump tables. The rest
+  is mostly two large data blocks that sit between functions (tile-animation graphics and timeline scripts).
+* **Code area identified**: the above plus bytes covered by a named data symbol.
+* **Progress (named)**: functions with a real name, out of every function found. This is the headline figure.
+
+`make progress` refreshes the table.
+
+### Subsystems
+
+| Area | State |
+|------|-------|
+| Startup, interrupts, main loop | named; all 16 game modes located, 5 names tentative |
+| Resource archive | format and loader understood; all 9 types listed, 5 identified |
+| Room table (195 records) | located in every version, main fields known |
+| Heap, palettes, sprite graphics, animation banks | many functions named |
+| Sound driver (Thumb and ARM parts) | mostly named, sequence format decoded in full |
+| Save (EEPROM) and BIOS wrappers | mostly named |
+| Actors, players, bosses, levels | **not started** (most of the unnamed functions) |
+| Frontend, minigames, text encoding | **not started** |
+
+## Building
+
+You need Python 3 with `capstone` (`pip install capstone`) and `binutils-arm-none-eabi`. Put your dumps in the repo root
+as `baserom_us.gba`, `baserom_eu.gba` and `baserom_jp.gba`, then:
+
+```bash
+make -j3
+```
+
+This writes `asm/<ver>/`, rebuilds each ROM into `build/` and compares it with `checksums.sha1`. `make us` does one version.
+
+To contribute names, edit `symbols/<ver>.sym` and run `make` again. Never hand-edit `asm/`.
+
+## Tools
+
+| Script | Purpose |
+|--------|---------|
+| `tools/gen_asm.py <ver>` | generate the byte-matching disassembly |
+| `tools/symbols.py port us <ver>` | carry names to another version (run it twice, with `make` in between) |
+| `tools/symbols.py progress [--write]` | progress table |
+| `tools/disasm.py <ver> <addr> [len] [--arm]` | quick look at one address range |
+| `tools/funcmatch.py <a> <b> [--csv f]` | match functions between versions |
+| `tools/rominfo.py` | identify dumps and check headers |
+| `tools/archive.py [a b]` | archive summary, or the entries that differ between two versions |
+| `tools/rooms.py <ver> [index ...]` | print the room table |
+| `tools/songs.py` | check and count every music track |
+
+The generator, symbol and matching tools are adapted from our `dkc3gba-disasm` project.
+
+## Documentation
+
+* [`docs/notes.md`](docs/notes.md): memory layout, main loop, archive, room table, sound driver
+* [`docs/regional.md`](docs/regional.md): differences between the three releases
+* [`docs/unused.md`](docs/unused.md): test rooms and other leftovers

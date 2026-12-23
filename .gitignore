@@ -1,0 +1,15 @@
+# ROMs and anything derived from them are never committed
+*.gba
+*.sav
+*.bin
+baserom*
+/build/
+/asm/us/
+/asm/eu/
+/asm/jp/
+/extracted/
+*.png
+*.wav
+*.mid
+__pycache__/
+*.pyc

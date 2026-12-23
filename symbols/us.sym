@@ -1,0 +1,213 @@
+# DKC GBA (USA, A5NE) symbols. Format: <address> <name> [; comment]
+# Comment starting "arm" = ARM code, "data" = data symbol, "local" = label inside a function.
+03000044 gLastLevelRoom                  ; data. compared with the current room on level entry (tentative)
+03000064 gVBlankFlag                     ; data. set by AckVBlank
+03000078 gRoomToEnter                    ; data. s16 room index for the next mode
+0300007C gVBlankCallback                 ; data. 
+03000090 gVBlankCount                    ; data. 
+030000B4 gSpriteGfxUseCpu                ; data. picks SpriteGfx_FlushCpu over FlushDma
+030000C4 gBackground                     ; data. pointer; +6 = current room
+030000D4 gNextGameMode                   ; data. request read by GameLoop, -1 = none
+030001F0 gKeysNew                        ; data. 
+03000210 gIrqDispatcherRam               ; data. 
+03000E20 gIrqTable                       ; data. 
+03000EC8 gKeysHeld                       ; data. 
+03000FC0 gGameState                      ; data. 
+03001404 gFrontend                       ; data. pointer to the frontend work area
+080000C0 crt0_Start                      ; arm. IRQ/system stacks, IRQ vector, calls GameMain
+08000248 GameMain                        ; WAITCNT = 0x4014, init, RNG seed 0x3407C7A5, then GameLoop
+08000298 InitInterrupts                  ; IRQ table 0x03000E20, dispatcher copied to IWRAM 0x03000210
+08000364 IrqVBlank                       ; IRQ table slot 0
+08000398 IrqDummyCallback                ; bx lr; idle VBlank callback
+0800039C AckVBlank                       ; DKC3 match 0.92
+080003B4 WaitForVBlank                   
+080003CC IrqVCount                       ; IRQ table slot 2
+0800045C IrqDma1                         ; IRQ table slot 9
+08000460 IrqDummy                        ; unused IRQ slots
+08000484 StrCmp                          ; same code as DKC3
+080004EC StrCpy                          ; same code as DKC3
+080005CC SPrintf_PutString               ; same code as DKC3
+08000684 StrLen                          ; same code as DKC3
+0800069C GetResource                     ; (type, index) -> archive entry
+080006BC LoadResource                    ; (type, index, dest, size out); BIOS decompressors by method
+08000740 AllocLoadResource               ; heap version of LoadResource
+080008CC MemFill32                       ; DKC3 match 0.98
+08000980 ClearWorkRam                    ; same code as DKC3
+080009F8 ResetOam                        ; same code as DKC3
+08000A68 Random                          ; same code as DKC3
+08000A84 SeedRandom                      ; same code as DKC3
+08000A98 Random_r                        ; same code as DKC3
+08000AAC SeedRandom_r                    ; same code as DKC3
+08000ACC Reciprocal16                    ; same code as DKC3
+08000AE4 Sin                             ; DKC3 match 0.95
+08000B24 Cos                             ; same code as DKC3
+08000B8C UpdateKeys                      ; held/new keys; A+B+Start+Select soft-resets
+08000C40 InitStackGuard                  ; same code as DKC3
+08000C84 Abs                             ; same code as DKC3
+08000FEC Background_Free                 
+080010F4 LoadBackground                  ; (room) builds gBackground from gRoomTable
+080023E8 SaveIo_Begin                    ; DKC3 match 0.92
+08002680 SaveIo_WaitAfterWrite           ; same code as DKC3
+08002F9C BgTileAnim_ClearTimers          ; DKC3 match 0.93
+08002FD4 BgTileAnim_SetFrame             ; DKC3 match 0.93
+08003060 BgTileAnim_Advance              ; DKC3 match 0.95
+080046B0 ObjPalette_ResetAll             ; same code as DKC3
+08005B48 SpriteGfx_FlushDma              ; DKC3 match 0.96
+08005C24 SpriteGfx_FlushCpu              ; DKC3 match 0.96
+08005EA8 AnimBanks_Init                  ; DKC3 match 0.96
+08005F68 AnimBank_Load                   ; DKC3 match 0.96
+0800601C AnimBank_Unload                 ; DKC3 match 0.93
+08006068 AnimBank_GetLoaded              ; DKC3 match 0.95
+080063B0 InitHeap                        ; same code as DKC3
+0800665C Heap_ClearKeep                  ; same code as DKC3
+080066A4 Heap_SetKeep                    ; same code as DKC3
+080066E8 Free                            ; same code as DKC3
+080067A0 Heap_ReleaseUnkept              ; same code as DKC3
+08006858 FreeIfHeapPtr                   ; same code as DKC3
+0800689C Palette_IsFadeExempt            ; same code as DKC3
+080068C0 Palette_SetFadeExempt           ; DKC3 match 0.92
+08006C5C Color_Pack                      ; same code as DKC3
+08006CE4 ObjPalettes_SetTint             ; DKC3 match 0.96
+08006D54 ObjPalettes_SetBrightness       ; DKC3 match 0.96
+08006DB8 ObjPalette_ApplyTint            ; DKC3 match 0.96
+08006E34 BgPalettes_SetBrightness        ; DKC3 match 0.90
+08006EE8 ObjPalette_LoadSlot             ; same code as DKC3
+080070C0 ObjPalette_Flush                ; DKC3 match 0.94
+080071C0 ObjPalette_Release              ; DKC3 match 0.91
+080071F0 Camera_SetTarget                ; same code as DKC3
+0800723C Camera_SetOffset                ; same code as DKC3
+08008A78 Sensor_AddGroup                 ; DKC3 match 0.91
+08008A90 Sensor_RemoveGroup              ; DKC3 match 0.91
+08008ACC Sensor_HasGroup                 ; DKC3 match 0.91
+0800A1F0 Room_LoadObjectList             ; (room) archive type 5, record +6
+0800B7BC GameLoop                        ; 16-way game mode dispatch on gNextGameMode
+0800B8E4 GameState_ResetTransient        ; cleared before every mode
+0800BBE8 Mode00_Frontend                 ; logos, title, menus
+080173D0 Mode11_BackdropScene            ; tentative: main-menu backdrop only when forced
+08017478 Mode12_TreehouseIntro           ; opening scene in DK's treehouse
+08018C68 Mode01_Level                    ; runs gRoomToEnter
+0801AD60 ExtraLife_Queue                 ; DKC3 match 0.95
+0801B030 Room_IsMainLevel                ; rooms 0-39 plus test maps 139 and 141
+0801B054 Room_IsBoss                     ; rooms 33-39
+0801B068 Room_IsMineCart                 ; current room is 6 or 26
+0801D8CC IntToStr                        ; same code as DKC3
+0801DF68 TextSprite_PickSize             ; DKC3 match 0.94
+0801F774 Mode05_NameEntry                
+0801F778 Mode14_GameOver                 
+080200AC TextFrame_Create                ; same code as DKC3
+080200E4 LineStep_Init                   ; same code as DKC3
+08020180 LineStep_Advance                ; DKC3 match 0.92
+080202AC LoopSfx_Init                    ; DKC3 match 0.95
+08020300 LoopSfx_UpdateAll               ; DKC3 match 0.98
+08020504 LoopSfx_RequestVolume           ; DKC3 match 0.94
+08020578 LoopSfx_Find                    ; DKC3 match 0.96
+080205A8 LoopSfx_FindFree                ; DKC3 match 0.96
+080205D8 LoopSfx_PauseAll                ; DKC3 match 0.96
+08020608 LoopSfx_ResumeAll               ; same code as DKC3
+08020624 PlaySfxDelayed                  ; DKC3 match 0.97
+0802075C Mode02_WorldMap                 
+08024D0C Effects_DestroyAll              ; DKC3 match 0.94
+08025494 Mode10_DanceResults             ; tentative: reads gRoomToEnter
+0802578C Mode06_CandyDance               
+0802803C Mode09_Scrapbook                ; 19 pages
+08028718 Mode13_StatsPage                ; per-world bonus / K-O-N-G progress
+08029000 Mode07_HutScene                 ; loads gRoomToEnter with an object list; hut backdrop when forced
+0802D278 Mode15_ShipScene                ; tentative: scene on the galleon
+08030FAE Unrolled_SumBytesBody           ; local. thumb. target of add pc, r3
+080311A4 gSndArmCodeSize                 ; data. size=0x4 bytes copied to IWRAM 0x03002B40 by Snd_Init
+080311A8 SndArm_StartChannel             ; arm. same code as DKC3
+080311EC SndArm_Mix                      ; arm. DKC3 relative
+08031344 SndArm_AdvanceSfxChannels       ; arm. DKC3 relative; twin of the next loop
+0803135C SndArm_AdvanceChannel           ; arm. DKC3 relative
+08031464 SndArm_AdvanceChannels2         ; arm. tentative; same shape as SndArm_AdvanceSfxChannels
+0803147C SndArm_UpdateEnvelopes          ; arm. walks 0x28-byte channels in state 0x11/0x12, dispatches on envelope phase +4
+080314C8 gSndEnvPhaseTable               ; data. size=0x18 6 offsets relative to the table
+080314E4 SndArm_EnvPhase0                ; local. arm. envelope phase 0
+0803152C SndArm_EnvPhase1                ; local. arm. envelope phase 1
+08031560 SndArm_EnvPhase2                ; local. arm. envelope phase 2
+080315CC SndArm_EnvPhase3                ; local. arm. envelope phase 3
+0803160C SndArm_EnvPhase4                ; local. arm. envelope phase 4
+0803161C SndArm_EnvPhase5                ; local. arm. envelope phase 5
+08031684 SndArm_SongEvTempo              ; local. arm. sequencer event 0 (name from the DKC3 driver)
+080316AC SndArm_NoteOn                   ; arm. tentative
+080316EC SndArm_SongEvWait8              ; local. arm. sequencer event 1 (name from the DKC3 driver)
+08031748 SndArm_SongEvWait16             ; local. arm. sequencer event 2 (name from the DKC3 driver)
+080317AC SndArm_SongEvWait24             ; local. arm. sequencer event 3 (name from the DKC3 driver)
+08031828 SndArm_SongEvNoteOn             ; local. arm. sequencer event 5 (name from the DKC3 driver)
+08031918 SndArm_UpdateSong               ; arm. DKC3 relative; event loop
+080319E0 gSndSongEventTable              ; data. size=0x34 13 signed offsets relative to the table
+08031AE8 SndArm_SongEvNoteOff            ; local. arm. sequencer event 6 (name from the DKC3 driver)
+08031B44 SndArm_SongEvControl            ; local. arm. sequencer event 7 (name from the DKC3 driver)
+08031BFC SndArm_SongEvProgram            ; local. arm. sequencer event 8 (name from the DKC3 driver)
+08031C30 SndArm_SongEvSkip1              ; local. arm. sequencer event 9 (name from the DKC3 driver)
+08031C38 SndArm_SongEvPitchBend          ; local. arm. sequencer event 10 (name from the DKC3 driver)
+08031C54 SndArm_SongEvEndTrack           ; local. arm. sequencer event 11 (name from the DKC3 driver)
+08031C68 SndArm_SongEvNop                ; local. arm. sequencer event 12 (name from the DKC3 driver)
+08031C6C SndArm_UDiv16                   ; arm. same code as DKC3
+08031D04 SndArm_SDiv64                   ; arm. DKC3 relative
+08031EEC SndArm_MixChannelSamples        ; arm. DKC3 relative
+080320A4 SndArm_CalcChannelStep          ; arm. DKC3 relative
+08032248 Snd_RequestSong                 ; same code as DKC3
+08032538 Snd_UpdateVibratoPhases         ; same code as DKC3
+0803256A Snd_UpdateTimedSfx              ; same code as DKC3
+08032594 Snd_AllocSfxChannel             ; same code as DKC3
+08032636 Snd_FindSfxChannel              ; same code as DKC3
+0803265E Sfx_SetPitch                    ; same code as DKC3
+0803268A Sfx_SetVolume                   ; same code as DKC3
+080326B6 Sfx_Stop                        ; same code as DKC3
+08032708 Snd_StopSong                    ; same code as DKC3
+08032772 Snd_PauseMusic                  ; same code as DKC3
+0803277A Snd_ResumeMusic                 ; same code as DKC3
+08032782 Sfx_Release                     ; same code as DKC3
+08032876 Snd_SetMixRate                  ; same code as DKC3
+080328F0 Snd_GetCurrentSong              ; same code as DKC3
+080328FC WaitForVBlankStart              ; same code as DKC3
+0803290C Snd_ResetTrackPitchBends        ; same code as DKC3
+0803291C Snd_ClearTrackVibrato           ; same code as DKC3
+0803292A SndMix_ClearBuffer              ; same code as DKC3
+0803299C Snd_ResetMusicChannels          ; same code as DKC3
+080329C4 Snd_ResetSfxChannels            ; same code as DKC3
+080329DC Snd_ResetTrackVolumes           ; same code as DKC3
+08032A94 gSndPitchTable                  ; data. size=0x668 tentative: 16.16 frequency ratios
+080330FC gSndErrorStrings                ; data. size=0xB1A 32 leftover audio assert messages
+08033C20 gTileAnimData                   ; data. size=0x1B770 tentative: count, pointer lists and 4bpp graphics for animated tiles
+0804F440 gTimelineData                   ; data. size=0x8B74 tentative: packed {value, count} scripts behind pointer lists
+0807632C Anim_RescaleTimeAlt             ; same code as DKC3
+08076354 Anim_RescaleTime                ; same code as DKC3
+080768FC PlayerHistory_Init              ; DKC3 match 0.91
+0807694C Player_RecordActionAtMasked     ; same code as DKC3
+08076964 Player_RecordActionMasked       ; same code as DKC3
+08076980 Player_RecordActionAtXY         ; same code as DKC3
+08076998 Player_RecordAction             ; same code as DKC3
+080862B4 KongLetter_DespawnIfCollected   ; same code as DKC3
+08086314 KongLetters_AllCollected        ; DKC3 match 0.96
+080928E0 Mode03_FunkyFishing             
+08092A68 Mode04_FishingResults           ; tentative: reads gRoomToEnter, blank when forced
+08096D6C Mode08_RoomScene                ; tentative: loads a room from 0x03000F28
+08099A30 Bios_ArcTan2                    ; same code as DKC3
+08099A34 Bios_CpuFastSet                 ; same code as DKC3
+08099A38 Bios_CpuSet                     ; same code as DKC3
+08099A3C Bios_DivArm                     ; same code as DKC3
+08099A40 Bios_DivArmMod                  ; same code as DKC3
+08099A48 Bios_HuffUnComp                 ; same code as DKC3
+08099A4C Bios_LZ77UnCompVram             ; same code as DKC3
+08099A50 Bios_LZ77UnCompWram             ; same code as DKC3
+08099A54 Bios_RLUnCompVram               ; same code as DKC3
+08099A58 Bios_RLUnCompWram               ; same code as DKC3
+08099A5C Bios_SoftResetWithRamReset      ; same code as DKC3
+08099BE0 EEPROM_DMA3Transfer             ; same code as DKC3
+08099C60 EEPROMRead                      ; DKC3 match 0.98
+08099DEC EEPROMCompare                   ; DKC3 match 0.98
+08099E44 EEPROMWrite1_check              ; same code as DKC3
+08099E84 CallViaR0                       ; same code as DKC3
+08099E88 CallViaR1                       ; same code as DKC3
+08099E8C CallViaR2                       ; same code as DKC3
+08099E90 CallViaR3                       ; same code as DKC3
+08099E9C CallViaR6                       ; same code as DKC3
+08099EA0 CallViaR7                       ; same code as DKC3
+08099F58 memcpy                          ; same code as DKC3
+0809BAC8 gResourceDir                    ; data. 9 archive type offsets
+0809BAEC gResourceBase                   ; data. 
+08536AEC gSineTable                      ; data. 
+08536D0C gRoomTable                      ; data. 195 records of 0x60 bytes
+0853D674 gFrontendLevelList              ; data. 12-byte records
