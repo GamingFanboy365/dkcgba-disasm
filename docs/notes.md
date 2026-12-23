@@ -36,7 +36,7 @@ three small math helpers near `0x0804F39C` and the sound engine.
 | 5 | `0x0801F774` | nothing: the handler is empty |
 | 6 | `0x0802578C` | Candy's dance minigame |
 | 7 | `0x08029000` | hut scene |
-| 8 | `0x08096D6C` | bonus room, from `0x03000F28`. Shows its goal first |
+| 8 | `0x08096D6C` | bonus room, from `gBonusRoom`. Shows its goal first |
 | 9 | `0x0802803C` | scrapbook, 19 pages |
 | 10 | `0x08025494` | two-player dance over the link cable |
 | 11 | `0x080173D0` | only shows the main-menu backdrop when forced |
@@ -47,6 +47,8 @@ three small math helpers near `0x0804F39C` and the sound engine.
 
 Identified by writing each number to `gNextGameMode` in an emulator. Modes 4 and 10 show nothing when forced this way
 because they wait for a second machine. See [menus.md](menus.md) and [bonus.md](bonus.md).
+
+The variables and structures in RAM are described in [ram.md](ram.md).
 
 ## Resource archive
 
@@ -115,7 +117,7 @@ tiles need. Reading such a frame as plain pixels gives a scrambled picture. 427 
 
 ## Sound
 
-`Snd_Init` (`0x08032294`) copies the ARM engine from `0x080311A8` to IWRAM `0x03002B40`. The size is the word before it.
+`Snd_Init` (`0x08032294`) copies the ARM engine from `0x080311A8` to IWRAM (`gSndArmRam`). The size is the word before it.
 
 There are 39 songs and 379 tracks. A song header is `{track count, ticks per quarter note, track list, program map,
 instrument table}`. Most songs have 480 ticks per quarter note; the dance songs, Simian Segue and Funky's Fugue have 384.

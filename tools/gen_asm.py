@@ -70,10 +70,14 @@ class Disasm:
         self.data_syms = {a: n for a, n, c in allsyms if c.startswith("data")}   # absolute value -> name
         # "data. size=0x40 ..." gives a data symbol an explicit end, so code may follow it without a symbol
         self.data_ends = set()
+        self.ram_ranges = []        # (start, end, name) of RAM symbols with a size: addresses inside read name+offset
         for a, n, c in allsyms:
             m = re.match(r"data\. size=(0x[0-9A-Fa-f]+)", c)
             if m:
-                self.data_ends.add(a - ROM_BASE + int(m.group(1), 16))
+                if a >= ROM_BASE:
+                    self.data_ends.add(a - ROM_BASE + int(m.group(1), 16))
+                else:
+                    self.ram_ranges.append((a, a + int(m.group(1), 16), n))
         # 'local.' symbols name an address inside a function (an epilogue or label reached by a long bl used
         # as a goto): emitted as a plain label, never as a function entry
         self.local_syms = {a - ROM_BASE: n for a, n, c in allsyms if c.startswith("local")}
@@ -359,6 +363,15 @@ class Disasm:
             self.labels[off] = name
 
     # ---------------------------------------------------------------- emission
+    def data_name(self, v):
+        """Name of a data address: a symbol, or symbol+offset inside a sized RAM symbol."""
+        if v in self.data_syms:
+            return self.data_syms[v]
+        for a, end, n in self.ram_ranges:
+            if a < v < end:
+                return "%s+0x%X" % (n, v - a)
+        return None
+
     def label_name(self, off):
         if off in self.syms:
             return self.syms[off]
@@ -455,7 +468,7 @@ class Disasm:
                 lit = (((off + 4) & ~3) + imm) if mode == "t" else off + 8 + imm
                 if lit in self.boundaries and lit in self.words and lit % 4 == 0 and (mode == "a" or lit > off):
                     v = u32(self.d, lit)
-                    shown = self.data_syms.get(v, "0x%08X" % v)
+                    shown = self.data_name(v) or "0x%08X" % v
                     return "ldr %s, _%08X @ =%s" % (m.group(1), ROM_BASE + lit, shown)
         if mode == "t" and mn == "add":
             m = re.match(r"(r\d+), sp, \1$", ops)
@@ -537,8 +550,8 @@ class Disasm:
                     lines.append("\t.word _%08X" % (ROM_BASE + t))
                 elif v & 1 and 0 <= t < CODE_LIMIT and t in self.boundaries and t in self.funcs:
                     lines.append("\t.word %s+1" % self.label_name(t))
-                elif v in self.data_syms:
-                    lines.append("\t.word %s" % self.data_syms[v])
+                elif self.data_name(v):
+                    lines.append("\t.word %s" % self.data_name(v))
                 else:
                     lines.append("\t.word 0x%08X" % v)
                 continue
@@ -630,7 +643,10 @@ def main():
         for off in sorted(g.funcs):
             if off in g.boundaries:
                 f.write("%08X %s %s\n" % (ROM_BASE + off, "arm" if off in g.arm_syms else "thumb", g.label_name(off)))
-    json.dump({"match": ok, "code_area": g.code_end, "instructions": ninsn, "raw_instructions": nraw_insn,
+    # distinct RAM addresses the code refers to, and how many of them have a name
+    ram = {it[3][1] for it in g.items if it[1] == "word" and 0x02000000 <= it[3][1] < 0x03008000
+           and (it[3][1] < 0x02040000 or it[3][1] >= 0x03000000)}
+    json.dump({"match": ok, "ram_refs": len(ram), "ram_named": sum(1 for a in ram if g.data_name(a)), "code_area": g.code_end, "instructions": ninsn, "raw_instructions": nraw_insn,
                "functions": len([o for o in g.funcs if o in g.boundaries]),
                "decoded_bytes": code_bytes}, open(os.path.join(outdir, "stats.json"), "w"), indent=1)
     print("  code area 0x%X bytes: %d instructions (+%d emitted raw), %d literal/table words, "

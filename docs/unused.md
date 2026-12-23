@@ -82,11 +82,17 @@ with `unused.`. Two of them are helpers that only another unused function calls.
 | Actors, terrain, camera | `Actor_DestroyByIndex`, `Terrain_FindSurfaceB` and `CameraLimits_ContainsPoint` (near copies of functions in use) |
 | Kongs | `Player_IsStandingOnObject`, `Partner_IsCrouching`, `Partner_IsJumping`, `PlayerHistory_StepBack`, and five spare copies of `StateJump` for each partner |
 | Checkpoints and bonus counters | `LevelBonus_FindRoom`, `Checkpoint_IsBehindReached`, `Checkpoint_IsBeyondSaved` |
-| Sound | `LoopSfx_ResetPitch`, `LoopSfx_WobblePitch`, `LoopSfx_Clear`, `Snd_SetTempoB`, `Sfx_PlayB` |
+| Sound | `LoopSfx_ResetPitch`, `LoopSfx_WobblePitch`, `LoopSfx_Clear`, `Snd_SetTempo`, `Sfx_PlayB` |
 | Text and link cable | `TextSprite_Measure`, `LinkSio_CheckEcho` |
 
 Three more functions run but do nothing: `Heap_Check`, `Heap_CheckBlock` and `StackGuard_Check`. Their bodies are empty, so
 they look like debug checks that were compiled out.
+
+## Variables nothing reads
+
+`gSaveBusy` and `gSaveIoActive` are set while the EEPROM is in use, but no code checks them. `gUnused1388` is only cleared.
+Seven bytes at `gGameState+0x1BF` are cleared for a new game, saved and loaded, and not used anywhere else that was found. The guard bytes
+below the stack (`gStackGuard`) and the checksums of the heap are written but never checked.
 
 ## Sequencer events
 

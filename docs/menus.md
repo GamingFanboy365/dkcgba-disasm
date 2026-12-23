@@ -72,7 +72,8 @@ all 52 scrapbook pictures.
 ### Save data
 
 `GameState_ToSave` and `GameState_FromSave` convert one slot; `SaveGlobal_Pack` and `SaveGlobal_Unpack` handle records
-shared by all slots. `0x030001E0` holds one status word per slot, 0 when it is in use.
+shared by all slots. `gSaveSlotStatus` holds one status word per slot, 0 when it is in use. The layouts are in
+[ram.md](ram.md#save-data); Europe and Japan order the fields of a slot differently.
 
 `GameState_GetCompletion` returns the percentage doubled.
 

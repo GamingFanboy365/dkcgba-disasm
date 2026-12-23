@@ -4,7 +4,7 @@ Weather, light, water and moving backgrounds. Addresses are for the US version; 
 `symbols/eu.sym` and `symbols/jp.sym`. The room numbers are the same in all three.
 
 `RoomFx_Init` (`0x08002960`) is one switch on the room number. It may set the blending registers, tile animations, a
-per-frame hook (`0x03001384`, run by `RoomFx_RunHook`) and a VBlank callback for effects that change from line to line.
+per-frame hook (`gRoomFxHook`, run by `RoomFx_RunHook`) and a VBlank callback for effects that change from line to line.
 `RoomFx_Free` only has to stop the wind sound of the snow rooms.
 
 `Room_InitEffects` and `Room_UpdateEffects` are a second pair of switches, for effects tied to the level's own logic.
@@ -29,7 +29,7 @@ per-frame hook (`0x03001384`, run by `RoomFx_RunHook`) and a VBlank callback for
 
 ## Snow
 
-`RoomFxSnow_FrameStorm` is a small state machine at `0x03001324` (`+0x10` state, `+0x04` triggers already used). The
+`RoomFxSnow_FrameStorm` is a small state machine in `gSnow` (`+0x10` state, `+0x04` triggers already used). The
 state changes when the camera passes a trigger point stored with the room:
 
 | Room | Starts in | Triggers: camera x, new state |

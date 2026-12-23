@@ -7,7 +7,7 @@ Addresses are for the US version; the functions have the same names in `symbols/
 Rooms 124-129 (`Room_IsFishing`). Game mode 3 is the one-player game and game mode 4 the two-player game over the link
 cable. Mode 4 was listed here as a results screen before; it runs the whole game.
 
-The state lives in one block at `0x030012A0` (`0x430` bytes; `0x434` in the Japanese version, where most fields sit 4
+`gFishing` points to the state, one block on the heap (`0x430` bytes; `0x434` in the Japanese version, where most fields sit 4
 bytes later).
 
 | Offset (US, EU) | Meaning |
@@ -89,7 +89,7 @@ Every frame both machines send 8 bytes (`LinkFishing_Exchange`): one event and t
 
 ## Link cable driver
 
-`LinkSio_*`, `0x0802BF90`-`0x0802CA98`. The state is at `0x03004058`, and the interrupt handler runs from IWRAM. The same
+`LinkSio_*`, `0x0802BF90`-`0x0802CA98`. `gLinkSio` points to the state, and the interrupt handler runs from IWRAM. The same
 driver serves the two-player dance (game mode 10).
 
 | Function | Purpose |

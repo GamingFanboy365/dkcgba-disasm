@@ -49,13 +49,15 @@ Found by comparing the sizes of named functions, then reading the ones below.
 
 | Where | US | EU | JP |
 |---|---|---|---|
-| Language | none | `gLanguage` (`0x0300129C`), changed on the file select screen: 0 English, 1 French, 2 German, 3 Italian, 4 Spanish | none |
+| Language | `gLanguage` exists but stays 0 | `gLanguage` changes on the file select screen and is saved: 0 English, 1 French, 2 German, 3 Italian, 4 Spanish | saved and loaded like in Europe, but nothing changes it |
 | `Text_Get` | one text block | picks one of five by language | one text block |
 | `StrLen` and the other string functions | 8-bit characters | same as US | also handle 16-bit characters ending in `0xFFFD` |
 | `Dance_ShowPerfect`, `Dance_ShowHit`, `Dance_ShowMiss` | one sprite each | one per language | one sprite each |
 | Link cable buffers | allocated by `LinkSio_Init` for each link game, freed by `LinkSio_Free` | allocated once in the menus by `LinkMem_Alloc`, reused by `LinkSio_Init` | same as EU |
 | File select commands | drawn once by `FileSelect_Init` | own function, `FileSelect_CreateCommandText`, because a language change redraws them | same as US |
 | 16-bit text | none | none | `Text_DrawGlyphWideA`, `Text_DrawGlyphWideB`, `Text_CopyGlyphWide`, and lookup tables from bytes and back |
+| Save slot | layout in [ram.md](ram.md#save-data) | fields in another order | same as EU |
+| Score numbers for enemies defeated in a row | 13 at once | 20 | 20 |
 | `memset` | not linked in | not linked in | linked in |
 | Thrown junk in two-player fishing | lands after 82 frames, hits within 25 pixels | 55 frames, 40 pixels | 55 frames, 40 pixels |
 | Banners in the fishing game | one set | chosen by language | one set |
@@ -64,6 +66,9 @@ Found by comparing the sizes of named functions, then reading the ones below.
 line by line.
 
 The three button codes are the same everywhere, and so is the score table of the fishing game.
+
+All variables have the same addresses in the three versions. Three work areas differ in size: `gDefeatChain`, `gFrontend` (larger in
+Japan) and `gFishing` (4 bytes more in Japan).
 
 ## Level data that changed
 

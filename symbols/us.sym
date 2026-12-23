@@ -1,29 +1,224 @@
 # DKC GBA (USA, A5NE) symbols. Format: <address> <name> [; comment]
 # Comment starting "arm" = ARM code, "data" = data symbol, "local" = label inside a function.
+0203FFF8 gEwramHeapEnd                    ; data. last block header of the EWRAM heap at 0x02000000
+03000000 gSongBeforeVCount                ; data. s32. song number saved by IrqVCount, so a loop or jingle change can be noticed
+03000004 gSoundPlayerNoteStates           ; data. size=0x6 channel states seen last by SoundPlayer_CountNewNotes
+0300000C gSoundPlayerNoteCount            ; data.
+03000010 gRandomState                     ; data. seed of Random
+03000014 gRandomAux                       ; data. second value mixed in by the generator, cleared by SeedRandom
+03000018 gRipplePhase                     ; data. moved on by HBlankDma_FillRipple
+0300001C gRipple2Phase                    ; data. same for HBlankDma_FillRipple2
+03000020 gBeamPhase                       ; data. same for HBlankDma_FillBeam
+03000024 gEepromTimerIndex                ; data. u8. timer used as the EEPROM timeout
+03000026 gEepromTimerTicks                ; data. u16. counts down
+03000028 gEepromTimedOut                  ; data. u8
+0300002C gEepromTimerReg                  ; data. pointer to the timer's registers
+03000030 gEepromSavedIme                  ; data. u16
+03000040 gSharedGfxCount                  ; data.
 03000044 gLastLevelRoom                  ; data. compared with the current room on level entry
+03000048 gPaused                          ; data. u8. START pause. gFrameCount stops
+03000050 gSpriteListTail                  ; data. last entry of the list that starts at gSpriteListHead
 03000054 gActorCapacity                  ; data. s16
+03000058 gFrameCount                      ; data. frames since the mode started, not counted while paused
+0300005C gSoundIrqDelay                   ; data. s16. sound runs in the interrupts only at 0; 0x7FFF while saving
+03000060 gPauseAllowed                    ; data. u8
 03000064 gVBlankFlag                     ; data. set by AckVBlank
+03000068 gObjSpriteOrder                  ; data. pointer to a byte list, sorted by priority
+0300006C gExtraLifeQueue                  ; data. pointer to 0x30 bytes: 6 x {s16 count, u32 delay}
+03000070 gBonusExitEnabled                ; data. u8. set in bonus rooms without a goal; Player_ResolveContacts lets the Kongs walk out only then
+03000074 gTextHeight                      ; data. of the text measured last
 03000078 gRoomToEnter                    ; data. s16 room index for the next mode
-0300007C gVBlankCallback                 ; data. 
+0300007C gVBlankCallback                  ; data. function run in the VBlank interrupt
+03000080 gObjVramUsed                     ; data. size=0x10 one bit per 8 tiles of sprite VRAM
 03000090 gVBlankCount                    ; data. 
+030000A0 gObjPaletteExempt                ; data. size=0x10 u8 per slot: does not follow fades
+030000B0 gTerrainZones                    ; data. pointer
 030000B4 gSpriteGfxUseCpu                ; data. picks SpriteGfx_FlushCpu over FlushDma
+030000B8 gSaveGlobal                      ; data. pointer to 0xF8 bytes: records shared by all save slots
+030000BC gWorldMap                        ; data. pointer to 0x64 bytes
+030000C0 gShakeX                          ; data. screen shake in pixels, applied to sprites and layers
 030000C4 gBackground                     ; data. pointer; +6 = current room
+030000C8 gTextBoxFrame                    ; data. pointer to 0xC bytes
+030000CC gObjSpriteCount                  ; data. number in use
+030000D0 gTerrainZoneCount                ; data.
 030000D4 gNextGameMode                   ; data. request read by GameLoop, -1 = none
+030000DC gSaveGlobalStatus                ; data. 0 = read without error
+030000E0 gFreezeRequest                   ; data. u8. Pause_Update turns it into gWorldFrozen
+030000E4 gSnowNodeCount                   ; data. path kind 2, see docs/assets.md
+030000E8 gRouteNodes                      ; data. pointer. path kind 1
+030000EC gLastSceneRoom                   ; data. s16. last room run by Mode08_RoomScene, -1 on a new game
+030000F0 gOamBuffer                       ; data. pointer to 0x400 bytes
+030000F4 gOamBufferPos                    ; data. next free entry
+030000F8 gAllFrozen                       ; data. u8. no actor updates; cleared only when the next mode starts
+030000FC gPathData                        ; data. pointer
 03000100 gActorCount                     ; data.
+03000104 gCameraLimitEdges                ; data. pointer
+03000110 gTimePopups                      ; data. size=0x64 5 x 0x14: numbers that fly to the DK Attack timer
+03000174 gRoomScene                       ; data. pointer to 0x10 bytes
+03000180 gObjPaletteIds                   ; data. size=0x20 s16 per slot: palette loaded there
+030001A0 gCamera                          ; data. size=0x40 see docs/ram.md
+030001E0 gSaveSlotStatus                  ; data. size=0xC s32 per slot, 0 = in use
 030001EC gObjSprites                     ; data. stride 0x24
-030001F0 gKeysNew                        ; data. 
-03000210 gIrqDispatcherRam               ; data. 
+030001F0 gKeysNew                         ; data. u16. keys pressed this frame
+030001F4 gSpriteCount                     ; data. number in use, at most 100
+03000200 gObjPaletteDirty                 ; data. size=0x10 u8 per slot
+03000210 gIrqDispatcherRam                ; data. copy of the interrupt dispatcher
+03000E10 gObjPalettes                     ; data. pointer to 0x400 bytes
+03000E14 gSprites                         ; data. pointer to 0x1770 bytes: 100 x 0x3C
 03000E18 gActors                         ; data. stride 0x9C
-03000E20 gIrqTable                       ; data. 
-03000EC8 gKeysHeld                       ; data. 
-03000FA0 gLoadedAnimBanks                ; data.
-03000FC0 gGameState                      ; data. 
-030012A4 gAttackBoxes                    ; data.
+03000E20 gIrqTable                        ; data. size=0x38 14 handlers
+03000E58 gSharedGfx                       ; data. pointer to 0x14 bytes
+03000E60 gPicturePopupHud                 ; data. size=0x4 2 x s16: sprites of the scrapbook picture counter
+03000E64 gPicturePopups                   ; data. size=0x30 2 x 0x14, then the state of the counter at +0x2C
+03000E94 gMetatileBuffer                  ; data. pointer to 0x1000 bytes, while a background loads
+03000E98 gRouteNodeCount                  ; data.
+03000E9C gObjPaletteOut                   ; data. pointer to 0x200 bytes: colours after fading
+03000EA0 gCameraLimitZones                ; data. pointer
+03000EA4 gHeapBlockCount                  ; data. blocks allocated and not freed since Heap_ReleaseRoom
+03000EA8 gSpriteGfxQueueCount             ; data.
+03000EAC gTextWidth                       ; data. u16. of the text measured last
+03000EB0 gSaveBusy                        ; data. u8. written, never read
+03000EB4 gNextActorSerial                 ; data. becomes actor +0x10
+03000EB8 gSnowNodes                       ; data. pointer. path kind 2
+03000EBC gMapNodeCount                    ; data. path kind 0
+03000EC0 gSaveIoActive                    ; data. u16. written, never read
+03000EC4 gShakeY                          ; data.
+03000EC8 gKeysHeld                        ; data. u16
+03000ED0 gSaveSlotBuffer                  ; data. size=0x54 one save slot, see docs/ram.md
+03000F24 gBonusReturnMarker               ; data. s16. entrance number, from placement +0x0C
+03000F28 gBonusRoom                       ; data. s16. destination, from placement +0x0A
+03000F30 gKongLetters                     ; data. size=0x6C the K, O, N, G letters, see docs/ram.md
+03000F9C gLevelState                      ; data. pointer to 0x84 bytes, work area of modes 1, 7 and 8
+03000FA0 gLoadedAnimBanks                 ; data. pointer to 0x140 bytes: 40 x 8
+03000FA4 gAttackBoxCount                  ; data.
+03000FA8 gDialogueGlyphCount              ; data. letters shown; bit 0 picks whether the next one makes a sound
+03000FAC gMapNodes                        ; data. pointer. path kind 0
+03000FB0 gUnfreezeRequest                 ; data. u8. Pause_Update clears gWorldFrozen
+03000FC0 gGameState                       ; data. size=0x260 see docs/ram.md
+03001220 gBackgroundBlockCount            ; data. u16. heap blocks taken by LoadBackground
+03001224 gUpdatingActorIndex              ; data.
+03001228 gOamAffineCount                  ; data.
+03001230 gTokenHud                        ; data. size=0x3C animal token display
+0300126C gCurrentSaveSlot                 ; data.
+03001270 gCameraLimitCount                ; data.
+03001274 gLoadedAnimBankCount             ; data.
+03001278 gSpriteGfxQueue                  ; data. pointer to 0x300 bytes
+0300127C gSpriteListHead                  ; data.
+03001280 gFreezeAllRequest                ; data. u8. Pause_Update turns it into gAllFrozen
+03001284 gObjSpriteCapacity               ; data.
+03001288 gPaletteFade                     ; data. pointer to 0x408 bytes
+0300128C gBgPalettes                      ; data. pointer to 0x400 bytes
+03001290 gBgPaletteDirty                  ; data.
+03001294 gOamBufferEnd                    ; data. pointer
+03001298 gTerrainEdges                    ; data. pointer
+0300129C gLanguage                        ; data. s8. 0 English, 1 French, 2 German, 3 Italian, 4 Spanish; always 0 in US and JP
+030012A0 gFishing                         ; data. pointer to 0x430 bytes (US, EU) or 0x434 bytes (JP), see docs/fishing.md
+030012A4 gAttackBoxes                     ; data. pointer to 0x320 bytes
+030012B0 gSaveSlots                       ; data. size=0xC 3 pointers to 0x58 bytes each
+030012BC gWorldFrozen                     ; data. u8. only the first two actors (the Kongs) update
+030012C4 gBgPaletteOut                    ; data. pointer to 0x200 bytes: colours after fading
+030012C8 gTextGlyphCount                  ; data. of the text measured last
+030012CC gBgTileQueueCount                ; data.
 030012D0 gSpawnPlacement                 ; data. placement of the actor being created
-03001300 gPlacementList                  ; data.
+030012E0 gSavedPlacementList              ; data. size=0x14 gPlacementList of the level, kept while the Kongs are in a bonus room
+03001300 gPlacementList                   ; data. size=0x14 the lists of the current room
+03001320 gRecordedAction                  ; data. action number for the partner, see docs/player.md
+03001324 gSnow                            ; data. pointer to 0x18 bytes, see docs/level_effects.md
+03001328 gLampPhase                       ; data. moved on by RoomFxLamp_SetLight
 0300132C gLeaderActorIndex               ; data.
+03001330 gPlayerHistoryWrite              ; data.
+03001334 gBubbles                         ; data. pointer to 0x370 bytes
+03001338 gLampX                           ; data.
+0300133C gHurtTimer                       ; data. s16. the Kong blinks and cannot be hit
+03001340 gIceGlint                        ; data. pointer to 0x10 bytes
+03001350 gBgTileAnims                     ; data. size=0x20 4 x 8
 03001370 gPartnerActorIndex              ; data.
-03001404 gFrontend                       ; data. pointer to the frontend work area
+03001374 gPlayerHistory                   ; data. pointer to 0xA28 bytes: 50 x 0x34
+03001378 gBgTileAnimTimers                ; data. pointer
+0300137C gPlayerHistoryRead               ; data.
+03001380 gLampY                           ; data.
+03001384 gRoomFxHook                      ; data. function run each frame by RoomFx_RunHook
+03001388 gUnused1388                      ; data. set to 0 on reset, never read
+0300138C gNoHitTimer                      ; data. s16. like gHurtTimer without the blinking
+03001390 gPaletteFadeExempt               ; data. size=0x2E one bit per palette
+030013C0 gFlyingBananas                   ; data. pointer to 0x258 bytes: 25 x 0x18
+030013C4 gDelayedSfx                      ; data. pointer to 0x3C bytes: 5 x 0xC
+030013C8 gGameOver                        ; data. pointer to 0x30 bytes
+030013CC gBananaLayout                    ; data. pointer into gBananaLayouts
+030013D0 gBananaGlintFrame                ; data. u16
+030013D4 gLoopSfx                         ; data. pointer to 0xA0 bytes: 5 x 0x20
+030013D8 gScrapbook                       ; data. pointer to 0x2C bytes
+030013DC gDance                           ; data. pointer to 0x234 bytes
+030013E0 gShowBananaCounter               ; data. u8. request; starts gBananaCounterBlink
+030013E4 gHut                             ; data. pointer to 0x84 bytes
+030013E8 gDefeatChain                     ; data. pointer to 0xBC bytes (US) or 0x11C bytes (EU, JP)
+030013EC gBananaCounterBlink              ; data. u8. counts down from 0x5A, then the bananas are doubled
+030013F0 gBananaFlags                     ; data. pointer. a byte per banana slot: taken
+030013F4 gTransition                      ; data. pointer to 0x20 bytes
+030013F8 gRandomSfxTimer                  ; data. frames to the next ship sound
+03001400 gBananaTile                      ; data. u16
+03001404 gFrontend                       ; data. pointer to the frontend work area: 0x344 bytes (US, EU) or 0x360 bytes (JP)
+03001408 gIntroScene                      ; data. pointer to 0x48 bytes
+03001410 gSndTrackCount                   ; data.
+03001414 gSndMixLength                    ; data. samples per frame
+03001418 gSndTimerReload                  ; data.
+0300141C gSndSongPrograms                 ; data. pointer to the song's program map
+03001420 gSndSong                         ; data. song playing, -1 = none
+03001430 gSndTrackLoopPos                 ; data. size=0x40 pointer per track
+03001470 gSndTrackVibrato                 ; data. size=0x80 16 x {depth, phase}
+030014F0 gSndSfxTable                     ; data. pointer
+030014F4 gSndTicksPerFrame                ; data. song time that passes per frame, from SndArm_SetTempo
+03001500 gSndTrackPos                     ; data. size=0x40 pointer per track
+03001540 gSndSongDivision                 ; data. ticks per quarter note
+03001544 gSndSfxVolume                    ; data. used by the mixer for channels without a track
+03001548 gSndMusicPaused                  ; data.
+03001550 gSndTrackPan                     ; data. size=0x10 u8 per track
+03001560 gSndTrackVolume                  ; data. size=0x10 u8 per track
+03001570 gSndMaxChannels                  ; data.
+03001580 gSndTrackPitchBend               ; data. size=0x40 per track, 0x2000 = centre
+030015C0 gSndStepScale                    ; data. set with the mix rate
+030015C4 gSndRequestedSong                ; data.
+030015D0 gSndTrackProgram                 ; data. size=0x40 instrument pointer per track
+03001610 gSndTrackMono                    ; data. size=0x10 u8 per track
+03001620 gSndMusicChannels                ; data. size=0xF00 96 x 0x28
+03002520 gSndSongVolume                   ; data.
+03002530 gSndSfxIds                       ; data. size=0x14 per sound effect channel
+03002550 gSndSfxTimers                    ; data. size=0x14 per sound effect channel
+03002570 gSndOutBuffers                   ; data. size=0x380 4 x 0xE0: two halves, left and right
+030028F0 gSndTrackWait                    ; data. size=0x80 16 x u64
+03002970 gSndMixBuffer                    ; data. size=0x1C0
+03002B30 gSndSongInstruments              ; data. pointer to the song's instrument table
+03002B40 gSndArmRam                       ; data. size=0x13EC copy of the ARM code at SndArm_StartChannel
+03003F2C gSndNextSfxId                    ; data.
+03003F30 gSndSfxChannels                  ; data. size=0xC8 5 x 0x28
+03003FF8 gSndMixRate                      ; data. Hz
+03003FFC gSndTempo                        ; data. microseconds per quarter note
+03004000 gSndBufferToggle                 ; data.
+03004004 gSndSongTable                    ; data. pointer
+03004008 gMapReveal                       ; data. size=0x8 2 pointers to 0x34 bytes each
+03004010 gDanceCombo                      ; data. pointer to 0xC8 bytes
+03004014 gStatsPage                       ; data. pointer to 0xD0 bytes
+03004018 gHutPrizes                       ; data. pointer to 0x64 bytes
+03004020 gLinkSavedIrqs                   ; data. size=0x38 gIrqTable from before the link
+03004058 gLinkSio                         ; data. pointer to 0x104 bytes
+03004060 gHBlankDmaBuffer                 ; data. pointer to 0xA00 bytes
+03004064 gHBlankDmaPaused                 ; data. u8
+03004070 gHBlankDmaNoTarget               ; data. size=0x14 gHBlankDmaTarget points here when nothing is chosen
+03004084 gHBlankDmaOff                    ; data. u8
+03004088 gHBlankDmaTarget                 ; data. pointer to the scroll or window registers
+03004090 gHBlankDmaScratch                ; data. written by HBlankDma_CancelTransfer to stop the DMA
+0300409C gHBlankDmaCount                  ; data. halfwords per line
+030040A0 gShipScene                       ; data. pointer to 0xE0 bytes
+030040A4 gShipObjects                     ; data. first of a linked list
+030040A8 gShipObjectsLast                 ; data.
+030040AC gBossExplosion                   ; data. pointer to 0x1C bytes
+030040B0 gEepromConfig                    ; data. pointer
+030040B4 gIwramHeap                       ; data. size=0x3744
+030077F8 gIwramHeapEnd                    ; data. size=0x8 last block header
+03007800 gStackGuard                      ; data. size=0x4 bytes 11 33 55 77
+03007F00 gUserStackTop                    ; data. the main stack grows down from here
+03007FA0 gIrqStackTop                     ; data.
+03007FFC gIrqVector                       ; data. read by the BIOS
 080000C0 crt0_Start                      ; arm. IRQ/system stacks, IRQ vector, calls GameMain
 0800023C CrtReturn_GameMain              ; calls GameMain, never reached in practice
 08000248 GameMain                        ; WAITCNT = 0x4014, init, RNG seed 0x3407C7A5, then GameLoop
@@ -926,8 +1121,8 @@
 080326E4 Sfx_StopAll                      ; DKC3 match 1.00
 08032708 Snd_StopSong                    ; same code as DKC3
 08032734 Snd_SetSongVolume                ; (volume)
-0803273A Snd_SetTempo                     ; DKC3 match 0.88
-08032746 Snd_SetTempoB                   ; unused. nothing calls it.
+0803273A Snd_SetSfxVolume                 ; the mixer reads it for sound effect channels
+08032746 Snd_SetTempo                    ; unused. nothing calls it.
 08032772 Snd_PauseMusic                  ; same code as DKC3
 0803277A Snd_ResumeMusic                 ; same code as DKC3
 08032782 Sfx_Release                     ; same code as DKC3

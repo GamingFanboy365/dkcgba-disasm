@@ -15,11 +15,11 @@ generated on your machine from your own ROM dumps, and ROMs, generated assembly 
 ## Progress
 
 <!-- progress:start -->
-| Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | Progress (named) |
-|---------|-----------------------|---------------------------|----------------------|-----------------|------------------|
-| USA (A5NE) | yes | 75.5% | 99.7% | 2602 / 2602 | 100.00% |
-| Europe (A5NP) | yes | 75.6% | 99.7% | 2605 / 2605 | 100.00% |
-| Japan (A5NJ) | yes | 75.6% | 99.7% | 2611 / 2611 | 100.00% |
+| Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named | RAM addresses named | Progress (named) |
+|---------|-----------------------|---------------------------|----------------------|-----------------|---------------------|------------------|
+| USA (A5NE) | yes | 75.5% | 99.7% | 2602 / 2602 | 256 / 256 | 100.00% |
+| Europe (A5NP) | yes | 75.6% | 99.7% | 2605 / 2605 | 256 / 256 | 100.00% |
+| Japan (A5NJ) | yes | 75.6% | 99.7% | 2611 / 2611 | 256 / 256 | 100.00% |
 <!-- progress:end -->
 
 * **Builds byte-identical**: the generated `asm/<ver>/` reassembles to the original ROM.
@@ -99,6 +99,7 @@ The generator, symbol and matching tools and the audio extractor are adapted fro
 ## Documentation
 
 * [`docs/notes.md`](docs/notes.md): memory layout, main loop, archive, room table, sound driver
+* [`docs/ram.md`](docs/ram.md): RAM map, heap, the main structures, save data
 * [`docs/actors.md`](docs/actors.md): actor structure, class table, placement lists, bananas
 * [`docs/player.md`](docs/player.md): the Kongs, partner following, contact types
 * [`docs/bosses.md`](docs/bosses.md): how each boss fight runs

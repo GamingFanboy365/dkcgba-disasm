@@ -321,14 +321,15 @@ def progress():
     """Code area as instructions: share of the code area the generated asm decodes as instructions, literal pools
     and jump tables (asm/<ver>/stats.json). Code area identified: that plus the bytes covered by ROM data symbols
     (tables and graphics kept as .incbin so the source holds no ROM data).
+    RAM addresses named: distinct RAM addresses in literal pools that a data symbol covers.
     Functions named: symbols/<ver>.sym out of all functions gen_asm found (local labels and data excluded)."""
     import json
     rows = []
     print = rows.append  # noqa: A001 - collect the rows so they can also go into README.md
     print("| Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named "
-          "| Progress (named) |")
+          "| RAM addresses named | Progress (named) |")
     print("|---------|-----------------------|---------------------------|----------------------|-----------------"
-          "|------------------|")
+          "|---------------------|------------------|")
     for v in VERSIONS:
         syms = read_syms(v)
         named = {a for a, _, c in syms if not c.startswith(("data", "local"))}
@@ -343,14 +344,15 @@ def progress():
             decoded = "%.1f%%" % (100.0 * st["decoded_bytes"] / st["code_area"])
             explained = "%.1f%%" % (100.0 * (st["decoded_bytes"] + classified_bytes(v, syms)) / st["code_area"])
             match = "yes" if st["match"] else "NO"
+            ram = "%d / %d" % (st["ram_named"], st["ram_refs"])
         else:
             try:
                 d = load(v)
             except OSError:
                 continue
             total = len({ROM_BASE + t for t in bl_targets(d)} | named)
-            decoded = explained = match = "-"
-        print("| %s | %s | %s | %s | %d / %d | %.2f%% |" % (LABELS[v], match, decoded, explained, len(named), total,
+            decoded = explained = match = ram = "-"
+        print("| %s | %s | %s | %s | %d / %d | %s | %.2f%% |" % (LABELS[v], match, decoded, explained, len(named), total, ram,
                                                           100.0 * len(named) / total))
     return "\n".join(rows)
 
