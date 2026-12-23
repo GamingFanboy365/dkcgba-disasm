@@ -12,6 +12,10 @@
 # returns Name Type*                result; Name(1) = when r0 is 1
 # alloc Name Struct                 heap block that the function sets up
 # cast Name Struct_field Type*      what the field points to inside this function
+# use Name r4:2c,2e=Type* ...       what a register holds where the tool cannot follow it. Counts only for loads and stores
+#                                   that fit a field of the type, and only at the listed offsets if there are any
+#                                   r4:x register as offset; r4:+ the sum in r4; A*|B* one or the other, by the way the
+#                                   code gets there; "some_words" a remark instead of a field
 # register ADDRESS Type             hardware registers
 # A line that ends in @us, @eu or @eu,jp counts only for those versions.
 
@@ -1078,6 +1082,9 @@ cc s32 state
 struct HutPrizes 0x64
 0 HutPrize prizes[5]
 
+struct LinkQueues 0x8
+0 LinkPacket* rings[2] ; one ring of packets per player
+
 struct LinkSio 0x104
 0 u32 magic
 4 s32 framesDue
@@ -1087,7 +1094,7 @@ c u32 received[4] ; packets with something new, per player
 2c s32 messageSize
 30 s32 playerCount
 34 LinkPacket* sendQueue ; ring of 8 or 9
-38 ptr receiveQueues ; one ring per player
+38 LinkQueues* receiveQueues
 3c LinkPacket* sendPacket
 40 s32 sendPos
 44 LinkPacketList* receivePackets
@@ -1403,6 +1410,7 @@ c s32 speedY
 14 s32 maxFallSpeed
 
 struct GnawtyBossData 0x6C
+0 Actor* stalactites[5]
 14 s32 loopSfxPlaying
 18 s32 stompSound ; which of the four plays next
 1c s32 hits
@@ -2881,6 +2889,114 @@ struct BgScroll 0x4
 2 u16 y
 
 # What the global variables hold
+# small records on the stack, in work memory and in registers
+struct ResourceList 0 ; one type in the archive
+0 u32 count
+4 u32 offsets[4096] ; from the start of this list, with one more for the end
+
+struct BgBlockRows 0 ; after the tiles of BgBlocks
+0 u8 rows[4096] ; palette row and flips, one per tile
+
+struct SaveWords 0x58 ; a save slot as the checksum sees it
+8 u16 words[40]
+
+struct PackedGfx 0x4
+0 u32 header ; low byte = how it is packed, the rest = unpacked size
+
+struct TerrainSteps 0 ; after the zones of TerrainList
+0 s8 steps[4096] ; x and y to the next corner, in turn
+
+struct StackGuard 0x4 ; at the lowest place the stack may reach
+0 u8 bytes[4]
+
+struct BgTileRequest 0x4
+0 u16 tile ; in the tileset
+2 u16 vramTile
+
+struct SortedSprites 0x2 ; neighbours in the drawing order
+0 u8 sprite
+1 u8 next
+
+struct Text 0
+0 u8 chars[256]
+
+struct NameText 0x4
+0 u8 letters[3]
+3 u8 end
+
+struct ScoreText 0x8
+0 u8 digits[7]
+7 u8 end
+
+struct ClockText 0x6
+0 u8 minutes[2]
+2 u8 colon
+3 u8 seconds[2]
+5 u8 end
+
+struct ShortClockText 0x5
+0 u8 minutes
+1 u8 colon
+2 u8 seconds[2]
+4 u8 end
+
+struct FoundText 0x4 ; "1/2"
+0 u8 found
+1 u8 slash
+2 u8 total
+3 u8 end
+
+struct PictureHud 0x4
+0 s16 bookSprite
+2 s16 countSprite
+
+struct BgRow 0x40
+0 u16 cells[32]
+
+struct GlyphTiles 0x40 ; a glyph can cover two tiles side by side
+0 u32 rows[8]
+20 u32 nextRows[8]
+
+struct DancePacket 0xC
+0 u16 keysOwn
+2 u16 keysOther
+4 s32 score
+8 u8 perfects
+9 u8 hits
+a u16 bestCombo
+
+struct LinkFishingPacket 0x8
+0 u16 event
+4 s32 score ; or the time left
+
+struct TrackPan 0x10
+0 u8 tracks[15]
+f u8 beat ; track 15 sends the beat of the dance songs
+
+struct SamplePair 0x2
+0 s8 sample
+1 s8 next ; the mixer blends the two
+
+struct SoundFifos 0x8
+0 u32 a
+4 u32 b
+
+struct TimerRegs 0x4
+0 u16 count
+2 u16 control
+
+struct MapReveals 0x8
+0 MapReveal* reveals[2]
+
+struct TerrainStepLocals 0x24
+10 s32 angle ; local variable on the stack
+
+struct TextBoxLocals 0x10
+4 s32 palette ; local variable on the stack
+
+struct BananaRectLocals 0x10
+c s32 value ; local variable on the stack
+
 global gActors Actor*
 global gGameState GameState
 global gCamera Camera
@@ -3179,3 +3295,113 @@ cast RoomFxTorch_VBlank* Player_savedAnimal Actor<SquawksData>*
 cast TossedBunch_Spawn Actor_data TossedBananaData*
 returns AllocLoadResource(6) PlacementFile*
 func Placements_ApplyHeroMode PlacementFile*
+
+# places the tool cannot follow
+global gMetatileBuffer BgTileRequest*
+global gPicturePopupHud PictureHud
+global gSndTrackPan TrackPan
+register 040000A0 SoundFifos
+register 04000100 TimerRegs
+func ObjSprite_GetAnimData ObjSprite*
+func ObjSprite_GetFrameData ObjSprite*
+func PlatformDip_Stop Actor* PlatformDip*
+use SPrintf r0=HeapBlock*
+use GetResource r1=ResourceList*
+use InitStackGuard r0=StackGuard+2*
+use BgLayer_StreamMeta* r0=BgTileRequest*
+use AnimBank_GetFrameGfx r4=AnimBank*
+use ObjSprite_BuildPlain r5=AnimPiece*
+use ObjSprite_BuildScaled r7=AnimPiece*
+use ObjSprite_BuildRotated r1=AnimPiece*
+use ObjSprites_SortByPriority r2=SortedSprites*
+use ObjSprite_GetAnimData r1:4=AnimBank*
+use AnimFrame_GetPieces r1=AnimFrame*
+use AnimFrame_GetPieceCount r1=AnimFrame*
+use InitHeap r5=HeapBlock*
+use PlacementList_Load r7=GroupPlacement*
+use Actors_DespawnOutOfRange r1=Actor*
+use Collision_UpdateAll r1=Contact*
+use TerrainFollower_Step r1=TerrainStepLocals*
+use FishingHiscore_Insert r1=GameState+1cc* r2=GameState+1f5* r3=GameState+1dc* r7=GameState+1f1*
+use FishingHiscores_Init r7=ScoreText*
+use DanceMenu_Draw r4=ScoreText*
+use DanceVersusResults_Init r6=Text* r7=Text*
+use DKAttackResults_Update r0=ShortClockText* r1=ShortClockText*
+use FileSelect_CreateSlotText r1=NameText*
+use FishingHiscores_Reset r6=NameText*
+use DanceHiscores_Reset r4=NameText*
+use TextBox_LoadTiles r1=TextBoxLocals*
+use Dialogue_Layout r2=BgRow*
+use TextBox_Create r1=BgRow*
+use TextBox_Destroy r1=BgRow*
+use IntToStr r2=Text*
+use TextSprite_Wave r3=AnimPiece*
+use TextSprite_StopWave r1=AnimPiece*
+use TextSprite_CreateFromString r6=AnimPiece*
+use Text_DrawGlyphA r2=GlyphTiles* r7=TextSpriteSize*
+use Text_DrawGlyphB r2=GlyphTiles* r7=TextSpriteSize*
+use Text_DrawGlyphWideA r1=TextSpriteSize* r2=GlyphTiles* r7=TextSpriteSize*
+use Text_DrawGlyphWideB r1=TextSpriteSize* r2=GlyphTiles* r7=TextSpriteSize*
+use Bananas_SetFlagsInRect r4=BananaRectLocals*
+use WorldMap_StartReveal r4:4=MapReveals*
+use Dance_SyncKeys r1=DancePacket* r2=DancePacket* r5=DancePacket*
+use StatsPage_Update r1=FoundText*
+use LinkSio_VBlank r0=LinkQueues*
+use HBlankDma_FillParallax r3=BgScroll* r4=BgScroll*
+use HBlankDma_FillWave r1=BgScroll*
+use HBlankDma_FillRipple r3=BgScroll*
+use HBlankDma_FillRipple2 r2=BgScroll* r3=BgScroll*
+use HBlankDma_FillLight r1=BgScroll*
+use ShipScene_Update r0=ClockText* r1=ClockText*
+use LinkSio_IrqDispatcher r3=IrqRegs*
+use SumBytes16 r1=LinkPacket*
+use SndArm_MixChannelSamples r0=SamplePair*
+use Snd_UpdateVibratoPhases r3=SndInstrument* r4=TrackVibrato*
+use BuriedItemPop_SpawnItem r1=BalloonRedData*
+use GroundItem_BecomeActor r1=BalloonRedData*
+use Player_ResolveContacts r0=Contact* r4:1=Contact* r4:2c,2e=BarrelCannonData* r4:32,34,3e=BlastBarrelData* r3=Actor*
+use Player_ResolveContacts r2:4=Actor* r2:4,6,e,12=BonusReturnShotData*
+use Partner_Follow r6=Actor*
+use RopeSwinging_HandleGrab r0=RopeSwingingData*
+use Fishing_AddCatch r0=FishingBitesizeData*
+use LinkFishing_Exchange r0=LinkFishingPacket* r4=LinkFishingPacket*
+use Fishing_DrawHud r1=Text* r4=Text* r5=Text*
+use Fishing_UpdateClock r0=ClockText* r1=ClockText*
+use Fishing_NumberToText r2=Text*
+use StartEepromTimer r5=TimerRegs*
+use BgLayer_StreamMeta* r1:0=BgBlockRows* r4:0=BgBlockRows*
+use Save_ChecksumSlot r1:0=SaveWords+8*
+use ObjSprites_BuildOam r1:0=PackedGfx*
+use Collision_UpdateAll r0:0=Actor.sensorGroups*
+use TerrainZone_Init r5:x=TerrainSteps* r8:+=TerrainSteps*
+use TerrainFollower_Step r1:0=TerrainFollower.zoneFlags*
+use FileSelect_Update r1:+,x=Frontend.eraseResultTextWidth*|Frontend.copyResultTextWidth*
+use FileSelect_Draw r0:x=Frontend.copyText*|Frontend.eraseText*
+use CheatCode_Update r0:0=Frontend.cheatKeys*
+use StartFishing r1:0=Frontend.handshakeValue*|Frontend.handshakeResult*
+use Room_InitEffects r1:0=LevelWork.stopGoTimer*|LevelWork.onOffTimer*
+use TextSprite_CreateFromString r6:0=AnimPiece* r6:+=AnimPiece+4*
+use MapPath_FindLink r5:x=PathNode.next*|PathNode.speed* r5:+=PathNode.speed*
+use WorldMap_Init r3:x=PathNode.next*|PathNode.speed* r3:+=PathNode.speed*
+use Dance_SyncKeys r1:0=GameState.dancePerfectsOwn*|GameState.dancePerfectsOther*
+use Dance_AddScore r1:0=Dance.hits*|Dance.perfects*
+use Dance_AddOpponentScore r1:0=Dance.hits*|Dance.perfects*
+use FunkyHut_Init r1:0=GameState.challenges*
+use FunkyHut_Update r0:+,0=GameState.challenges*
+use LinkSio_Connect r1:0=LinkSio.connected*|LinkSio.retries*
+use HBlankDma_VBlank r0:0=BgScroll*|BgScroll+2*
+use HBlankDma_WriteFirstLine r0:0=BgScroll*|BgScroll+2*
+use LinkSio_IrqHandler r1:+="next_player"
+use Sfx_SetPitch r2:x=SndChannel.pitch*
+use Sfx_SetVolume r2:x=SndChannel.volume*
+use Sfx_Stop r2:x=SndChannel*
+use Sfx_Release r2:x=SndChannel*
+use Snd_ResetMusicChannels r0:x=SndChannel* r3:x=SndChannel.track* r6:x=SndChannel.step*
+use Token_StateCollected r1:+,0=TokenHud.tokens*
+use LinkFishing_ApplyJunk r1:0=Fishing.score*|Fishing.timeLeft*
+use LinkFishing_UsePower r1:0=Fishing.score*|Fishing.timeLeft*
+use DanceQueue_Push r0:0=Dancer.queue*
+use GnawtyBoss_StateAfterHit r1:+,0=GnawtyBossData.stalactites*
+use NameEntry_Init r0:+,0=GameState+1ae*|GameState+23a* @jp
+use ShipScene_Update r0:0=ShipScene.waitTimer*|ShipScene.objectIndex*
+use FileSelect_Update r0:x=Frontend.copyText*|Frontend.eraseText* @eu

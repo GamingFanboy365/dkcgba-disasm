@@ -296,87 +296,60 @@ def port_data(src, dst):
     print("%s -> %s: %d data symbols added via literal pools" % (src, dst, len(added)))
 
 
-def classified_bytes(v, syms):
-    """Raw (.incbin) bytes of the code area that lie inside a ROM data symbol's range (from the data symbol up to the
-    next symbol of any kind)."""
-    import bisect
+def bare_offsets(ver):
+    """loads and stores with a number as offset, not from the stack or pc, that show no field name"""
     import glob
-    rom_data = {a for a, _, c in syms if c.startswith("data") and ROM_BASE <= a < ROM_BASE + CODE_END[v]}
-    marks = sorted({a for a, _, _ in syms if ROM_BASE <= a < ROM_BASE + CODE_END[v]})
-    total = 0
-    for f in glob.glob(os.path.join(REPO_ROOT, "asm", v, "code_*.s")):
-        for line in open(f):
-            m = re.match(r'\s*\.incbin "baserom_\w+\.gba", (0x[0-9A-Fa-f]+), (0x[0-9A-Fa-f]+)', line)
-            if not m:
-                continue
-            start, n = ROM_BASE + int(m.group(1), 16), int(m.group(2), 16)
-            k = bisect.bisect_right(marks, start) - 1
-            pos = start
-            while pos < start + n:
-                nxt = marks[k + 1] if k + 1 < len(marks) else 1 << 32
-                seg_end = min(nxt, start + n)
-                if k >= 0 and marks[k] in rom_data:
-                    total += seg_end - pos
-                pos = seg_end
-                k += 1
-    return total
-
-
-def offsets_named(ver):
-    """Percentage of the loads and stores with an offset, not from the stack or pc, that show a field name."""
-    import glob
-    named = total = 0
-    for path in glob.glob(os.path.join(REPO_ROOT, "asm", ver, "code_*.s")):
-        for m in re.finditer(r"^\t(?:ldr|str)\w* \w+, \[(?!sp|pc)\w+, (#?)(\w+)[^\n@]*(@?)", open(path).read(), re.M):
-            bare = not m[1] or m[2][0].isdigit()
-            if m[3] or not bare or m[1]:
-                total += 1
-                named += bool(m[3]) or not bare
-    return 100.0 * named / max(total, 1)
+    return sum(len(re.findall(r"^\t(?:ldr|str)\w* \w+, \[(?!sp|pc)\w+, #\d\w*[^\n@]*$", open(path).read(), re.M))
+               for path in glob.glob(os.path.join(REPO_ROOT, "asm", ver, "code_*.s")))
 
 
 def progress():
-    """Code area as instructions: share of the code area the generated asm decodes as instructions, literal pools
-    and jump tables (asm/<ver>/stats.json). Code area identified: that plus the bytes covered by ROM data symbols
-    (tables and graphics kept as .incbin so the source holds no ROM data).
-    RAM addresses named: distinct RAM addresses in literal pools that a data symbol covers.
-    ROM addresses named: distinct ROM addresses in literal pools written as a function, code label or data symbol.
-    Structure offsets named: loads and stores with an offset, not from the stack or pc, that show a field name.
-    Functions named: symbols/<ver>.sym out of all functions gen_asm found (local labels and data excluded)."""
+    """Code decoded: share of the code area, without the data tables inside it, that is written as instructions, literal
+    pools and jump tables. ROM built from files: share of the ROM that the final build does not copy from the baserom.
+    Functions named: symbols/<ver>.sym out of all functions gen_asm found (local labels and data excluded).
+    RAM / ROM addresses named: distinct addresses in literal pools written as a function, code label or data symbol.
+    Structure offsets named: places in the code that touch a field of a structure, and every other load or store with a
+    number as offset (not from the stack or pc), that show a field name."""
     import json
-    rows = []
-    print = rows.append  # noqa: A001 - collect the rows so they can also go into README.md
-    print("| Version | Builds byte-identical | Code area as instructions | Code area identified | Functions named "
-          "| RAM addresses named | ROM addresses named | Structure offsets named | Progress (named) |")
-    print("|---------|-----------------------|---------------------------|----------------------|-----------------"
-          "|---------------------|---------------------|-------------------------|------------------|")
+    rows = ["| Version | Builds byte-identical | Code decoded | ROM built from files | Functions named | RAM addresses named "
+            "| ROM addresses named | Structure offsets named |",
+            "|---------|-----------------------|--------------|----------------------|-----------------|---------------------"
+            "|---------------------|-------------------------|"]
+    def pct(a, b):
+        return "%.*f%%" % (0 if a == b else 2, 100.0 * a / b - (0 if a == b else 0.005))      # 100% only when nothing is left
+
     for v in VERSIONS:
-        syms = read_syms(v)
-        named = {a for a, _, c in syms if not c.startswith(("data", "local"))}
         st_path = os.path.join(REPO_ROOT, "asm", v, "stats.json")
-        if os.path.exists(st_path):
-            st = json.load(open(st_path))
-            funcs = set()
-            for line in open(os.path.join(REPO_ROOT, "asm", v, "functions.txt")):
-                if not line.startswith("#"):
-                    funcs.add(int(line.split()[0], 16))
-            total = len(funcs | named)
-            decoded = "%.1f%%" % (100.0 * st["decoded_bytes"] / st["code_area"])
-            explained = "%.1f%%" % (100.0 * (st["decoded_bytes"] + classified_bytes(v, syms)) / st["code_area"])
-            match = "yes" if st["match"] else "NO"
-            ram = "%d / %d" % (st["ram_named"], st["ram_refs"])
-            rom = "%d / %d" % (st["rom_named"], st["rom_refs"])
-            fields = "%.1f%%" % offsets_named(v)
-        else:
-            try:
-                d = load(v)
-            except OSError:
-                continue
-            total = len({ROM_BASE + t for t in bl_targets(d)} | named)
-            decoded = explained = match = ram = rom = fields = "-"
-        print("| %s | %s | %s | %s | %d / %d | %s | %s | %s | %.2f%% |" % (
-            LABELS[v], match, decoded, explained, len(named), total, ram, rom, fields, 100.0 * len(named) / total))
+        if not os.path.exists(st_path):
+            continue
+        st = json.load(open(st_path))
+        named = {a for a, _, c in read_syms(v) if not c.startswith(("data", "local"))}
+        funcs = {int(line.split()[0], 16) for line in open(os.path.join(REPO_ROOT, "asm", v, "functions.txt"))
+                 if not line.startswith("#")}
+        rows.append("| %s | %s | %s | %s | %d / %d | %d / %d | %d / %d | %s |" % (
+            LABELS[v], "yes" if st["match"] and built_identical(v) else "NO",
+            pct(st["decoded_bytes"], st["code_area"] - st["data_bytes"]), pct(*from_files(v)), len(named), len(funcs | named),
+            st["ram_named"], st["ram_refs"], st["rom_named"], st["rom_refs"],
+            pct(st["field_named"], st["field_refs"] + bare_offsets(v))))
     return "\n".join(rows)
+
+
+def built_identical(v):
+    """is build/<ver>.gba, the ROM made from asm/ and data/, the original?"""
+    path = os.path.join(REPO_ROOT, "build", v + ".gba")
+    return os.path.exists(path) and open(path, "rb").read() == load(v)
+
+
+def from_files(v):
+    """(bytes the final build makes from files in asm/ and data/, size of the ROM)"""
+    import glob
+    copied = 0
+    for path in glob.glob(os.path.join(REPO_ROOT, "asm", v, "*.s")):
+        if os.path.basename(path) != "check.s":                    # that one only proves the code
+            for m in re.finditer(r'\.incbin "baserom_\w+\.gba", \w+, (\w+)', open(path).read()):
+                copied += int(m[1], 0)
+    size = len(load(v))
+    return size - copied, size
 
 
 def write_readme(table):

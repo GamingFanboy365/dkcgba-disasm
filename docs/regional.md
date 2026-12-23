@@ -13,6 +13,7 @@ Found by comparing the three ROMs. Release dates: Europe June 6, 2003, USA June 
 | Text entries (archive type 8) | 2 | 10 | 2 |
 | Animation banks | 297 | 323 | 298 |
 | Background tile entries | 111 | 109 | 111 |
+| Leftover bytes at the end ([unused.md](unused.md#the-end-of-the-rom)) | 54,060 | 2,140 | 41,068 |
 | Sound engine size | `0x10A0` | `0x1098` | `0x10A0` |
 | Music sequence data | 544,058 bytes | 450,461 bytes | 544,058 bytes |
 

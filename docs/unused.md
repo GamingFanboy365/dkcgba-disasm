@@ -71,20 +71,21 @@ and jumps off. The state does not move the Kong along with the object.
 
 ## Functions nothing uses
 
-46 functions are never called in any version, and no pointer to them was found. Their comment in `symbols/<ver>.sym` starts
-with `unused.`. Two of them are helpers that only another unused function calls.
+58 functions are never called in any version, and no pointer to them was found. Their comment in `symbols/<ver>.sym` says
+so. Two of them are helpers that only another unused function calls.
 
 | Group | Functions |
 |---|---|
 | Animation over part of a sequence | `ObjSprite_AdvanceAnimRange`, `ObjSprite_LoopAnimRange`, `ObjSprite_PingPongAnimRange`, `Actor_LoopAnimRange` |
-| Sprite graphics | `SharedGfx_GetFrameTile` and its helpers `AnimData_GetAnim` and `AnimData_GetFrame`, `AnimBank_IsCompressed`, `AnimBank_IsLoaded`, `ObjSprite_GetTile`, `OamBuffer_PutRaw`, `Sprites_Free`, `Sprites_ForgetGfx` |
-| Palettes, resources, backgrounds | `ObjPalettes_RefreshFollowFade`, `ObjPalette_ReleaseId`, `Resource_GetCompression`, `BgLayers_EnableAll` |
-| Actors, terrain, camera | `Actor_DestroyByIndex`, `Terrain_FindSurfaceB` and `CameraLimits_ContainsPoint` (near copies of functions in use) |
+| Sprite graphics | `SharedGfx_GetFrameTile` and its helpers `AnimData_GetAnim` and `AnimData_GetFrame`, `AnimBank_IsCompressed`, `AnimBank_IsLoaded`, `ObjSprite_GetTile`, `ObjSprite_GetAnimData`, `ObjSprite_GetFrameData`, `AnimFrame_GetPieces`, `AnimFrame_GetPieceCount`, `OamBuffer_PutRaw`, `Sprites_Free`, `Sprites_ForgetGfx` |
+| Palettes, resources, backgrounds | `ObjPalettes_RefreshFollowFade`, `ObjPalette_ReleaseId`, `Resource_GetCompression`, `GetResourceSize`, `BgLayers_EnableAll` |
+| Actors, terrain, camera | `Actor_DestroyByIndex`, `Terrain_FindSurfaceB` and `CameraLimits_ContainsPoint` (near copies of functions in use), `BoxShape_Always`, `PlatformDip_Stop` |
 | Kongs | `Player_IsStandingOnObject`, `Partner_IsCrouching`, `Partner_IsJumping`, `PlayerHistory_StepBack`, and five spare copies of `StateJump` for each partner |
 | Checkpoints and bonus counters | `LevelBonus_FindRoom`, `Checkpoint_IsBehindReached`, `Checkpoint_IsBeyondSaved` |
-| Sound | `LoopSfx_ResetPitch`, `LoopSfx_WobblePitch`, `LoopSfx_Clear`, `Snd_SetTempo`, `Sfx_PlayB` |
+| Sound | `LoopSfx_ResetPitch`, `LoopSfx_WobblePitch`, `LoopSfx_Clear`, `Snd_SetTempo`, `Snd_GetSfxVolume`, `Sfx_PlayB` |
 | Interrupts | `EnableIrq`, `DisableIrq` |
 | Text and link cable | `TextSprite_Measure`, `LinkSio_CheckEcho` |
+| Empty | `Heap_EmptyCheck`, `HeroMode_Empty`, `DKPartner_EmptyHook`, `DiddyPartner_EmptyHook` |
 
 Three more functions run but do nothing: `Heap_Check`, `Heap_CheckBlock` and `StackGuard_Check`. Their bodies are empty, so
 they look like debug checks that were compiled out.
@@ -114,6 +115,30 @@ never filled; see [sound.md](sound.md).
 
 The US ROM contains the two kana fonts of the Japanese version (archive type 4, entries 3 and 4). No code in it loads them.
 The European ROM leaves them out. `tools/extract.py us --only backgrounds` writes them to `fonts/`.
+
+## Level data nothing uses
+
+* Banana layout 85 (US `0x08056A90`): two groups with 22 bananas. `Bananas_LoadRoom` picks it for no room.
+* One entry of placement list 141 has an older, shorter form than its class reads.
+
+## The end of the ROM
+
+After the last table come bytes that no code or table points to. They are left over from other builds. The build keeps them as
+`data/<ver>/leftover.bin`.
+
+| Version | From | Bytes | Contents |
+|---|---|---|---|
+| US | `0x087F2CD4` | 54,060 | The end of an earlier US build: its last tables, with pointers `0x2E00` away from the final ones, then sound data |
+| EU | `0x087FF7A4` | 2,140 | Song events in the European format. They match none of the finished songs |
+| JP | `0x087F5F94` | 41,068 | A piece of the US ROM: the same bytes as in the US version from `0x087DF8F4` on |
+
+The US sound data holds the end of sound effect 155 and the start of 159 as in the finished game. The 32,257 bytes between them,
+where the finished game has 156 to 158 in 25,122 bytes, match none of its recordings. So they look like earlier versions of those three.
+
+## Text behind the text
+
+38 strings of the Japanese text bank are followed by the end of an older English string, for example `vel somewhere!`. The game
+stops reading at the end mark before it. `text/ja_main.json` keeps these pieces as `leftover`.
 
 ## Hidden, but reachable
 

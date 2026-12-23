@@ -53,6 +53,7 @@ class Decls:
     def __init__(self, ver, path=STRUCTS):
         self.structs, self.globals, self.classes, self.args, self.returns, self.placements = {}, {}, {}, {}, {}, {}
         self.allocs, self.registers, self.casts = defaultdict(list), {}, []
+        self.uses = defaultdict(list)
         cur = None
         for num, line in enumerate(open(path), 1):
             body, _, note = line.rstrip("\n").partition(";")
@@ -87,6 +88,11 @@ class Decls:
                     self.allocs[w[1]] += w[2:]
                 elif w[0] == "cast":
                     self.casts.append(w[1:4])
+                elif w[0] == "use":                            # "use Function r4:2c,2e=Type* ..."
+                    for x in w[2:]:
+                        reg, _, t = x.partition("=")
+                        reg, _, offs = reg.partition(":")
+                        self.uses[w[1]].append((reg, [o if o in "x+" else int(o, 16) for o in offs.split(",") if o], t))
                 elif w[0] == "register":
                     self.registers[int(w[1], 16)] = w[2]
                 elif w[0] == "returns":
@@ -276,7 +282,7 @@ class Fields:
             if m:
                 self.rets_by_arg[m.group(1), int(m.group(2))] = self.of_decl(t)
 
-    cur_fn = None
+    cur_fn, uses = None, ()
 
     def of_decl(self, t):
         """a declared register type: "Actor*" or "Actor<Player>*" """
@@ -284,10 +290,42 @@ class Fields:
             return ("p", self.placement_of(), 0, None, 0)
         if t.startswith("index<"):
             return ("i", t[6:-1])
+        m = re.match(r"(\w+)\.(\w+)\*$", t)                       # "Frontend.timer*": at that field
+        if m:
+            f, = [f for f in self.decls.structs[m.group(1)].fields.values() if f.name == m.group(2)]
+            return ("p", m.group(1), f.off, None, 0)
         m = re.match(r"(\w+)\+(\w+)\*$", t)                       # "HeapBlock+8*": 8 bytes into the structure
         if m:
             return ("p", m.group(1), int(m.group(2), 16), None, 0)
         return self.parse(t[:-1]) if t.endswith("*") else None
+
+    def of_use(self, reg, off, width):
+        """what a register that cannot be followed holds, by a "use" line. The field has to fit the access exactly."""
+        for r, offs, t in self.uses:
+            if r == reg and (not offs and off not in ("x", "+") or off in offs) and "|" not in t:
+                off = 0 if off in ("x", "+") else off
+                p = self.of_decl(t)
+                f = self.inner(p, off) if p else None
+                f = f and self.decls.find(*f)
+                if f and f[1] % f[0].size == 0 and f[0].size in (width, 4 if f[0].note.startswith("local") else width):
+                    return p
+        return None
+
+    def one_of(self, reg, key, width=None):
+        """names for an access that reaches one field or another, or an array by a computed index: "use" lines with "A|B",
+        and those for register offsets (x) and for sums (+)"""
+        for r, offs, t in self.uses:
+            if r == reg and (key in offs or not offs and key == 0):
+                if t.startswith('"'):
+                    return t.strip('"').replace("_", " ")
+                ps = [self.of_decl(x) for x in t.split("|")]
+                fs = [self.decls.find(*self.inner(p)) for p in ps]
+                if width and any(not f or f[0].size != width for f in fs):
+                    continue
+                names = [self.decls.path(p[1], p[2]) for p in ps]
+                if names and all(names):
+                    return " or ".join(names)
+        return None
 
     # ---- lattice
     def join(self, a, b):
@@ -710,11 +748,19 @@ class Fields:
                 base = self.add(base, x)
             else:
                 base = self.as_ptr(base) if base and base[0] == "c" and not imm else base
+            if final and base is None and imm and not rx:
+                base = self.of_use(rb, imm, w)
             if final and base is not None:
                 b = self.as_ptr(("c", (base[1] + extra) & 0xFFFFFFFF)) if base[0] == "c" else base
+                if imm and not rx and (not is_ptr(b) or not self.inner(b, 0 if base[0] == "c" else extra) or
+                                          not self.decls.path(b[1], b[2] + (0 if base[0] == "c" else extra))):
+                    u = self.of_use(rb, imm, w)
+                    base, b = (u, u) if u else (base, b)
                 if is_ptr(b):
                     e = 0 if base[0] == "c" else extra
                     self.record(off, b, e, w, k, fn, None if rx or base[0] == "c" else imm)
+                    if not self.name(off):
+                        self.either[off] = self.one_of(rb, "x" if rx else imm, w)
             if k == "ld":
                 st[rd] = self.load(base, extra, w)
             elif w == 4:
@@ -744,6 +790,8 @@ class Fields:
                 if is_ptr(p) and c and c[0] in "ck" and c[1]:
                     self.record(off, p, sign * self.signed(c[1]), None, "addr", fn, b if isinstance(b, int) and sign > 0 else None,
                                 self.step_of(c))
+                    if not self.name(off):
+                        self.either[off] = self.one_of(rd, "+")
             st[rd] = t
         elif k == "mov":
             _, rd, b = op
@@ -843,9 +891,26 @@ class Fields:
             return self.tables.get(off, [])
         return [off + size]
 
+    def enter(self, fn):
+        self.cur_fn, self.arm = fn, self.g.insn[fn][1] == "a"
+        name = self.name_of.get(fn, "")
+        self.uses = [u for pat, us in self.decls.uses.items() if fnmatch.fnmatchcase(name, pat) for u in us]
+
+    def rest_of(self, fn, end):
+        """code the walk does not reach, such as what an interrupt handler returns to: only "use" lines count there"""
+        self.enter(fn)
+        off, st = fn, {}
+        while self.uses and off < end:
+            if off not in self.g.insn:
+                off += 2
+                continue
+            if off not in self.seen:
+                self.step(off, st, fn, True)
+            off += self.g.insn[off][0]
+
     def run_function(self, fn, final=False):
         """block-level fixed point; registers that differ between paths lose their type"""
-        self.cur_fn, self.arm = fn, self.g.insn[fn][1] == "a"
+        self.enter(fn)
         self.casts = [c for c in self.decls.casts if fnmatch.fnmatchcase(self.name_of.get(fn, ""), c[0])]
         entry = {r: t for r, t in self.args[fn].items() if t}
         entry.update({r: t for r, t in self.fixed[fn].items() if t})
@@ -897,6 +962,7 @@ class Fields:
                     ret.append(st.get("r0"))
                     break
                 self.step(off, st, fn, final)
+                self.seen.add(off)
                 nxt = self.succ(off)
                 if len(nxt) == 1 and nxt[0] == off + insn[off][0] and nxt[0] not in leaders:
                     off = nxt[0]
@@ -932,7 +998,7 @@ class Fields:
             self.tables[off] = words
             self.leaders.update(words)
         code = [f for f in g.funcs if f in g.insn]
-        self.dirty = set(code)
+        self.dirty, self.seen, self.either = set(code), set(), {}
         self.runs = 0
         for rnd in range(14):
             todo, self.dirty = self.dirty, set()
@@ -942,10 +1008,12 @@ class Fields:
                 if fn in g.insn:
                     self.run_function(fn)
                     self.runs += 1
-        self.dirty = set()
+        self.dirty, self.seen = set(), set()
         self.note = {}
         for fn in code:
             self.run_function(fn, True)
+        for fn, end in zip(code := sorted(code), code[1:] + [code[-1]]):
+            self.rest_of(fn, end)
         # sizes of blocks whose structure was not declared
         for site, t in self.sites.items():
             s = self.decls.structs.get(t[1])
@@ -958,7 +1026,7 @@ class Fields:
     def name(self, off):
         """name of the field an instruction touches, written from the start of the structure"""
         n = self.note.get(off)
-        return self.decls.path(n.ptr[1], n.ptr[2]) if n and n.inner else None
+        return self.either.get(off) or (self.decls.path(n.ptr[1], n.ptr[2]) if n and n.inner else None)
 
     def is_partial_sum(self, off):
         """adds r0, #0xFF ; adds r0, #0x21: only the sum is a field"""
@@ -973,7 +1041,7 @@ class Fields:
         n, name = self.note.get(off), self.name(off)
         if not name or n.kind == "addr" and self.is_partial_sum(off):
             return None, None
-        return (name, None) if n.imm is not None and n.imm == n.ptr[2] else (None, name)
+        return (name, None) if not self.either.get(off) and n.imm is not None and n.imm == n.ptr[2] else (None, name)
 
     def data_path(self, v):
         """gCamera+Camera_y for an address inside a global structure"""
@@ -987,8 +1055,8 @@ class Fields:
 
     def total(self):
         """(uses that have a field name, all uses of structures)"""
-        ns = [n for off, n in self.note.items() if not (n.kind == "addr" and self.is_partial_sum(off))]
-        return sum(1 for n in ns if n.inner and self.decls.path(*n.inner)), len(ns)
+        ns = [off for off, n in self.note.items() if not (n.kind == "addr" and self.is_partial_sum(off))]
+        return sum(1 for off in ns if self.name(off)), len(ns)
 
     def equates(self):
         """.set lines for the assembler"""

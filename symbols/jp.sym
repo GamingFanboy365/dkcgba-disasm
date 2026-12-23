@@ -246,6 +246,7 @@
 080007F4 AllocLoadResource                ; heap version of LoadResource
 080008B8 AllocLoadResourceOrRom           ; AllocLoadResource, but stored entries are used straight from ROM instead of copied
 08000960 Resource_GetCompression          ; unused. nothing calls it
+08000970 GetResourceSize                  ; (type, index) -> unpacked size, from the header. unused. nothing calls it
 08000980 MemFill32                        ; DKC3 match 0.98
 080009DC ClearVram
 08000A04 ClearBgTiles
@@ -411,6 +412,10 @@
 08006374 ObjSprite_GetAnimLength
 080063A0 ObjSprite_SetAnim                ; (sprite, animation, frame as 8.8)
 080063BC OamBuffer_PutRaw                 ; unused. nothing calls it
+080063D8 ObjSprite_GetAnimData            ; unused. nothing calls it
+080063E8 ObjSprite_GetFrameData           ; (sprite, animation data). unused. nothing calls it
+080063F8 AnimFrame_GetPieces              ; (animation data, frame data). unused. nothing calls it
+08006400 AnimFrame_GetPieceCount          ; (frame data). unused. nothing calls it
 0800640C ObjSprite_GetTile                ; unused. nothing calls it
 0800644C InitHeap                         ; same code as DKC3
 080064BC Heap_Check                       ; tentative. empty, every mode calls it
@@ -421,6 +426,7 @@
 0800683C Heap_ReleaseUnkept               ; same code as DKC3
 080068D0 Heap_ReleaseRoom
 080068F4 FreeIfHeapPtr                    ; same code as DKC3
+08006930 Heap_EmptyCheck                  ; tentative. empty, nothing calls it
 08006934 Heap_CheckBlock                  ; tentative. empty, Alloc and Free call it
 08006938 Palette_IsFadeExempt             ; same code as DKC3
 0800695C Palette_SetFadeExempt            ; DKC3 match 0.92
@@ -466,6 +472,7 @@
 08007D40 Placements_SpawnInRange
 08007F24 Actors_DespawnOutOfRange
 08008148 Placements_ApplyHeroMode         ; class 65 becomes 66
+08008194 BoxShape_Always                  ; unused. always 1; not in gBoxShapeTests
 08008198 BoxShape1
 080081C8 BoxShape_NearScreen
 080081F8 BoxShape15
@@ -687,6 +694,7 @@
 08016F90 Save_GetBestCompletion
 08016FE4 Save_HasHeroGame
 08017048 HeroMode_IsUnlocked              ; 90% or more, or a hero save
+08017068 HeroMode_Empty                   ; tentative. empty, nothing calls it
 0801706C DKAttack_AreAllTargetsMet
 080170A8 Mode11_BackdropScene             ; main-menu backdrop only when forced
 08017148 BackdropScene_Empty1             ; does nothing
@@ -1138,11 +1146,13 @@
 080330D8 Snd_StopSong                     ; same code as DKC3
 08033104 Snd_SetSongVolume                ; (volume)
 0803310A Snd_SetSfxVolume                 ; the mixer reads it for sound effect channels
+08033110 Snd_GetSfxVolume                 ; unused. nothing calls it
 08033116 Snd_SetTempo                     ; unused. nothing calls it.
 08033142 Snd_PauseMusic                   ; same code as DKC3
 0803314A Snd_ResumeMusic                  ; same code as DKC3
 08033152 Sfx_Release                      ; same code as DKC3
 08033186 Sfx_Play                         ; (id, volume, pitch 16.16)
+0803318A Sfx_Play_DeadBranch              ; local. thumb. never reached
 08033204 Sfx_PlayB                        ; unused. nothing calls it.
 08033238 Snd_HaltDma
 08033246 Snd_SetMixRate                   ; same code as DKC3
@@ -1863,6 +1873,7 @@
 080750BC DKPartner_StateJump              ; actions 2-8, 0x2F
 080752A0 DKPartner_MatchDismountAnim
 080753B8 DKPartner_MatchFallAnim
+08075474 DKPartner_EmptyHook              ; tentative. empty, nothing calls it
 08075478 DKPartner_StateRoll              ; actions 9/0xA
 080754BC DKPartner_StateRun
 080755DC DKPartner_StateStompBounce       ; actions 0xE/0xF
@@ -2091,6 +2102,7 @@
 0808177C DiddyPartner_StateJump           ; actions 2-8, 0x2F
 08081960 DiddyPartner_MatchDismountAnim
 08081A78 DiddyPartner_MatchFallAnim
+08081B34 DiddyPartner_EmptyHook           ; tentative. empty, nothing calls it
 08081B38 DiddyPartner_StateRoll           ; actions 9/0xA
 08081B7C DiddyPartner_StateRun
 08081C9C DiddyPartner_StateStompBounce    ; actions 0xE/0xF
@@ -2565,6 +2577,7 @@
 0808DCC4 PlatformY_Destroy                ; class 131, 133, 135, 166
 0808DCDC PlatformDip_Reset
 0808DCE4 PlatformDip_Update               ; sinks a little when stood on
+0808DD1C PlatformDip_Stop                 ; unused. nothing calls it
 0808DD28 Platform_CarryRiders             ; (actor, dx)
 0808DD9C RockKroc_CheckHit
 0808DDC8 RockKroc_Init                    ; class 41

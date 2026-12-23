@@ -6,6 +6,8 @@
 make extract            # all three versions, or: python3 tools/extract.py us --only sprites,audio
 ```
 
+These files are for looking and listening. The ones the ROM is built from are in `data/`, see [building.md](building.md).
+
 It needs `Pillow` and `numpy`. Output goes to `extracted/<ver>/<kind>/`, about 130 MB per version. Git ignores it, and it
 must not be committed. Each folder has an `index.json` with ids, ROM references and descriptions.
 
