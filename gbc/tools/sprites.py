@@ -60,6 +60,28 @@ def darker(im):
     return Image.fromarray(a)
 
 
+# letters for signs whose own are too fine to survive the smaller size
+FONT = {"E": ("###", "#..", "##.", "#..", "###"), "X": ("#.#", "#.#", ".#.", "#.#", "#.#"), "I": ("#",) * 5,
+        "T": ("###", ".#.", ".#.", ".#.", ".#."), ">": (".....#...", ".....##..", "########.", "#########", "########.", ".....##..", ".....#...")}
+FACE = (1, 3, 7)                                # of the board: left, top and height
+
+
+def word(rgb, m, text):
+    """writes on a wooden board: letters as white pieces of their own on a dark face, or a red arrow on the wood"""
+    on = np.array([list(".".join(FONT[c][y] for c in text)) for y in range(len(FONT[text[0]]))]) == "#"
+    x, y, h = FACE
+    mark = m & (rgb[:, :, 2] > (90 if text != ">" else 0)) & (np.arange(len(m)) < y + h + 1)[:, None]
+    rgb = np.where(mark[:, :, None], np.float32((208, 104, 32)), rgb)           # the old letters or the old arrow go
+    if text == ">":
+        rgb[y:y + on.shape[0], x + 3:x + 3 + on.shape[1]][on] = 240, 32, 24
+        return rgb, []
+    dark = np.zeros_like(m)
+    dark[y:y + h, x:x + on.shape[1] + 2] = True
+    rgb = np.where((dark & m)[:, :, None], np.float32((64, 28, 8)), rgb)
+    white = np.full(on.shape + (3,), 255, np.float32)
+    return rgb, [(x + 1 + i, y + 1, block(white, i, 0), block(on, i, 0)) for i in range(0, on.shape[1], 8)]
+
+
 def cut(mask):
     """top left corners of the 8 x 16 pieces that cover the mask, with as few pieces as possible"""
     H, W = mask.shape
@@ -108,7 +130,7 @@ class Sprites:
         for i, f in enumerate(self.frames):
             if f["key"] == key:
                 return i
-        im, o = self.picture(bank, anim, frame, over)
+        im, o = self.picture(bank, anim, frame, None if isinstance(over, str) else over)
         box = im.getbbox() or (0, 0, 1, 1)
         im, o = im.crop(box), (o[0] - box[0], o[1] - box[1])
         if wide:                                # squeezed to a width, for things that must be a single piece
@@ -119,7 +141,10 @@ class Sprites:
         ys, xs = np.where(m)
         rgb, m = rgb[ys.min():ys.max() + 1, xs.min():xs.max() + 1], m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         o = (o[0] - xs.min(), o[1] - ys.min())
-        ps = [(x, y, block(rgb, x, y), block(m, x, y)) for x, y in cut(m)]
+        top = []
+        if isinstance(over, str):
+            rgb, top = word(rgb, m, over)
+        ps = top + [(x, y, block(rgb, x, y), block(m, x, y)) for x, y in cut(m)]
         assert len(ps) <= MAX_PIECES, (key, len(ps))
         self.frames.append({"key": key, "group": group, "pieces": ps, "origin": o})
         return len(self.frames) - 1

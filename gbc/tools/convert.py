@@ -37,7 +37,7 @@ KONG_CLIPS = [("IDLE", "Idle", 32, True), ("WALK", (2, 2), SPEED, True), ("RUN",
               ("RIDEJUMP", "RambiJump", 128, False), ("RIDECHARGE", "RambiCharge", 128, False), ("LOSE", "Lose", 64, False)]
 
 TOKENS = (0x43, 0x44, 0x42, 0x41)                       # the golden Expresso, Rambi, Enguarde and Winky
-# name, animation bank, animation (or its number and the frames), steps per frame, plays again, sprite on top (or another palette). The name up to _
+# name, animation bank, animation (or its number and the frames), steps per frame, plays again, sprite on top (or another palette, or a word on a board). The name up to _
 # is the colour group
 OTHER_CLIPS = [("GNAWTY", 0x2C, 2, 64, True, None), ("GNAWTY_DEAD", 0x2C, 0, 48, False, None),
                ("KRITTER", 0x27, 4, 128, True, None), ("KRITTER_DEAD", 0x27, 0, 96, False, None),
@@ -46,8 +46,8 @@ OTHER_CLIPS = [("GNAWTY", 0x2C, 2, 64, True, None), ("GNAWTY_DEAD", 0x2C, 0, 48,
                ("BARREL", 0x1C, 0, 0, False, None), ("DKBARREL", 0x1C, 0, 0, False, (0x23, 0, 4)), ("BARREL_ROLL", 0x1C, 2, 128, True, None),
                ("CONTINUE", 0x1D, 0, 40, True, None), ("BALLOON", 0x3A, 0, 40, True, None),
                ("GREENBALLOON", 0x3A, 0, 40, True, 0x4A), ("BLUEBALLOON", 0x3A, 0, 40, True, 0x49),
-               ("SIGN_A", 0x40, 0, 0, False, None),
-               ("SIGN_B", 0x40, 1, 0, False, None), ("POOF", 0x0A, 0, 128, False, None),
+               ("SIGN_A", 0x40, 0, 0, False, ">"),
+               ("SIGN_B", 0x40, 1, 0, False, "EXIT"), ("POOF", 0x0A, 0, 128, False, None),
                ("CRATE", 0x5B, (2, [0]), 0, False, None), ("RAMBI_IDLE", 5, (2, [0, 1, 2, 3, 4, 5, 4, 3, 2, 1]), 32, True, None),
                ("RAMBI_WALK", 5, 4, SPEED, True, None), ("RAMBI_JUMP", 5, (1, [0, 1, 2, 3]), 128, False, None),
                ("RAMBI_CHARGE", 5, (3, [0, 1, 2, 3, 4, 5, 6, 6, 6, 6, 6, 6, 7]), 128, False, None), ("RAMBI_HURT", 5, (0, [0]), 0, False, None),

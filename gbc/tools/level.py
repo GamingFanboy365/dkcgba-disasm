@@ -369,7 +369,7 @@ def objects(ver):
             elif kind == "BALLOON":
                 extra = {7: 1, 8: 2, 227: 3, 229: 1}[c]
             elif kind == "SIGN":
-                extra = c - 24
+                extra = struct.unpack_from("<h", raw, 8)[0]     # 0: the arrow, 1: EXIT
             elif kind == "STRAW":                       # bit 0: a steel keg is in it, bit 1: it flies to the right
                 extra = struct.unpack_from("<h", raw, 10)[0] | (struct.unpack_from("<h", raw, 12)[0] > 0) << 1
             elif kind == "WALL":                        # its bit in wWalls

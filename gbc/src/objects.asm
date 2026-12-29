@@ -151,18 +151,37 @@ Create:
     FIELD A_OBJ
     pop af
     ld [hl], a
-    ; it walks to the left at first
-    FIELD A_VX
+    ; it walks to the left at first, or to the right if bit 7 of the extra is set
+    FIELD A_EXTRA
+    ld a, [hl]
+    rla
+    FIELD_KEEP A_VX
     ld a, [de]
     inc de
+    jr c, .to_the_right
     cpl
     inc a
     ld [hl+], a
-    jr z, .stands
+    jr z, .faces
     ld [hl], $FF
-.stands
+.faces
+    ; only the enemies, the bird and the lizard face left, everything else is as it was drawn
+    ld a, [bc]
+    cp TYPE_BIRD
+    jr z, .left
+    cp TYPE_LIZARD
+    jr z, .left
+    cp TYPE_GNAWTY
+    jr c, .directed
+    cp TYPE_NECKY + 1
+    jr nc, .directed
+.left
     FIELD A_FLIP
     ld [hl], $20
+    jr .directed
+.to_the_right
+    ld [hl], a
+.directed
     ; the ends of its way
     push bc
     push de
@@ -651,15 +670,21 @@ Contact:
     ld a, [wRiding]
     or a
     jr z, .on_foot
-    ld a, d                         ; Rambi is bigger
-    add 7
+    push de
+    ld a, d                         ; as far as Rambi's horn reaches
+    add 12
     ld d, a
     ld a, e
-    add 6
+    add 7
     ld e, a
+    call TouchLeader
+    pop de
+    ret nc
+    jr .touched
 .on_foot
     call TouchLeader
     ret nc
+.touched
     ld a, [wActors + A_STATE]
     cp KONG_LOST
     ret nc
@@ -704,7 +729,7 @@ Contact:
     ld a, CLIP_KLUMP_HIT
     jp StartClip
 .meets_rambi
-    ; the horn is in front, his feet are below
+    ; the horn is in front
     FIELD A_X + 1
     ld a, [hl+]
     ld h, [hl]
@@ -727,12 +752,16 @@ Contact:
     ld a, RIDECHARGE
     jr .up
 .behind
+    ; the horn is not there: only the rider himself can touch. From above he wins against all of them
+    call TouchLeader
+    ret nc
     ld a, [wActors + A_STATE]
     cp KONG_LEAP
     jr nz, .hurts
-    ld a, [wActors + A_VY + 1]
-    bit 7, a
-    jr nz, .hurts
+    ld a, [wDepth]
+    ld hl, wHead
+    cp [hl]
+    jr nc, .hurts
     call Kill
     ld de, -RIDE_JUMP
     ld a, RIDEJUMP
