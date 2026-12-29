@@ -18,17 +18,27 @@ WantedX:
     ld a, [wActors + A_X + 2]
     ld h, a
     add hl, de
+    ; within the room
+    ld a, [wRoom + ROOM_CAMERA_LEFT]
+    ld e, a
+    ld a, [wRoom + ROOM_CAMERA_LEFT + 1]
+    ld d, a
     bit 7, h
-    jr z, .not_left
-    ld hl, 0
-.not_left
+    ret nz
     ld a, l
-    sub LOW(LEVEL_WIDTH - 160)
+    sub e
     ld a, h
-    sbc HIGH(LEVEL_WIDTH - 160)
-    jr c, .ok
-    ld hl, LEVEL_WIDTH - 160
-.ok
+    sbc d
+    ret c
+    ld a, [wRoom + ROOM_CAMERA_RIGHT]
+    ld e, a
+    ld a, [wRoom + ROOM_CAMERA_RIGHT + 1]
+    ld d, a
+    ld a, l
+    sub e
+    ld a, h
+    sbc d
+    ret nc
     ld d, h
     ld e, l
     ret
@@ -38,7 +48,10 @@ WantedY:
     ; it stays while he jumps, unless he comes down lower
     ld hl, wTakeOff
     ld a, [wActors + A_STATE]
+    cp KONG_LEAP
+    jr z, .jumps
     cp KONG_AIR
+.jumps
     ld a, [wActors + A_Y + 1]
     jr nz, .follow
     ld a, [wActors + A_Y + 2]
@@ -52,6 +65,7 @@ WantedY:
 .follow
     ld [hl], a
 .take
+    ld b, a
     sub CAMERA_FEET
     jr nc, .ok
     xor a
@@ -71,7 +85,10 @@ WantedY:
     ENDR
     ld de, CameraTop
     add hl, de
+    ld a, b                         ; who gets above the upper limit takes the camera with him
+    cp [hl]
     ld a, c
+    jr c, .low_enough
     cp [hl]
     jr nc, .low_enough
     ld a, [hl]
@@ -97,6 +114,8 @@ CameraJump::
 UpdateCamera::
     ld a, [wActors + A_STATE]
     cp KONG_LOST
+    ret z
+    cp KONG_WALKS
     ret z
     call WantedX
     ; the distance in 1/256 pixels, an eighth of it is done: 24 bits, a:h:l
@@ -184,7 +203,16 @@ UpdateCamera::
 SetScroll:
     ld a, [wCameraX]
     ldh [hScrollX], a
-    ld a, [wCameraY]
+    ; the ground trembles
+    ld hl, wShake
+    ld a, [hl]
+    or a
+    jr z, .still
+    dec [hl]
+    and 2
+.still
+    ld hl, wCameraY
+    add [hl]
     ldh [hScrollY], a
     ret
 

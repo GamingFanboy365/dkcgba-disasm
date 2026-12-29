@@ -219,30 +219,58 @@ Fall::
 
 ; ---- ground
 
-; de = x -> hl = the four heights of that pixel column: solid ground, then three ledges. 255 = none
+; de = x -> hl = what is in that pixel column: solid ground, two ledges (255 = none), ceiling (0 = none)
 GroundAt::
-    USEBANK Ground_BANK
     bit 7, d
-    jr z, .right
-    ld de, 0
-.right
-    ld a, d
-    cp HIGH(LEVEL_WIDTH)
-    jr c, .ok
     jr nz, .edge
+    ; not beyond the room
+    ld a, [wRoom + ROOM_RIGHT]
+    ld l, a
+    ld a, [wRoom + ROOM_RIGHT + 1]
+    ld h, a
     ld a, e
-    cp LOW(LEVEL_WIDTH)
-    jr c, .ok
+    sub l
+    ld a, d
+    sbc h
+    jr nc, .right
+    ld a, [wRoom + ROOM_CAMERA_LEFT]
+    ld l, a
+    ld a, [wRoom + ROOM_CAMERA_LEFT + 1]
+    ld h, a
+    ld a, e
+    sub l
+    ld a, d
+    sbc h
+    jr nc, .ok
+    jr .left
 .edge
-    ld de, LEVEL_WIDTH - 1
+    ld a, [wRoom + ROOM_CAMERA_LEFT]
+    ld l, a
+    ld a, [wRoom + ROOM_CAMERA_LEFT + 1]
+    ld h, a
+.left
+    ld d, h
+    ld e, l
+    jr .ok
+.right
+    dec hl
+    ld d, h
+    ld e, l
 .ok
-    ld h, d
+    ; 4096 columns to a bank
+    ld a, d
+    swap a
+    and $0F
+    add Ground_BANK
+    ldh [hBank], a
+    ld [rROMB], a
+    ld a, d
+    and $0F
+    ld h, a
     ld l, e
     add hl, hl
     add hl, hl
-    ld a, h
-    add HIGH(Ground)
-    ld h, a
+    set 6, h
     ret
 
 ; the ground under someone who stands: a surface within 6 pixels of the feet -> carry set, a = height
@@ -258,7 +286,7 @@ GroundNear::
     pop hl
     sub 6
     ld e, a
-    ld d, 4
+    ld d, 3
 .look
     ld a, [hl+]
     cp 255
@@ -298,7 +326,7 @@ GroundPassed::
     ld a, [wNewY]
     ld e, a                         ; ... to here
     push bc
-    ld bc, $FF04                    ; b = highest surface so far
+    ld bc, $FF03                    ; b = highest surface so far
 .look
     ld a, [hl+]
     cp 255
@@ -361,12 +389,28 @@ DrawAll::
     xor a
     ldh [hOamPos], a
     call DrawCounters
+    ld a, [wHidden]
+    or a
+    jr nz, .hidden
+    call SetCurtain
     ld a, [wBlink]
     and 4
     ld bc, wActors
     call z, DrawActor
+    ; Rambi comes between the two Kongs
+    ld a, [wRiding]
+    or a
+    jr z, .partner
+    call SlotAddress
+    ld b, h
+    ld c, l
+    call DrawActor
+.partner
     ld bc, wActors + ACTOR_SIZE
     call DrawActor
+    xor a
+    ldh [hCurtain], a
+.hidden
     ; the objects change places every frame, so that none is always the one that is left out of a crowded line
     ldh a, [hFrames]
     rra
@@ -374,7 +418,7 @@ DrawAll::
     ld bc, wActors + 2 * ACTOR_SIZE
 .forward
     push bc
-    call DrawActor
+    call DrawObject
     pop bc
     ld hl, ACTOR_SIZE
     add hl, bc
@@ -390,7 +434,7 @@ DrawAll::
     ld bc, wActors + (ACTOR_COUNT - 1) * ACTOR_SIZE
 .back
     push bc
-    call DrawActor
+    call DrawObject
     pop bc
     ld hl, -ACTOR_SIZE
     add hl, bc
@@ -413,6 +457,35 @@ DrawAll::
     ld l, a
     jr .hide
 
+; doors: where on the screen the pictures of the Kongs end
+SetCurtain:
+    ld a, [wCurtain]
+    ldh [hCurtain], a
+    or a
+    ret z
+    ld hl, wCameraX
+    ld a, [wCurtainX]
+    sub [hl]
+    ld e, a
+    inc hl
+    ld a, [wCurtainX + 1]
+    sbc [hl]
+    jr z, .on_screen
+    ld e, 0
+    jr c, .on_screen
+    ld e, 160
+.on_screen
+    ld a, e
+    add 4                           ; the middle of a piece, with the hardware's offset
+    ldh [hCurtainX], a
+    ret
+
+; the Rambi who carries the Kongs is drawn together with them
+DrawObject:
+    FIELD A_STATE
+    ld a, [hl]
+    cp OBJ_RIDDEN
+    ret z
 ; bc = actor (a = 0 types are skipped)
 DrawActor:
     FIELD A_TYPE
@@ -427,8 +500,8 @@ DrawActor:
     jp z, .letter
     cp TYPE_NUT
     jp z, .nut
-    cp TYPE_EXIT
-    ret z
+    cp TYPE_BUNCH
+    jp z, .bunch
     ; is the wanted picture in video memory?
     FIELD A_FRAME
     ld a, [hl+]
@@ -525,10 +598,15 @@ DrawActor:
     add STILL_LETTER_K
     jp DrawStill
 .nut
+    ld e, STILL_NUT
+    jr .still
+.bunch
+    ld e, STILL_BUNCH
+.still
     ldh a, [hDrawY + 1]
     or a
     ret nz
-    ld a, STILL_NUT
+    ld a, e
     jp DrawStill
 
 ; bc = the actor that is being drawn
@@ -735,6 +813,19 @@ DrawPieces:
     ldh a, [hDrawX + 1]
     adc d
     jr nz, .skip
+    ldh a, [hCurtain]
+    or a
+    jr z, .open
+    dec a
+    ldh a, [hCurtainX]
+    jr z, .to_the_right
+    cp e
+    jr nc, .skip
+    jr .open
+.to_the_right
+    cp e
+    jr c, .skip
+.open
     ld a, e
     cp 168
     jr nc, .skip

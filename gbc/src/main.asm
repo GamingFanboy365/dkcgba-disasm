@@ -60,6 +60,8 @@ Start:
     ld a, 1
     ldh [hBank], a
     call Sound_Init
+    call Darken
+    call ScreenOn
     ld a, 1
     ldh [rIE], a
     ei
@@ -156,78 +158,12 @@ WaitFrames::
     jr nz, WaitFrames
     ret
 
-; ---- title
+; ---- pictures that fill the screen
 
 Title:
-    call ScreenOff
-    call ClearSprites
-    ; 360 tiles: 128 to $9000, 128 to $8800, the rest to $9000 of the other bank
-    USEBANK TitleTiles_BANK
     xor a
-    ldh [rVBK], a
-    ld hl, TitleTiles
-    ld de, $9000
-    ld a, 128 - 1
-    call CopyTiles
-    ld de, $8800
-    ld a, 128 - 1
-    call CopyTiles
-    ld a, 1
-    ldh [rVBK], a
-    ld de, $9000
-    ld a, 104 - 1
-    call CopyTiles
-    USEBANK TitleAttributes_BANK
-    ld hl, TitleAttributes
-    ld de, $9800
-    ld bc, 0                        ; number of the tile
-.row
-    ld a, 20
-.cell
-    push af
-    ld a, 1
-    ldh [rVBK], a
-    ld a, b
-    add a
-    add a
-    add a
-    or [hl]
-    ld [de], a
-    inc hl
-    xor a
-    ldh [rVBK], a
-    ld a, c
-    ld [de], a
-    inc de
-    inc bc
-    pop af
-    dec a
-    jr nz, .cell
-    ld a, e
-    add 12
-    ld e, a
-    adc d
-    sub e
-    ld d, a
-    ld a, d
-    cp HIGH($9800 + 18 * 32)
-    jr c, .row
-    ld a, e
-    cp LOW($9800 + 18 * 32)
-    jr c, .row
-    xor a
-    ldh [hScrollX], a
-    ldh [hScrollY], a
-    ld a, TitleColours_BANK
-    ld [wFadeBank], a
-    ld a, LOW(TitleColours)
-    ld [wFadeTable], a
-    ld a, HIGH(TitleColours)
-    ld [wFadeTable + 1], a
-    ld a, SONG_TITLE
-    call Music_Play
-    call ScreenOn
-    call FadeIn
+    ld e, SONG_TITLE
+    call ShowPicture
 .wait
     call NextFrame
     ldh a, [hNew]
@@ -236,6 +172,96 @@ Title:
     SOUND SFX_LETTER
     call Music_Stop
     jp FadeOut
+
+; what to do in a bonus room. a = number of the picture
+Goal:
+    ld e, SONG_GOAL
+    cp 3
+    jr nz, .song
+    ld e, SONG_WARPGOAL
+.song
+    call ShowPicture
+.wait
+    call NextFrame
+    ldh a, [hNew]
+    and KEY_A | KEY_B | KEY_START
+    jr z, .wait
+    ld a, $FF                       ; the room's music starts afresh
+    ld [wRoomSong], a
+    jp FadeOut
+
+; a = number of the picture, e = song
+ShowPicture:
+    push de
+    ld c, a
+    add a
+    add a
+    add a
+    add c
+    ld e, a
+    ld d, 0
+    USEBANK Pictures_BANK
+    ld hl, Pictures
+    add hl, de
+    ld de, wPicture
+    ld c, 9
+.entry
+    ld a, [hl+]
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .entry
+    call ClearSprites
+    ; 360 tiles: 128 to $9000, 128 to $8800, the rest to $9000 of the other bank
+    ld hl, wPicture
+    ld a, [hl+]
+    ld c, a
+    ld a, [hl+]
+    ld e, a
+    ld d, [hl]
+    ld hl, $9000
+    ld b, 0
+    ld a, 128
+    call LoadTiles
+    ld hl, $8800
+    ld a, 128
+    call LoadTiles
+    ld hl, $9000
+    ld b, 1
+    ld a, 104
+    call LoadTiles
+    ; which tile goes where: 18 rows of 32
+    ld de, PictureMap
+    ld c, PictureMap_BANK
+    ld hl, $9800
+    ld b, 0
+    ld a, 36
+    call LoadTiles
+    ld hl, wPicture + 3
+    ld a, [hl+]
+    ld c, a
+    ld a, [hl+]
+    ld e, a
+    ld d, [hl]
+    ld hl, $9800
+    ld b, 1
+    ld a, 36
+    call LoadTiles
+    call NextFrame
+    xor a
+    ldh [hScrollX], a
+    ldh [hScrollY], a
+    ld hl, wPicture + 6
+    ld a, [hl+]
+    ld [wFadeBank], a
+    ld a, [hl+]
+    ld [wFadeTable], a
+    ld a, [hl+]
+    ld [wFadeTable + 1], a
+    pop de
+    ld a, e
+    call Music_Play
+    jp FadeIn
 
 NewGame:
     ld a, 5
@@ -246,8 +272,13 @@ NewGame:
     ld [wLeadKong], a
     ld [wPartner], a
     ld [wCheckpoint], a
+    ld [wWalls], a
+    ld [wRideOn], a
     ld hl, wObjectFlags
     ld bc, OBJECT_COUNT
+    call ClearMemory
+    ld hl, wSpotUsed
+    ld bc, SPOT_COUNT
     call ClearMemory
     ld hl, wBananaTaken
     ld bc, BANANA_COUNT
@@ -256,11 +287,43 @@ NewGame:
 ; ---- the level: runs until it is over and leaves OUTCOME_* in wOutcome
 
 Level:
-    call ScreenOff
+    ld a, $FF
+    ld [wRoomSong], a
+    ; what was used up for this life only is there again
+    ld hl, wObjectFlags
+    ld c, OBJECT_COUNT
+.flag
+    ld a, [hl]
+    cp OBJECT_USED
+    jr z, .stays
+    ld [hl], OBJECT_AWAY
+.stays
+    inc hl
+    dec c
+    jr nz, .flag
+    ; a life starts at the tree house or at the continue barrel
+    ld a, DOOR_START
+    ld [wGoDoor], a
+    call LoadWay
+    ld a, [wCheckpoint]
+    or a
+    jr z, .room
+    ld a, [wCheckpointX]
+    ld [wWay + WAY_X], a
+    ld a, [wCheckpointX + 1]
+    ld [wWay + WAY_X + 1], a
+    xor a
+    ld [wWay + WAY_Y], a            ; wherever the ground is
+    ld [wWay + WAY_FLIP], a
+    ld [wWay + WAY_MODE], a
+    ASSERT COMES_STAND == 0
+.room
     call ClearSprites
     xor a
     ld [wOutcome], a
     ld [wPaused], a
+    ld a, [wWay + WAY_ROOM]
+    call LoadRoom
     call LoadLevelPictures
     call PlaceKongs
     call CameraJump
@@ -270,23 +333,77 @@ Level:
     call SpawnObjects
     xor a
     ld [wSpawnAll], a
-    ld a, LevelColours_BANK
+    ld a, RoomColours_BANK
     ld [wFadeBank], a
-    ld a, LOW(LevelColours)
+    ld a, [wRoom + ROOM_COLOURS]
     ld [wFadeTable], a
-    ld a, HIGH(LevelColours)
+    ld a, [wRoom + ROOM_COLOURS + 1]
     ld [wFadeTable + 1], a
-    ld a, SONG_LEVEL
-    call Music_Play
+    ; the music goes on unless the room has its own
+    ld a, [wRoom + ROOM_SONG]
+    ld hl, wRoomSong
+    cp [hl]
+    ld [hl], a
+    call nz, Music_Play
     call DrawAll
-    call ScreenOn
     call FadeIn
 .frame
     call LevelFrame
     ld a, [wOutcome]
     or a
     jr z, .frame
+    push af
     call FadeOut
+    pop af
+    cp OUTCOME_ROOM
+    ret nz
+    call LoadWay
+    ld a, [wWay + WAY_GOAL]
+    or a
+    call nz, Goal
+    jr .room
+
+; read what the converter wrote down about the way wGoDoor
+LoadWay:
+    USEBANK Doors_BANK
+    ld a, [wGoDoor]
+    swap a
+    ld e, a
+    ld d, 0                         ; less than 16 of them, 16 bytes each
+    ld hl, Doors
+    add hl, de
+    ld de, wWay
+    ld c, WAY_SIZE
+.copy
+    ld a, [hl+]
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .copy
+    ret
+
+; a = ROOM_*: read what the converter wrote down about it
+LoadRoom:
+    ld [wRoomNumber], a
+    add a
+    add a
+    add a
+    ld e, a
+    add a
+    add e                           ; * ROOM_SIZE
+    ld e, a
+    ld d, 0
+    USEBANK Rooms_BANK
+    ld hl, Rooms
+    add hl, de
+    ld de, wRoom
+    ld c, ROOM_SIZE
+.copy
+    ld a, [hl+]
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .copy
     ret
 
 LevelFrame:
@@ -311,6 +428,7 @@ LevelFrame:
     call RecordStep
     call UpdateFollower
     call UpdateObjects
+    call UpdateSpots
     call SpawnObjects
     call UpdateBananas
     call UpdateCounters
@@ -330,7 +448,14 @@ wPartner::      db                  ; 1 = the other one follows
 wCheckpoint::   db                  ; 1 = the continue barrel was touched
 wOutcome::      db
 wPaused::       db
-wObjectFlags::  ds OBJECT_COUNT     ; 0 away, 1 is an actor now, 2 used up
+wRoomNumber::   db
+wGoDoor::       db                  ; DOOR_*: where OUTCOME_ROOM leads
+wWay::          ds WAY_SIZE         ; how the Kongs come in
+wPicture:       ds 9
+wWalls::        db                  ; 1, 2: that wall is open, 4: the one over the way back from the cave
+wRoomSong::     db
+wRoom::         ds ROOM_SIZE
+wObjectFlags::  ds OBJECT_COUNT     ; OBJECT_*
 
 SECTION "fast variables", HRAM
 hOamDma::       ds OamDmaCode.end - OamDmaCode
@@ -349,4 +474,6 @@ hDrawTile::     db
 hDrawAttr::     db
 hDrawCount::    db
 hOamPos::       db
+hCurtain::      db                  ; wCurtain while the Kongs are drawn
+hCurtainX::     db
 hTemp::         ds 4

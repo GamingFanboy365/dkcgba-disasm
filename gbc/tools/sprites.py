@@ -2,6 +2,7 @@
 import struct
 
 import numpy as np
+from PIL import Image
 
 import quantize as Q
 from anims import Banks, frame_image
@@ -19,7 +20,7 @@ ITEM_COLOURS = [[(104, 56, 0), (248, 200, 32), (255, 255, 255)]]
 WOOD_COLOURS = [[(64, 28, 8), (208, 104, 32), (240, 32, 24)]]
 
 
-def shrink(im, origin):
+def shrink(im, origin, least=.5):
     """(RGB, mask, origin) at two thirds. The origin stays on a whole pixel"""
     ox, oy = origin
     px, py = -ox % 3, -oy % 3
@@ -47,7 +48,16 @@ def shrink(im, origin):
         d = np.where(m, ((p - mean) ** 2).sum(2), np.inf)
         near = np.where((d < best)[:, :, None], p, near)
         best = np.minimum(best, d)
-    return (mean + near) / 2, tot > 2.25 / 2, ((ox + px) * 2 // 3, (oy + py) * 2 // 3)
+    return (mean + near) / 2, tot > 2.25 * least, ((ox + px) * 2 // 3, (oy + py) * 2 // 3)
+
+
+THIN = (0x43,)                                  # the golden ostrich has a neck of one pixel
+
+
+def darker(im):
+    a = np.asarray(im).copy()
+    a[:, :, :3] = a[:, :, :3] * .45
+    return Image.fromarray(a)
 
 
 def cut(mask):
@@ -85,10 +95,10 @@ class Sprites:
     def picture(self, bank, anim, frame, over=None):
         an = self.b.anims(bank) if bank not in self.cache else self.cache[bank]
         self.cache[bank] = an
-        im, o = frame_image(an[anim][frame], self.b.palette(u16(self.b.raw(bank), 0)))
-        if over:                                # another sprite on top, middle on middle
+        im, o = frame_image(an[anim][frame], self.b.palette(over if isinstance(over, int) else u16(self.b.raw(bank), 0)))
+        if isinstance(over, tuple):                                # another sprite on top, middle on middle
             t, _ = self.picture(*over)
-            im = im.copy()
+            im = darker(im)                     # so that the one on top stands out with three colours
             im.alpha_composite(t.crop(t.getbbox()), ((im.width - t.getbbox()[2] + t.getbbox()[0]) // 2, (im.height - t.getbbox()[3] + t.getbbox()[1]) // 2))
         return im, o
 
@@ -105,7 +115,7 @@ class Sprites:
             f = wide * 1.5 / im.width
             o = (round(o[0] * f), o[1])
             im = im.resize((round(im.width * f), im.height), 1)
-        rgb, m, o = shrink(im, o)
+        rgb, m, o = shrink(im, o, .25 if group == "ITEM" and bank in THIN else .5)
         ys, xs = np.where(m)
         rgb, m = rgb[ys.min():ys.max() + 1, xs.min():xs.max() + 1], m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         o = (o[0] - xs.min(), o[1] - ys.min())

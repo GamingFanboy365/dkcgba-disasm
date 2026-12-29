@@ -25,9 +25,9 @@ VBlank::
     ld a, [wFadeRequest]
     or a
     call nz, WriteColours
-    ld a, [wEnemyRequest]
+    ld a, [wGuestRequest]
     or a
-    call nz, WriteEnemyColours
+    call nz, WriteGuestColours
     xor a
     ldh [hReady], a
     ldh a, [rLY]                    ; how close it was, for tests
@@ -148,20 +148,52 @@ ScreenOn::
     ldh [rLCDC], a
     ret
 
-; with the screen off: hl = source, de = target, a = tiles - 1. hl moves on
-CopyTiles::
+; everything black: the scenes load in the dark and with the screen on, because a screen that is off is white
+Darken::
+    ld a, $80
+    ldh [rBCPS], a
+    ldh [rOCPS], a
+    ld c, 64
+    xor a
+.colour
+    ldh [rBCPD], a
+    ldh [rOCPD], a
+    dec c
+    jr nz, .colour
+    ret
+
+; a = tiles, de = source, hl = target, c = ROM bank, b = video bank: load them, in as many frames as it takes.
+; de and hl move on
+LoadTiles::
+    ld [wLeft], a
+.part
+    ld a, [wLeft]
+    cp 64
+    jr c, .size
+    ld a, 64
+.size
     push af
-    ld a, h
-    ldh [rVDMA1], a
-    ld a, l
-    ldh [rVDMA2], a
-    ld a, d
-    ldh [rVDMA3], a
-    ld a, e
-    ldh [rVDMA4], a
+    push bc
+    push de
+    push hl
+    call Upload
+    pop hl
+    pop de
+    pop bc
+    jr c, .done
     pop af
-    ldh [rVDMA5], a
-    inc a
+    push bc
+    push de
+    push hl
+    call NextFrame
+    pop hl
+    pop de
+    pop bc
+    jr .part
+.done
+    pop af
+    push bc
+    ; tiles * 16
     ld c, a
     swap a
     ld b, a
@@ -171,6 +203,25 @@ CopyTiles::
     and $0F
     ld b, a
     add hl, bc
+    ld a, e
+    add c
+    ld e, a
+    ld a, d
+    adc b
+    ld d, a
+    ; what is left
+    ld a, c
+    swap a
+    ld c, a
+    ld a, b
+    swap a
+    or c
+    ld c, a
+    ld a, [wLeft]
+    sub c
+    ld [wLeft], a
+    pop bc
+    jr nz, .part
     ret
 
 ClearSprites::
@@ -246,28 +297,43 @@ WriteColours:
         ld a, [hl+]
         ldh [c], a
     ENDR
-; palette 5 of the sprites belongs to the enemy that is about
-WriteEnemyColours:
-    xor a
-    ld [wEnemyRequest], a
-    ld a, EnemyColours_BANK
-    ld [rROMB], a
-    ld a, [wEnemyColours]
-    add a
-    add a
-    add a
+    ld a, 3
+; palettes 5 and 6 of the sprites belong to whoever is about. a = which ones to write
+WriteGuestColours:
     ld b, a
-    ld a, [wFadeStep]
-    or b
-    add a
-    add a
-    add a                           ; enemy * 64 + step * 8
-    ld e, a
-    ld d, 0
-    ld hl, EnemyColours
-    add hl, de
-    ld a, $80 | 5 * 8
+    xor a
+    ld [wGuestRequest], a
+    ld a, GuestColours_BANK
+    ld [rROMB], a
+    srl b
+    push bc
+    ld a, [wGuests]
+    ld c, $80 | 5 * 8
+    call c, .write
+    pop bc
+    srl b
+    ret nc
+    ld a, [wGuests + 1]
+    ld c, $80 | 6 * 8
+.write
+    cp $FF
+    ret z
+    ld h, 0
+    ld l, a
+    ld a, c
     ldh [rOCPS], a
+    ; guest * 64 + step * 8
+    add hl, hl
+    add hl, hl
+    add hl, hl
+    ld a, [wFadeStep]
+    or l
+    ld l, a
+    add hl, hl
+    add hl, hl
+    add hl, hl
+    ld de, GuestColours
+    add hl, de
     ld c, LOW(rOCPD)
     REPT 8
         ld a, [hl+]
@@ -275,18 +341,127 @@ WriteEnemyColours:
     ENDR
     ret
 
+; a = GUEST_*, bc = an actor who wears those colours: find him a palette
+GiveColours::
+    ld [wGuest], a
+    ld hl, wGuests
+    ld d, 1
+    cp [hl]
+    jr z, .mine
+    inc hl
+    inc d
+    cp [hl]
+    jr z, .mine
+    ; one that nobody uses
+    call ColoursUsed
+    jr nc, .take
+    dec d
+    call ColoursUsed
+    jr nc, .take
+    ; the small animals of the scenery and the balloons make do with the colours of the bananas
+    ld a, [wGuest]
+    cp GUEST_CRITTER
+    ret nc
+    ; and give up theirs for somebody else
+    ld a, [wGuests]
+    cp GUEST_CRITTER
+    jr nc, .evict
+    inc d
+    ld a, [wGuests + 1]
+    cp GUEST_CRITTER
+    jr nc, .evict
+    cp GUEST_RAMBI
+    jr nz, .take
+    dec d
+    jr .take
+.evict
+    ld hl, wActors + 2 * ACTOR_SIZE + A_ATTR
+    ld e, ACTOR_COUNT - 2
+.look
+    ld a, [hl]
+    and 3
+    cp d
+    jr nz, .other
+    ld [hl], $08
+.other
+    call NextActor
+    jr nz, .look
+.take
+    ld hl, wGuests
+    ld a, d
+    dec a
+    add l
+    ld l, a
+    ld a, [wGuest]
+    ld [hl], a
+    ld hl, wGuestRequest
+    ld a, [hl]
+    or d
+    ld [hl], a
+.mine
+    FIELD A_ATTR
+    ld a, [hl]
+    and $F8
+    or d
+    ld [hl], a
+    ret
+
+; d = palette, 1 or 2 -> carry set if an actor other than bc wears it
+ColoursUsed:
+    ld hl, wActors + 2 * ACTOR_SIZE + A_ATTR
+    ld e, ACTOR_COUNT - 2
+.look
+    ld a, [hl]
+    and 3
+    cp d
+    jr nz, .no
+    ld a, l
+    and $E0
+    ld l, a
+    cp c
+    jr nz, .somebody
+    ld a, h
+    cp b
+    jr z, .himself
+.somebody
+    ld a, [hl]                      ; A_TYPE
+    or a
+    jr z, .himself
+    scf
+    ret
+.himself
+    ld a, l
+    or A_ATTR
+    ld l, a
+.no
+    call NextActor
+    jr nz, .look
+    and a
+    ret
+
+; hl = field of an actor -> the same field of the next one, e counts down
+NextActor:
+    ld a, l
+    add ACTOR_SIZE
+    ld l, a
+    jr nc, .same
+    inc h
+.same
+    dec e
+    ret
+
 ; ---- the level's background
 ; Video memory holds LOADED_COLUMNS columns of the level. Their tiles have fixed places, chosen by the converter so that
 ; tiles that can be there together never share one; wOwner* remember which tile is in each place.
 
 LoadLevelPictures::
-    USEBANK StillTiles_BANK
-    xor a
-    ldh [rVBK], a
-    ld hl, StillTiles
-    ld de, $8400
-    ld a, 64 - 1
-    call CopyTiles
+    ld de, StillTiles
+    ld c, StillTiles_BANK
+    ld hl, $8000 + FIRST_STILL * 16
+    ld b, 0
+    ld a, STILL_TILES
+    call LoadTiles
+    call NextFrame
     ld hl, wOwnerLow
     ld bc, $400
     ld d, $FF
@@ -297,6 +472,9 @@ LoadLevelPictures::
     ld a, b
     or c
     jr nz, .owner
+    ld a, d
+    ld [wGuests], a
+    ld [wGuests + 1], a
     ret
 
 ; the column that should be the first one: one to the left of the screen. -> hl
@@ -309,18 +487,29 @@ FirstColumn:
         srl h
         rr l
     ENDR
-    ld a, h
-    or l
-    jr z, .low
+    ; not beyond the room: next to it lies another one, whose tiles use the same places
+    ld a, [wRoom + ROOM_FIRST_COLUMN]
+    cp l
+    jr nz, .inside
+    ld a, [wRoom + ROOM_FIRST_COLUMN + 1]
+    cp h
+    ret z
+.inside
     dec hl
-.low
-    ld a, h
-    cp HIGH(LEVEL_COLUMNS - LOADED_COLUMNS)
-    ret c
+    push de
+    ld a, [wRoom + ROOM_LAST_COLUMN]
+    ld e, a
+    ld a, [wRoom + ROOM_LAST_COLUMN + 1]
+    ld d, a
     ld a, l
-    cp LOW(LEVEL_COLUMNS - LOADED_COLUMNS)
-    ret c
-    ld hl, LEVEL_COLUMNS - LOADED_COLUMNS
+    sub e
+    ld a, h
+    sbc d
+    jr c, .ok
+    ld h, d
+    ld l, e
+.ok
+    pop de
     ret
 
 ; with the screen off: all columns around the camera
@@ -341,22 +530,15 @@ FillColumns::
     xor a
     ld [wColumnRow], a
 .again
-    xor a
-    ldh [hQueued], a
-    ld a, 255
-    ldh [hBudget], a
     ld a, 32
     ld [wColumnTiles], a
     call ScanColumn
-    call FlushQueue
-    xor a
-    ldh [hQueued], a
     ld a, [wColumnReady]
+    push af
+    call NextFrame
+    pop af
     or a
     jr z, .again
-    call WriteColumn
-    ldh a, [hBank]
-    ld [rROMB], a
     pop hl
     inc hl
     pop bc
@@ -617,6 +799,8 @@ wFadeRequest::  db                  ; step + 1
 wFadeStep:      db
 wFadeBank::     db
 wFadeTable::    dw
-wEnemyColours:: db                  ; 0 Gnawty, 1 Klump, 2 Necky
-wEnemyRequest:: db
+wGuestRequest:: db
+wGuest:         db
+wLeft:          db
+wGuests::       ds 2                ; GUEST_* who has palette 5 and 6, $FF = nobody
 wLatestLine::   db

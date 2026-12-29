@@ -9,19 +9,24 @@ SECTION "objects", ROM0
 SpawnObjects::
     ld a, [wSpawnAll]
     or a
-    ld c, 5
-    jr z, .next
-    ld c, OBJECT_COUNT
+    ld a, [wRoom + ROOM_OBJECTS]
+    ld c, a
+    jr nz, .next
+    ld c, 6
 .next
     push bc
     ld hl, wSpawnIndex
+    ld a, [wRoom + ROOM_OBJECTS]
+    ld e, a
     ld a, [hl]
     inc a
-    cp OBJECT_COUNT
+    cp e
     jr c, .index
     xor a
 .index
     ld [hl], a
+    ld hl, wRoom + ROOM_FIRST_OBJECT
+    add [hl]
     call SpawnOne
     pop bc
     dec c
@@ -39,6 +44,8 @@ SpawnOne:
     cp OBJECT_HERE
     ret z
     cp OBJECT_USED
+    ret z
+    cp OBJECT_LIFE
     ret z
     push hl
     push de
@@ -82,7 +89,7 @@ SpawnOne:
     ret
 
 ; de = x, hl = margin on the left -> carry set if x lies between camera - margin and camera - margin + 256
-InView:
+InView::
     add hl, de
     ld a, [wCameraX]
     cpl
@@ -97,7 +104,7 @@ InView:
     ret
 
 ; -> carry set, bc = a free actor; de stays
-FreeSlot:
+FreeSlot::
     ld bc, wActors + 2 * ACTOR_SIZE
     ld l, ACTOR_COUNT - 2
 .look
@@ -193,7 +200,9 @@ Create:
         ld [hl+], a
     ENDR
     call GiveTiles
-    ld a, [wType]
+; bc = object: the picture and the colours of its kind
+Dress::
+    ld a, [bc]
     ld e, a
     ld d, 0
     ld hl, TypeClips
@@ -202,35 +211,53 @@ Create:
     cp $FF
     ret z
     push af
-    ld a, e
-    ld e, 0
-    cp TYPE_GNAWTY
-    jr z, .colours
-    inc e
-    cp TYPE_KLUMP
-    jr z, .colours
-    inc e
-    cp TYPE_NECKY
-    jr z, .colours
-    cp TYPE_SIGN
-    jr nz, .clip
-    ; the second sign is another picture
+    call TypeColours
     pop af
+    ld e, a
+    ; some have a picture for each kind
+    ld a, [bc]
+    cp TYPE_BALLOON                 ; the red one is kind 1
+    jr z, .balloon
+    cp TYPE_SIGN
+    jr z, .kinds
+    cp TYPE_REEL
+    jr nz, .clip
+    jr .kinds
+.balloon
+    dec e
+.kinds
     FIELD A_EXTRA
     ld a, [hl]
-    and 1
-    add CLIP_SIGN_A
-    jp StartClip
-.colours
-    ld a, e
-    ld [wEnemyColours], a
-    ld a, 1
-    ld [wEnemyRequest], a
+    and 3
+    add e
+    ld e, a
 .clip
-    pop af
+    ld a, e
     jp StartClip
 
-ClearActor:
+; bc = actor: palette 5 or 6, if his kind needs one
+TypeColours:
+    ld a, [bc]
+    cp TYPE_BALLOON
+    jr z, .balloon
+    ld e, a
+    ld d, 0
+    ld hl, TypeGuests
+    add hl, de
+    ld a, [hl]
+    cp $FF
+    ret z
+    jp GiveColours
+.balloon
+    FIELD A_EXTRA
+    ld a, [hl]
+    and 3
+    sub 2
+    ret c
+    add GUEST_GREENBALLOON
+    jp GiveColours
+
+ClearActor::
     ld h, b
     ld l, c
     ld a, ACTOR_SIZE
@@ -242,7 +269,7 @@ ClearActor:
     jp Unload
 
 ; every slot has its own tiles in the second bank
-GiveTiles:
+GiveTiles::
     ld a, b
     sub HIGH(wActors)
     ld h, a
@@ -261,10 +288,15 @@ GiveTiles:
 
 TypeClips:
     db $FF, $FF, CLIP_GNAWTY, CLIP_KRITTER, CLIP_KLUMP, CLIP_NECKY, $FF, CLIP_BARREL, CLIP_DKBARREL, CLIP_CONTINUE, CLIP_BALLOON, $FF
-    db CLIP_SIGN_A, $FF
+    db CLIP_SIGN_A, CLIP_KEG, $FF, CLIP_RAMBI_IDLE, CLIP_CRATE, CLIP_TOKEN_0, CLIP_STRAW, CLIP_WALL, CLIP_WALL_CLIFF, CLIP_TIRE
+    db CLIP_HOARDSIGN, CLIP_CRITTER_BUTTERFLY, CLIP_CRITTER_BIRD, CLIP_CRITTER_LIZARD, CLIP_BLAST, CLIP_WARP, CLIP_REEL_0
+TypeGuests:                         ; whose colours they need
+    db $FF, $FF, GUEST_GNAWTY, GUEST_KRITTER, GUEST_KLUMP, GUEST_NECKY, $FF, $FF, $FF, $FF, $FF, $FF
+    db $FF, GUEST_KEG, $FF, GUEST_RAMBI, $FF, $FF, $FF, $FF, $FF, GUEST_TIRE
+    db $FF, GUEST_CRITTER, GUEST_CRITTER, GUEST_CRITTER, $FF, $FF, $FF
 
 ; bc = actor: it goes, a = what happens to its place in the list
-Release:
+Release::
     ld e, a
     FIELD A_OBJ
     ld a, [hl]
@@ -289,7 +321,7 @@ Release:
     ret
 
 ; bc = actor -> a = its slot
-SlotNumber:
+SlotNumber::
     ld a, c
     swap a
     srl a
@@ -325,6 +357,9 @@ UpdateObjects::
     ret
 
 UpdateObject:
+    ld a, [bc]
+    cp TYPE_RAMBI
+    jp z, Rambi
     FIELD A_STATE
     ld a, [hl]
     cp OBJ_HELD
@@ -349,7 +384,7 @@ UpdateObject:
     ld a, [hl]
     cp 1
     ld a, OBJECT_USED
-    jr z, Release
+    jp z, Release
     call Animate
     FIELD A_STATE
     ld a, [hl]
@@ -357,9 +392,12 @@ UpdateObject:
     jp z, Dead
     cp OBJ_POOF
     jp z, Poof
+    cp OBJ_POP
+    jp z, PopFlight
     ld a, [bc]
     call JumpTable
-    dw .none, .none, Walker, Walker, Walker, Necky, Nut, Barrel, Barrel, Continue, Balloon, Letter, .none, Exit
+    dw .none, .none, Walker, Walker, Walker, Necky, Nut, Barrel, Barrel, Continue, Balloon, Letter, .none
+    dw Barrel, Bunch, .none, Crate, Token, Straw, Wall, Cliff, Tire, .none, Butterfly, Bird, Lizard, Blast, .none, Reel
 .none
     ret
 
@@ -413,7 +451,10 @@ TouchLeader::
     ; the feet are lower than those of the object
     ld b, a
     ld a, [wActors + A_STATE]
+    cp KONG_LEAP
+    jr z, .jumps
     cp KONG_AIR
+.jumps
     ld c, 11
     jr nz, .small
     ld c, 21
@@ -462,7 +503,14 @@ Walker:
     call Drop
     jr .way
 .on_ground
-    ; the ends of its way
+    call KeepWay
+.way
+    call MoveAlong
+    call c, TurnBack
+    jp Contact
+
+; bc = object: it turns round at the ends of its way
+KeepWay::
     FIELD A_LEFT
     ld a, [hl+]
     ld e, a
@@ -473,7 +521,7 @@ Walker:
     jr nz, .has_way
     ld a, [hl]
     cp d
-    jr z, .way                      ; both the same: it simply walks on
+    ret z                           ; both the same: it simply walks on
 .has_way
     FIELD A_VX + 1
     bit 7, [hl]
@@ -493,12 +541,8 @@ Walker:
     FIELD_KEEP A_VX + 1
     xor [hl]
     bit 7, a
-    jr nz, .way
-    call TurnRound
-.way
-    call MoveAlong
-    call c, TurnBack
-    jp Contact
+    ret nz
+    jr TurnRound
 
 ; the wall stopped it: MoveAlong set the speed to 0, take it from the flip and the list
 TurnBack:
@@ -551,7 +595,7 @@ TurnRound:
     ret
 
 ; fall and land
-Drop:
+Drop::
     FIELD A_Y + 1
     ld a, [hl]
     ld [wOldY], a
@@ -579,6 +623,12 @@ Drop:
 Contact:
     call HitByBarrel
     ret c
+    ld a, [bc]
+    cp TYPE_GNAWTY
+    jr nz, .no_slap
+    call Slapped
+    jp c, Kill
+.no_slap
     FIELD A_STATE
     ld a, [hl]
     cp OBJ_HIT
@@ -598,26 +648,40 @@ Contact:
     inc hl
     ld a, [hl]
     ld [wHead], a
+    ld a, [wRiding]
+    or a
+    jr z, .on_foot
+    ld a, d                         ; Rambi is bigger
+    add 7
+    ld d, a
+    ld a, e
+    add 6
+    ld e, a
+.on_foot
     call TouchLeader
     ret nc
     ld a, [wActors + A_STATE]
     cp KONG_LOST
     ret nc
+    ld a, [wRiding]
+    or a
+    jr nz, .meets_rambi
+    ld a, [wActors + A_STATE]
     cp KONG_ROLL
-    jr z, .rolled
+    jp z, .rolled
     cp KONG_AIR
-    jr nz, .hurts
+    jp nz, .hurts
     ld a, [wDepth]
     ld hl, wHead
     cp [hl]
-    jr nc, .hurts
+    jp nc, .hurts
     call BounceLeader
     ld a, [bc]
     cp TYPE_KLUMP
-    jr nz, Kill
+    jp nz, Kill
     ld a, [wLeadKong]
     or a
-    jr z, Kill
+    jp z, Kill
     ; Diddy is too light for Klump's helmet: he is thrown back
     ld hl, wActors + A_VX + 1
     bit 7, [hl]
@@ -639,6 +703,45 @@ Contact:
     SOUND SFX_BLOCKED
     ld a, CLIP_KLUMP_HIT
     jp StartClip
+.meets_rambi
+    ; the horn is in front, his feet are below
+    FIELD A_X + 1
+    ld a, [hl+]
+    ld h, [hl]
+    ld l, a
+    ld a, [wActors + A_X + 1]
+    ld e, a
+    ld a, l
+    sub e
+    ld a, [wActors + A_X + 2]
+    ld e, a
+    ld a, h
+    sbc e
+    sbc a                           ; $FF: the enemy is on the left
+    ld hl, wActors + A_FLIP
+    xor [hl]
+    and $20
+    jr nz, .behind
+    call Kill
+    ld de, -CHARGE_HIT
+    ld a, RIDECHARGE
+    jr .up
+.behind
+    ld a, [wActors + A_STATE]
+    cp KONG_LEAP
+    jr nz, .hurts
+    ld a, [wActors + A_VY + 1]
+    bit 7, a
+    jr nz, .hurts
+    call Kill
+    ld de, -RIDE_JUMP
+    ld a, RIDEJUMP
+.up
+    push bc
+    ld bc, wActors
+    call RambiUp
+    pop bc
+    ret
 .hurts
     ld a, [bc]
     cp TYPE_NECKY                   ; he only throws, touching him does no harm
@@ -647,7 +750,7 @@ Contact:
 .rolled
     call RollOn
 ; bc = enemy
-Kill:
+Kill::
     SOUND SFX_STOMP
     FIELD A_STATE
     ld [hl], OBJ_DEAD
@@ -670,6 +773,19 @@ Kill:
 
 ; bc = enemy -> carry set if a barrel hit it, thrown or in the hands
 HitByBarrel:
+    ld d, 12
+    ld e, 34
+    call BarrelNear
+    ret nc
+    xor a
+    call UseBarrel
+    call Kill
+    scf
+    ret
+
+; bc = object, d = how far below it a barrel may be, e = that and how far above -> carry set if one is there,
+; thrown or in the hands
+BarrelNear::
     ld a, [wThrown]
     or a
     jr nz, .barrel
@@ -678,6 +794,7 @@ HitByBarrel:
     ret z
 .barrel
     ld [wHitting], a
+    push de
     call SlotAddress
     ld a, l
     add A_X + 1
@@ -687,7 +804,7 @@ HitByBarrel:
     ld d, h
     ld e, l
     pop hl
-    ; hl = the barrel's x, de = the enemy's x
+    ; hl = the barrel's x, de = the object's x
     ld a, [de]
     sub [hl]
     ld [wNear], a
@@ -708,39 +825,52 @@ HitByBarrel:
     inc l
     ld a, [de]
     sub [hl]
-    add 12
-    cp 34
-    jr nc, .no
+    pop de
+    add d
+    cp e
+    ret
+.no
+    pop de
+    and a
+    ret
+
+; the barrel that BarrelNear found hit something. a = 1: something so hard that even a plain barrel breaks
+UseBarrel::
+    ld [wHard], a
     push bc
     ld a, [wHitting]
     call SlotAddress
     ld b, h
     ld c, l
+    ld a, [bc]
+    cp TYPE_KEG                     ; steel does not break
+    jr z, .out
     ld a, [wHitting]
     ld hl, wHeld
     cp [hl]
     jr z, .in_hands
     ; a plain barrel rolls on, the one with the other Kong breaks
+    ld a, [wHard]
+    or a
+    jr nz, .breaks
     ld a, [bc]
     cp TYPE_DKBARREL
-    jr nz, .rolls_on
+    jr nz, .out
     jr .breaks
 .in_hands
     ld [hl], 0
     ld a, [wActors + A_STATE]
     cp KONG_PICKUP
-    jr c, .breaks
+    jr z, .free
+    cp KONG_THROW
+    jr nz, .breaks
+.free
     ld a, KONG_GROUND
     ld [wActors + A_STATE], a
 .breaks
     call BreakBarrel
-.rolls_on
+.out
     pop bc
-    call Kill
-    scf
-    ret
-.no
-    and a
     ret
 
 ; he stands on his ledge, looks to the left and throws nuts
@@ -973,7 +1103,13 @@ DropBarrel::
     ld [hl], a
     FIELD A_TIMER
     ld [hl], a
+; bc = barrel: the picture of its kind when it rolls
+RollClip::
+    ld a, [bc]
+    cp TYPE_KEG
     ld a, CLIP_BARREL_ROLL
+    jp nz, SetClip
+    ld a, CLIP_KEG_ROLL
     jp SetClip
 
 Barrel:
@@ -1058,9 +1194,27 @@ Barrel:
     FIELD A_FLAGS
     ld [hl], 1
 .along
+    ld a, [bc]
+    cp TYPE_KEG
+    jr z, .keg
     call MoveAlong
     ret nc
     jr BreakBarrel
+.keg
+    ; a wall sends it back
+    FIELD A_VX
+    ld a, [hl+]
+    ld e, a
+    ld d, [hl]
+    push de
+    call MoveAlong
+    pop de
+    ret nc
+    FIELD A_VX
+    ld a, e
+    ld [hl+], a
+    ld [hl], d
+    jp TurnRound
 
 ; -> zero flag set if the barrel breaks on the ground: the one with the other Kong, but not at once
 Fragile:
@@ -1076,7 +1230,7 @@ Fragile:
     ret
 
 ; bc = barrel: it bursts
-BreakBarrel:
+BreakBarrel::
     SOUND SFX_BREAK
     FIELD A_STATE
     ld [hl], OBJ_POOF
@@ -1151,7 +1305,7 @@ Balloon:
     jp Release
 
 ; a = number
-GiveLives:
+GiveLives::
     ld hl, wLives
     add [hl]
     cp 100
@@ -1193,22 +1347,10 @@ Letter:
     ld a, OBJECT_USED
     jp Release
 
-Exit:
-    FIELD A_X + 1
-    ld a, [wActors + A_X + 1]
-    sub [hl]
-    inc l
-    ld a, [wActors + A_X + 2]
-    sbc [hl]
-    ret c
-    call WinLevel
-    ld a, OBJECT_USED
-    jp Release
-
 ; ---- bananas
 
 ; hl = entry of banana number c -> carry set if it is there and near the screen, de = x from the left edge + 8
-BananaPlace:
+BananaPlace::
     ld a, [hl+]
     ld e, a
     ld a, [hl+]
@@ -1230,13 +1372,30 @@ BananaPlace:
     cp 1
     ret
 
+; -> hl = entry of the room's first banana, c = its number, b = how many there are; zero flag if none
+FirstBanana:
+    ld a, [wRoom + ROOM_FIRST_BANANA]
+    ld c, a
+    ld l, a
+    ld h, 0
+    add hl, hl
+    add hl, hl
+    ld de, BananaList
+    add hl, de
+    ld a, [wRoom + ROOM_BANANAS]
+    ld b, a
+    or a
+    ret
+
 UpdateBananas::
     USEBANK BananaList_BANK
     ld a, [wActors + A_STATE]
     cp KONG_LOST
     ret z
-    ld hl, BananaList
-    ld bc, BANANA_COUNT << 8
+    cp KONG_WALKS                   ; perhaps far outside the picture
+    ret z
+    call FirstBanana
+    ret z
 .next
     call BananaPlace
     jr nc, .far
@@ -1295,7 +1454,7 @@ UpdateBananas::
     ret
 
 ; a = number
-GiveBananas:
+GiveBananas::
     ld hl, wBananas
     add [hl]
     ld [hl], a
@@ -1318,8 +1477,8 @@ DrawBananas::
     and 3
     add STILL_BANANA0
     ld [wBananaStill], a
-    ld hl, BananaList
-    ld bc, BANANA_COUNT << 8
+    call FirstBanana
+    ret z
 .next
     call BananaPlace
     jr nc, .far
@@ -1459,13 +1618,14 @@ SECTION "object variables", WRAM0
 wSpawnAll::     db
 wSpawnIndex:    db
 wFlag:          db
-wType:          db
+wType::         db
 wEnds:          ds 4
 wDepth:         db
-wNear:          db
+wNear::         db
 wUp:            db
 wHead:          db
 wHitting:       db
+wHard:          db
 wBananaStill:   db
 wShowCounters:: db
 wShowLetters::  db

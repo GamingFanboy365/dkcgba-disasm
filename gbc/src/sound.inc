@@ -6,6 +6,11 @@ DEF SONG_LEVEL     EQU 0
 DEF SONG_TITLE     EQU 1
 DEF SONG_LOST      EQU 2        ; plays once
 DEF SONG_DONE      EQU 3        ; plays once
+DEF SONG_BONUS     EQU 4        ; bonus rooms, treehouse, banana hoard
+DEF SONG_BRIDGE    EQU 5
+DEF SONG_GOAL      EQU 6        ; the picture before a bonus room
+DEF SONG_WARPGOAL  EQU 7
+DEF SONG_WON       EQU 8        ; plays once
 
 ; Of two effects asked for in one frame, the higher number wins.
 DEF SFX_ROLL       EQU 1

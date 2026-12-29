@@ -32,11 +32,23 @@ KongMoves:
     db 45 * 2 / 3, 255 * 2 / 3
     dw -(1360 * 2 / 3)
     ds 6
+    ; on Rambi
+    dw 384 * 2 / 3
+    db 30 * 2 / 3, 60 * 2 / 3
+    dw 608 * 2 / 3
+    db 40 * 2 / 3, 80 * 2 / 3
+    dw -RIDE_JUMP
+    ds 6
 
 ; a = offset in the table -> hl. Changes de
-KongMove:
+KongMove::
     ld e, a
+    ld a, [wRiding]
+    or a
+    ld a, 2
+    jr nz, .row
     ld a, [wLeadKong]
+.row
     swap a
     add e
     ld e, a
@@ -46,10 +58,10 @@ KongMove:
     ret
 
 ; a = IDLE...: the leading Kong's clip, unless it runs already
-KongClip:
+KongClip::
     call KongClipNumber
     jp SetClip
-KongClipNumber:
+KongClipNumber::
     ld e, a
     ld a, [wLeadKong]
     or a
@@ -57,7 +69,7 @@ KongClipNumber:
     ret z
     add KONG_CLIPS
     ret
-KongClipAgain:
+KongClipAgain::
     call KongClipNumber
     jp StartClip
 
@@ -70,15 +82,20 @@ PlaceKongs::
     ld hl, wHeld
     ld bc, wPlayerEnd - wHeld
     call ClearMemory
+    ld hl, wReel
+    ld bc, wReelsEnd - wReel
+    call ClearMemory
     ; objects that were about come back; what was used up stays away
     ld hl, wObjectFlags
     ld c, OBJECT_COUNT
 .object
     ld a, [hl]
-    cp OBJECT_USED
-    jr z, .next
-    xor a
-    ld [hl], a
+    cp OBJECT_HERE
+    jr z, .away
+    cp OBJECT_LEFT
+    jr nz, .next
+.away
+    ld [hl], OBJECT_AWAY
 .next
     inc hl
     dec c
@@ -87,21 +104,22 @@ PlaceKongs::
     ld bc, LEADER
     FIELD A_TYPE
     ld [hl], TYPE_KONG
-    ld de, START_X
-    ld a, [wCheckpoint]
-    or a
-    jr z, .start
-    ld a, [wCheckpointX]
-    ld e, a
-    ld a, [wCheckpointX + 1]
-    ld d, a
-.start
+    FIELD A_FLIP
+    ld a, [wWay + WAY_FLIP]
+    ld [hl], a
     FIELD A_X + 1
-    ld a, e
+    ld a, [wWay + WAY_X]
+    ld e, a
     ld [hl+], a
-    ld [hl], d
+    ld a, [wWay + WAY_X + 1]
+    ld d, a
+    ld [hl], a
+    ld a, [wWay + WAY_Y]
+    or a
+    jr nz, .height
     call GroundAt
     call HighestGround
+.height
     ld e, a
     FIELD A_Y + 1
     ld [hl], e
@@ -113,7 +131,9 @@ PlaceKongs::
     call KongClipAgain
     ld a, [wPartner]
     or a
-    ret z
+    call nz, JoinPartner
+    call MountAgain
+    jp ComeIn
 ; the other Kong appears where the leader is, or where bc says
 JoinPartner::
     ld a, 1
@@ -146,10 +166,10 @@ Unload::
     ld [hl], a
     ret
 
-; hl = four heights -> a = the highest place
+; hl = three heights -> a = the highest place
 HighestGround:
     ld d, 255
-    ld e, 4
+    ld e, 3
 .look
     ld a, [hl+]
     cp d
@@ -182,6 +202,8 @@ UpdateLeader::
 .inside
     ld a, e
     ld [wOldY], a
+    xor a
+    ld [wLanded], a
     ; deep down?
     FIELD A_Y + 1
     ld a, [hl+]
@@ -197,13 +219,62 @@ UpdateLeader::
     ld [wPartner], a                ; both are gone
     ld [wActors + ACTOR_SIZE + A_TYPE], a
     call EmptyHands
+    call LoseRambi
     call LoseLife
 .safe
     call Animate
+    call .moves
+; nobody gets out of the room at the sides, except through a door
+KeepInside:
+    FIELD A_STATE
+    ld a, [hl]
+    cp KONG_WALKS
+    ret z
+    ld hl, wRoom + ROOM_CAMERA_LEFT
+    ld a, [hl+]
+    ld d, [hl]
+    add 9
+    ld e, a
+    jr nc, .left
+    inc d
+.left
+    call .compare
+    jr c, .stop
+    ld hl, wRoom + ROOM_RIGHT
+    ld a, [hl+]
+    ld d, [hl]
+    sub 7
+    ld e, a
+    jr nc, .right
+    dec d
+.right
+    call .compare
+    ret c
+.stop
+    FIELD A_X
+    xor a
+    ld [hl+], a
+    ld a, e
+    ld [hl+], a
+    ld [hl], d
+    FIELD A_VX
+    xor a
+    ld [hl+], a
+    ld [hl], a
+    ret
+; carry set if he is to the left of de
+.compare
+    FIELD A_X + 1
+    ld a, [hl+]
+    sub e
+    ld a, [hl]
+    sbc d
+    ret
+UpdateLeader.moves
     FIELD A_STATE
     ld a, [hl]
     call JumpTable
-    dw OnGround, Air, Roll, Crouch, PickUp, Throw, Lost, Won
+    dw OnGround, Air, Roll, Crouch, PickUp, Throw, Slap, Ride, Leap, Shot, Lost, Won, Lost, Walks, Won
 
 OnGround:
     ldh a, [hNew]
@@ -221,7 +292,14 @@ OnGround:
     jr nz, .no_b
     ldh a, [hNew]
     bit 1, a
-    jp nz, StartRoll
+    jr z, .no_b
+    ldh a, [hHeld]
+    bit 7, a
+    jp z, StartRoll
+    ld a, [wLeadKong]
+    or a
+    jp z, StartSlap
+    jp StartRoll
 .no_b
     ; a barrel is carried while B is held
     ld a, [wHeld]
@@ -334,7 +412,7 @@ IsLanding:
     ret
 
 ; hl = how fast the Kong is, without the direction
-Speed:
+Speed::
     FIELD A_VX
     ld a, [hl+]
     ld h, [hl]
@@ -350,7 +428,7 @@ Speed:
     ret
 
 ; change the speed as the buttons say
-Steer:
+Steer::
     ldh a, [hHeld]
     and KEY_LEFT | KEY_RIGHT
     jr z, .none
@@ -405,9 +483,16 @@ Steer:
     pop af
     jp Approach
 .none
-    ld de, 0
+    ld a, [wRiding]
+    or a
+    ld e, BRAKE
+    jr z, .brake
+    ld e, RIDE_BRAKE
+.brake
+    ld d, e
     FIELD A_VX
-    ld a, BRAKE
+    ld a, d
+    ld de, 0
     jp Approach
 
 ; go sideways -> carry set if a wall or the end of the level stopped it
@@ -453,7 +538,10 @@ Stand::
     scf
     ret
 
-StartFall:
+StartFall::
+    FIELD A_Y + 1
+    ld a, [hl]
+    ld [wFallTop], a
     FIELD A_VY
     xor a
     ld [hl+], a
@@ -467,7 +555,7 @@ StartFall:
     ld a, JUMP
     jp KongClipAgain
 
-StartJump:
+StartJump::
     ld a, 8
     call KongMove
     ld a, [hl+]
@@ -527,8 +615,9 @@ Air:
 .heavy
     call Fall
     call MoveY
+    call Ceiling
 ; bc = a Kong: does he land? -> continues in the ground state
-Landing:
+Landing::
     FIELD A_VY + 1
     bit 7, [hl]
     ret nz
@@ -539,10 +628,24 @@ Landing:
     xor a
     ld [hl+], a
     ld [hl], e
+    ; how far he fell
+    ld a, [wFallTop]
+    ld d, a
+    ld a, e
+    sub d
+    jr nc, .fell
+    xor a
+.fell
+    ld [wLanded], a
     FIELD A_VY
     xor a
     ld [hl+], a
     ld [hl], a
+    ld [wNoMount], a
+    ld a, [wRiding]
+    or a
+    ld a, KONG_RIDE
+    jr nz, .on_rambi
     FIELD A_STATE
     ld [hl], KONG_GROUND
     ld a, [wJumpWanted]
@@ -554,6 +657,47 @@ Landing:
     jp nz, KongClip
     ld a, LAND
     jp KongClipAgain
+.on_rambi
+    ld e, a
+    FIELD A_STATE
+    ld [hl], e
+    ret
+
+; the head hits the ceiling; also remembers the highest place of the flight
+Ceiling::
+    FIELD A_VY + 1
+    bit 7, [hl]
+    ret z
+    FIELD A_Y + 2
+    ld a, [hl-]
+    or a
+    ld a, 0
+    jr nz, .top
+    ld a, [hl]
+.top
+    ld [wFallTop], a
+    push hl
+    FIELD A_X + 1
+    ld a, [hl+]
+    ld e, a
+    ld d, [hl]
+    call GroundAt
+    inc hl
+    inc hl
+    inc hl
+    ld a, [hl]
+    pop hl
+    or a
+    ret z
+    add 18
+    cp [hl]
+    ret c
+    ld [hl], a
+    FIELD A_VY
+    xor a
+    ld [hl+], a
+    ld [hl], a
+    ret
 
 ; ---- rolling
 
@@ -669,6 +813,12 @@ Crouch:
     jr z, .no_b
     call FindBarrel
     jp c, StartPickUp
+    ldh a, [hNew]
+    bit 1, a
+    jr z, .no_b
+    ld a, [wLeadKong]
+    or a
+    jp z, StartSlap
 .no_b
     ld de, 0
     FIELD A_VX
@@ -798,14 +948,13 @@ LetGo:
     ld [hl], a
     FIELD A_TIMER
     ld [hl], a
-    ld a, CLIP_BARREL_ROLL
-    call SetClip
+    call RollClip
     SOUND SFX_THROW
     pop bc
     ret
 
 ; -> a = slot of the barrel that was held, zero flag if there was none
-EmptyHands:
+EmptyHands::
     ld hl, wHeld
     ld a, [hl]
     ld [hl], 0
@@ -852,6 +1001,8 @@ FindBarrel:
     cp TYPE_BARREL
     jr z, .barrel
     cp TYPE_DKBARREL
+    jr z, .barrel
+    cp TYPE_KEG
     jr nz, .next
 .barrel
     push hl
@@ -924,6 +1075,13 @@ HurtLeader::
     ld a, [hl]
     cp KONG_LOST
     jr nc, .out                     ; lost or won already
+    ld a, [wRiding]
+    or a
+    jr z, .on_foot
+    call ThrownOff
+    pop bc
+    ret
+.on_foot
     ; the barrel falls
     call EmptyHands
     jr z, .hands_free
@@ -1178,20 +1336,17 @@ KnockedOut:
     ret z                           ; far enough down
     jp MoveY
 
-WinLevel::
+; a = KONG_WIN or KONG_SAD, e = frames: the end of a bonus game, then through the door wGoDoor
+EndGame::
     push bc
     ld bc, LEADER
+    push af
     FIELD A_STATE
-    ld a, [hl]
-    cp KONG_LOST
-    jr nc, .out
-    ld [hl], KONG_WIN
+    pop af
+    ld [hl], a
     FIELD A_TIMER
-    ld [hl], 200
-    call LetGo
-    ld a, SONG_DONE
-    call Music_Play
-.out
+    ld [hl], e
+    call EmptyHands
     pop bc
     ret
 
@@ -1212,12 +1367,18 @@ Won:
     FIELD A_Y + 1
     ld [hl], e
 .standing
+    FIELD A_STATE
+    ld a, [hl]
+    cp KONG_WIN
     ld a, WIN
+    jr z, .clip
+    ld a, LOSE
+.clip
     call KongClip
     FIELD A_TIMER
     dec [hl]
     ret nz
-    ld a, OUTCOME_DONE
+    ld a, OUTCOME_ROOM
     ld [wOutcome], a
     ret
 
@@ -1248,7 +1409,7 @@ SwapKongs:
     ret
 
 ; a = IDLE...
-PartnerClip:
+PartnerClip::
     ld e, a
     ld a, [wLeadKong]
     or a
@@ -1261,6 +1422,7 @@ PartnerClip:
 ; which clip the partner plays for each of the leader's
 PartnerClips:
     db IDLE, WALK, RUN, JUMP, IDLE, RUN, IDLE, JUMP, IDLE, IDLE, IDLE, WALK, IDLE, IDLE
+    db IDLE, RIDE, RIDEWALK, RIDEJUMP, RIDECHARGE, IDLE
 
 ; write down where the leader is, if that changed
 RecordStep::
@@ -1356,6 +1518,9 @@ UpdateFollower::
     ld [hl], 0
     ret
 .follow
+    ld a, [wRiding]
+    or a
+    jp nz, RideBehind
     ld a, [wTrail]
     or a
     jr z, .wait
@@ -1461,8 +1626,21 @@ wHurt:          db                  ; the leader was hit
 wTakeOff::      db                  ; height of the ground he stood on last, for the camera
 wGain:          db
 wTurn:          db
-wTrail:         db                  ; steps the partner is behind
+wTrail::        db                  ; steps the partner is behind
 wTrailHead:     db
 wLeaderMoves:   db
+wRiding::       db                  ; slot of the Rambi he sits on, 0 = none
+wNoMount::      db                  ; 1 = just got off
+wCharge::       db                  ; frames of Rambi's charge that are left
+wFallTop::      db                  ; highest place since he left the ground
+wLanded::       db                  ; how far he fell, in the frame in which he lands
+wHidden::       db                  ; 1 = the Kongs are in a barrel or behind a door
+wCurtain::      db                  ; pictures of the Kongs end here: 1 = nothing to the right of it, 2 = to the left, 0 = none
+wCurtainX::     dw
+wShotWait::     db
+wShotLock::     db
+wShotFloat::    db
+wLeaves::       db                  ; 1 = walks out of the room, 0 = into it
+wShake::        db                  ; frames in which the ground trembles
 wPlayerEnd:
 wCheckpointX::  dw

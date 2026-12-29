@@ -201,6 +201,16 @@ Songs:
     dw SongLost
     db SongDone_BANK
     dw SongDone
+    db SongBonus_BANK
+    dw SongBonus
+    db SongBridge_BANK
+    dw SongBridge
+    db SongGoal_BANK
+    dw SongGoal
+    db SongWarpgoal_BANK
+    dw SongWarpgoal
+    db SongWon_BANK
+    dw SongWon
 
 ; Quiets all voices but those an effect uses. Leaves b, c and d alone.
 SilenceVoices:

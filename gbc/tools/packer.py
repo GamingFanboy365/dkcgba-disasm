@@ -30,6 +30,10 @@ class Packer:
             self.names.append((name,) + where)
         return where
 
+    def at(self, name):
+        """(bank, address) of something with a name"""
+        return next((b - self.first, a) for n, b, a in self.names if n == name)
+
     def write(self, folder, equs):
         os.makedirs(folder, exist_ok=True)
         with open(os.path.join(folder, "data.inc"), "w") as f:
