@@ -1,0 +1,7 @@
+build/
+*.gbc
+*.o
+*.sym
+*.map
+*.2bpp
+__pycache__/
